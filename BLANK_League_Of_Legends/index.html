@@ -5022,34 +5022,41 @@ async function processPlayer(p) {
             loadGithubRankingData();
         };
     </script>
-    <!-- =========================================================
-         REPRODUCTOR AMBIENTAL REMOTO // BLANK AUDIO LIBRARY
-         ========================================================= -->
+   <!-- MINIREPRODUCTOR EN ESQUINA SUPERIOR // BLANK AUDIO -->
     <div id="blankAudioWidget"
-         class="fixed bottom-20 right-6 xl:bottom-6 xl:right-6 z-50 flex items-center gap-2 px-3 py-2 border shadow-2xl select-none"
-         style="background-color: rgba(7, 7, 10, 0.96); border-color: rgba(242, 236, 228, 0.28); color: #f2ece4;">
+         class="fixed top-20 right-4 sm:right-6 z-50 flex items-center gap-2.5 px-3 py-1.5 border shadow-2xl select-none backdrop-blur-md"
+         style="background-color: rgba(7, 7, 10, 0.95); border-color: rgba(242, 236, 228, 0.28); color: #f2ece4;">
 
-        <!-- Pista anterior -->
-        <button type="button" onclick="stepBlankTrack(-1, event)" title="Pista anterior"
-                class="font-mono text-[11px] px-0.5 cursor-pointer hover:opacity-75 transition-opacity"
-                style="color: #c8b38a;">
-            «
-        </button>
-
-        <!-- Play / Pausa + Nombre de canción -->
-        <button id="bgmToggleBtn" type="button" onclick="toggleBlankPlaylist(event)"
-                class="flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] uppercase cursor-pointer hover:opacity-85 transition-opacity"
-                style="color: #f2ece4;">
+        <!-- Indicador + Nombre de pista -->
+        <div class="flex items-center gap-2 pr-1">
             <span id="bgmPulseDot" class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: rgba(242, 236, 228, 0.35);"></span>
-            <span id="bgmTrackLabel" class="max-w-[140px] truncate">AUDIO: OFF</span>
-        </button>
+            <span id="bgmTrackLabel" class="font-mono text-[10px] tracking-[0.14em] uppercase max-w-[120px] sm:max-w-[155px] truncate" style="color: #f2ece4;">
+                AUDIO: OFF
+            </span>
+        </div>
 
-        <!-- Pista siguiente -->
-        <button type="button" onclick="stepBlankTrack(1, event)" title="Siguiente pista"
-                class="font-mono text-[11px] px-0.5 cursor-pointer hover:opacity-75 transition-opacity"
-                style="color: #c8b38a;">
-            »
-        </button>
+        <span class="text-[10px]" style="color: rgba(242, 236, 228, 0.22);">|</span>
+
+        <!-- Controles: Anterior / Play-Pausa / Siguiente -->
+        <div class="flex items-center gap-1.5 text-[11px]">
+            <button type="button" onclick="stepBlankTrack(-1, event)" title="Pista anterior"
+                    class="px-1 cursor-pointer hover:opacity-75 transition-opacity"
+                    style="color: #c8b38a;">
+                <i class="fa-solid fa-backward-step"></i>
+            </button>
+
+            <button id="bgmToggleBtn" type="button" onclick="toggleBlankPlaylist(event)" title="Reproducir / Pausar"
+                    class="w-6 h-6 flex items-center justify-center border cursor-pointer hover:opacity-80 transition-opacity"
+                    style="border-color: rgba(200, 179, 138, 0.65); color: #f2ece4;">
+                <i id="bgmPlayIcon" class="fa-solid fa-play text-[9px]"></i>
+            </button>
+
+            <button type="button" onclick="stepBlankTrack(1, event)" title="Siguiente pista"
+                    class="px-1 cursor-pointer hover:opacity-75 transition-opacity"
+                    style="color: #c8b38a;">
+                <i class="fa-solid fa-forward-step"></i>
+            </button>
+        </div>
     </div>
 
     <script>
@@ -5096,16 +5103,21 @@ async function processPlayer(p) {
         function updateBgmUI() {
             const label = document.getElementById('bgmTrackLabel');
             const dot = document.getElementById('bgmPulseDot');
+            const icon = document.getElementById('bgmPlayIcon');
             if (!label || !dot) return;
 
-            if (isBgmPlaying && blankPlaylist[currentTrackIndex]) {
-                label.textContent = '♪ ' + blankPlaylist[currentTrackIndex].title;
+            const currentTrack = blankPlaylist[currentTrackIndex];
+
+            if (isBgmPlaying && currentTrack) {
+                label.textContent = currentTrack.title;
                 dot.style.backgroundColor = '#c8b38a';
                 dot.classList.add('animate-pulse');
+                if (icon) icon.className = 'fa-solid fa-pause text-[9px]';
             } else {
-                label.textContent = 'AUDIO: OFF';
+                label.textContent = currentTrack ? 'PAUSA // ' + currentTrack.title : 'AUDIO: OFF';
                 dot.style.backgroundColor = 'rgba(242, 236, 228, 0.35)';
                 dot.classList.remove('animate-pulse');
+                if (icon) icon.className = 'fa-solid fa-play text-[9px]';
             }
         }
 
