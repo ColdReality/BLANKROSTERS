@@ -823,7 +823,7 @@
 </head>
 <body class="selection:bg-grimoire-crimson selection:text-grimoire-parchment">
 <!-- =========================================================
-     PORTADA POST-INTRO // COLUMNAS ESCALONADAS (EDITORIAL BLINDS)
+     PORTADA POST-INTRO EN VIDEO (.MP4) // COLUMNAS ESCALONADAS
      ========================================================= -->
 <div id="blankBlindsCover"
      class="fixed inset-0 z-[9999] hidden pointer-events-auto select-none overflow-hidden"
@@ -831,39 +831,63 @@
 </div>
 
 <script>
-    (function initBlankBlindsCover() {
+    (function initBlankVideoBlinds() {
         const cover = document.getElementById('blankBlindsCover');
         if (!cover) return;
 
         // =====================================================
         // CONFIGURACIÓN RÁPIDA
         // =====================================================
-        const POSTER_URL = 'https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExdm5ibjg4czdibWM1ZGZreTZjOGZsZWxybzQ2OHJmNTNhM2U0bDQ4ayZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/a0fNCid166K8itiZdR/giphy.gif'; // Enlace o ruta de tu imagen
-        const COLUMN_COUNT = 6;                // Cantidad de columnas (5, 6 o 7)
-        const HOLD_MS = 2000;                  // Tiempo quieto del póster (2 segundos)
-        const SLIDE_DURATION = 850;            // Velocidad de subida de cada columna (ms)
-        const STAGGER_MS = 85;                 // Retraso escalonado entre columnas (ms)
-        const IMAGE_FIT = 'cover';             // 'cover' = pantalla completa | 'contain' = sin recortar
+        const VIDEO_URL = './poster.mp4';  // Ruta local de tu video
+        const COLUMN_COUNT = 6;            // Cantidad de columnas (5, 6 o 7)
+        const EXIT_MODE = 'timer';         // 'timer' = sube tras HOLD_MS | 'ended' = espera a que termine el video
+        const HOLD_MS = 2000;              // Tiempo antes de subir (solo si EXIT_MODE = 'timer')
+        const SLIDE_DURATION = 850;        // Velocidad de subida de cada columna (ms)
+        const STAGGER_MS = 85;             // Retraso escalonado entre columnas (ms)
+        const VIDEO_FIT = 'cover';         // 'cover' = pantalla completa | 'contain' = sin recortar
 
-        // Precarga la imagen desde el principio para que aparezca sin retraso al acabar la intro
-        const preloadImg = new Image();
-        preloadImg.src = POSTER_URL;
+        // Precarga el video en memoria sin insertarlo aún en el DOM (evita chocar con intro.mp4)
+        const video = document.createElement('video');
+        video.dataset.blankPoster = 'true';
+        video.src = VIDEO_URL;
+        video.muted = true;
+        video.setAttribute('muted', '');
+        video.playsInline = true;
+        video.setAttribute('playsinline', '');
+        video.preload = 'auto';
+        video.loop = (EXIT_MODE === 'timer');
 
         let coverTriggered = false;
+        let exitStarted = false;
+        let rafId = null;
         let columns = [];
+        let canvasSlots = [];
 
         function buildColumns() {
             cover.innerHTML = '';
             columns = [];
+            canvasSlots = [];
+
+            const W = window.innerWidth;
+            const H = window.innerHeight;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const baseColW = W / COLUMN_COUNT;
+            const colW = Math.ceil(baseColW) + 2; // Evita líneas finas entre columnas
+
+            // Inserta el video oculto dentro del cover para asegurar decodificación fluida en Safari/iOS
+            video.style.cssText = 'position:absolute; width:1px; height:1px; opacity:0.001; pointer-events:none;';
+            cover.appendChild(video);
 
             for (let i = 0; i < COLUMN_COUNT; i++) {
+                const colLeft = i * baseColW;
+
                 const col = document.createElement('div');
                 col.style.cssText = `
                     position: absolute;
                     top: 0;
-                    left: calc(${i} * 100vw / ${COLUMN_COUNT});
-                    width: calc(100vw / ${COLUMN_COUNT} + 1.5px);
-                    height: 100%;
+                    left: ${colLeft}px;
+                    width: ${colW}px;
+                    height: ${H}px;
                     overflow: hidden;
                     background-color: #050507;
                     transform: translateY(0%);
@@ -873,29 +897,54 @@
                     border-bottom: 1px solid rgba(200, 179, 138, 0.45);
                 `;
 
-                const img = document.createElement('img');
-                img.src = POSTER_URL;
-                img.alt = '';
-                img.draggable = false;
-                img.style.cssText = `
-                    position: absolute;
-                    top: 0;
-                    left: calc(-${i} * 100vw / ${COLUMN_COUNT});
-                    width: 100vw;
-                    height: 100%;
-                    max-width: none;
-                    object-fit: ${IMAGE_FIT};
-                    object-position: center;
-                    display: block;
-                `;
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.ceil(colW * dpr);
+                canvas.height = Math.ceil(H * dpr);
+                canvas.style.cssText = `width: ${colW}px; height: ${H}px; display: block;`;
 
-                col.appendChild(img);
+                const ctx = canvas.getContext('2d', { alpha: false });
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                ctx.fillStyle = '#050507';
+                ctx.fillRect(0, 0, colW, H);
+
+                col.appendChild(canvas);
                 cover.appendChild(col);
                 columns.push(col);
+                canvasSlots.push({ ctx, colLeft, colW, H, W });
             }
         }
 
+        function renderVideoFrame() {
+            if (video.readyState >= 2 && video.videoWidth > 0) {
+                const vw = video.videoWidth;
+                const vh = video.videoHeight;
+                const { W, H } = canvasSlots[0];
+
+                const scale = VIDEO_FIT === 'contain'
+                    ? Math.min(W / vw, H / vh)
+                    : Math.max(W / vw, H / vh);
+
+                const drawW = vw * scale;
+                const drawH = vh * scale;
+                const offsetX = (W - drawW) / 2;
+                const offsetY = (H - drawH) / 2;
+
+                for (let i = 0; i < canvasSlots.length; i++) {
+                    const { ctx, colLeft, colW } = canvasSlots[i];
+                    if (VIDEO_FIT === 'contain') {
+                        ctx.fillStyle = '#050507';
+                        ctx.fillRect(0, 0, colW, H);
+                    }
+                    ctx.drawImage(video, offsetX - colLeft, offsetY, drawW, drawH);
+                }
+            }
+
+            rafId = requestAnimationFrame(renderVideoFrame);
+        }
+
         function startBlindsExit() {
+            if (exitStarted) return;
+            exitStarted = true;
             cover.style.pointerEvents = 'none';
 
             columns.forEach(col => {
@@ -905,10 +954,14 @@
             const totalExitTime = SLIDE_DURATION + ((COLUMN_COUNT - 1) * STAGGER_MS) + 60;
 
             setTimeout(() => {
+                if (rafId) cancelAnimationFrame(rafId);
+                video.pause();
+                video.removeAttribute('src');
+                video.load();
+
                 cover.remove();
                 document.body.style.overflow = '';
 
-                // Dispara la animación hacia la pestaña de inicio al despejarse la pantalla
                 if (typeof switchTab === 'function') {
                     switchTab('inicio');
                 }
@@ -923,14 +976,29 @@
             cover.classList.remove('hidden');
             document.body.style.overflow = 'hidden';
 
-            setTimeout(startBlindsExit, HOLD_MS);
+            // Arranca siempre desde el segundo 0
+            try { video.currentTime = 0; } catch (e) {}
+
+            video.play().catch(() => {
+                // Si el navegador bloquea la reproducción o falla el archivo, no deja la pantalla trabada
+                startBlindsExit();
+            });
+
+            renderVideoFrame();
+
+            if (EXIT_MODE === 'ended') {
+                video.addEventListener('ended', startBlindsExit, { once: true });
+                video.addEventListener('error', startBlindsExit, { once: true });
+            } else {
+                setTimeout(startBlindsExit, HOLD_MS);
+            }
         }
 
         window.triggerBlankBlindsCover = triggerBlankBlindsCover;
 
-        // Sincronización con tu intro.mp4
+        // Sincronización con tu intro.mp4 (ignorando el video del póster)
         window.addEventListener('DOMContentLoaded', () => {
-            const introVideo = document.querySelector('video');
+            const introVideo = document.querySelector('video:not([data-blank-poster])');
 
             if (!introVideo) {
                 triggerBlankBlindsCover();
