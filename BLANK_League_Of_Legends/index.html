@@ -822,7 +822,143 @@
     </style>
 </head>
 <body class="selection:bg-grimoire-crimson selection:text-grimoire-parchment">
+<!-- =========================================================
+     PORTADA INICIAL CON TRANSICIÓN DE PAPEL QUEMADO (2s)
+     ========================================================= -->
+<div id="blankPaperCover"
+     class="fixed inset-0 z-[9999] pointer-events-auto select-none overflow-hidden"
+     style="background-color: transparent;">
 
+    <svg id="paperBurnSvg" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <!-- Ruido orgánico para bordes irregulares de papel quemado -->
+            <filter id="burnEdgeDistort" x="-25%" y="-25%" width="150%" height="150%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="4" seed="11" result="noise" />
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="60" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+
+            <!-- Resplandor de fuego y brasas en el mismo borde -->
+            <filter id="burnEmberGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="4" seed="11" result="noise" />
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="60" xChannelSelector="R" yChannelSelector="G" result="distorted" />
+                <feGaussianBlur in="distorted" stdDeviation="5" result="blur" />
+                <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="distorted" />
+                </feMerge>
+            </filter>
+
+            <!-- Máscara que va recortando la portada conforme avanza el fuego -->
+            <mask id="paperBurnMask">
+                <rect width="100%" height="100%" fill="white" />
+                <circle id="burnMaskHole" cx="50%" cy="50%" r="0" fill="black" filter="url(#burnEdgeDistort)" />
+            </mask>
+        </defs>
+
+        <!-- CAPA DEL PÓSTER (recortada por la máscara) -->
+        <g mask="url(#paperBurnMask)">
+            <rect width="100%" height="100%" fill="#050507" />
+            <!-- Cambia "URL_DE_TU_POSTER" por el enlace o archivo de tu imagen.
+                 Usa "xMidYMid slice" para pantalla completa o "xMidYMid meet" si no quieres recortar bordes -->
+            <image href="URL_DE_TU_POSTER"
+                   width="100%" height="100%"
+                   preserveAspectRatio="xMidYMid slice" />
+
+            <!-- Borde carbonizado oscuro justo alrededor del agujero -->
+            <circle id="burnCharRing" cx="50%" cy="50%" r="0"
+                    fill="none" stroke="#090505" stroke-width="34" opacity="0"
+                    filter="url(#burnEdgeDistort)" />
+        </g>
+
+        <!-- CAPA DE BRASAS (carmesí + naranja/dorado incandescente) -->
+        <circle id="burnEmberOuter" cx="50%" cy="50%" r="0"
+                fill="none" stroke="#991b1b" stroke-width="18" opacity="0"
+                filter="url(#burnEmberGlow)" />
+        <circle id="burnEmberInner" cx="50%" cy="50%" r="0"
+                fill="none" stroke="#f59e0b" stroke-width="6" opacity="0"
+                filter="url(#burnEmberGlow)" />
+    </svg>
+</div>
+
+<script>
+    (function initBlankPaperCover() {
+        const cover = document.getElementById('blankPaperCover');
+        const svg = document.getElementById('paperBurnSvg');
+        const hole = document.getElementById('burnMaskHole');
+        const charRing = document.getElementById('burnCharRing');
+        const emberOuter = document.getElementById('burnEmberOuter');
+        const emberInner = document.getElementById('burnEmberInner');
+        if (!cover || !svg) return;
+
+        const HOLD_MS = 2000;      // Tiempo quieto del póster (2 segundos)
+        const BURN_DURATION = 1450; // Duración de la quemadura (1.45 segundos)
+
+        // Ajustar coordenadas exactas a la pantalla actual
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const maxRadius = Math.hypot(w, h) * 0.65 + 90;
+
+        [hole, charRing, emberOuter, emberInner].forEach(el => {
+            el.setAttribute('cx', cx);
+            el.setAttribute('cy', cy);
+        });
+
+        // Bloquear scroll mientras se ve el póster
+        document.body.style.overflow = 'hidden';
+
+        function startBurnTransition() {
+            const startTime = performance.now();
+            cover.style.pointerEvents = 'none';
+
+            function animateBurn(now) {
+                const elapsed = now - startTime;
+                const t = Math.min(elapsed / BURN_DURATION, 1);
+
+                // Curva suave: prende lento y se consume rápido
+                const ease = t < 0.5
+                    ? 2 * t * t
+                    : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+                const r = ease * maxRadius;
+                const fireOpacity = t < 0.12
+                    ? t / 0.12
+                    : (t > 0.85 ? (1 - t) / 0.15 : 1);
+
+                hole.setAttribute('r', r);
+                charRing.setAttribute('r', r + 8);
+                emberOuter.setAttribute('r', r + 3);
+                emberInner.setAttribute('r', r + 1);
+
+                charRing.setAttribute('opacity', fireOpacity * 0.95);
+                emberOuter.setAttribute('opacity', fireOpacity * 0.9);
+                emberInner.setAttribute('opacity', fireOpacity);
+
+                if (t < 1) {
+                    requestAnimationFrame(animateBurn);
+                } else {
+                    cover.remove();
+                    document.body.style.overflow = '';
+
+                    // Dispara tu animación de cambio de subpágina hacia el inicio
+                    if (typeof switchTab === 'function') {
+                        switchTab('inicio');
+                    }
+                }
+            }
+
+            requestAnimationFrame(animateBurn);
+        }
+
+        // Espera 2 segundos exactos tras cargar la página y quema la portada
+        window.addEventListener('load', () => {
+            setTimeout(startBurnTransition, HOLD_MS);
+        });
+    })();
+</script>
     <!-- 1. DYNAMIC WALLPAPER BACKGROUND & HALFTONE TEXTURE -->
     <div id="dynamicWallpaperLayer"></div>
     <div class="renaissance-halftone-overlay"></div>
