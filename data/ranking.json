@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T19:33:55.752Z",
+  "updatedAt": "2026-12-08T05:54:42.878Z",
   "players": [
     {
       "id": "kemez",
@@ -10,29 +10,21 @@
       "region": "LA1",
       "tier": "MASTER",
       "rankNumber": "I",
-      "lp": 631,
-      "wins": 557,
-      "losses": 521,
-      "winrate": 51.7,
-      "streak": "L1",
+      "lp": 749,
+      "wins": 561,
+      "losses": 522,
+      "winrate": 51.8,
+      "streak": "W2",
       "recentMatches": [
+        "W",
+        "W",
         "L",
         "W",
-        "W",
-        "W",
-        "L"
+        "W"
       ],
       "recentChamps": [
         {
           "name": "Zaahen",
-          "kda": ""
-        },
-        {
-          "name": "Ezreal",
-          "kda": ""
-        },
-        {
-          "name": "Yone",
           "kda": ""
         }
       ],
@@ -47,29 +39,29 @@
       "region": "LA1",
       "tier": "MASTER",
       "rankNumber": "I",
-      "lp": 631,
-      "wins": 324,
+      "lp": 689,
+      "wins": 326,
       "losses": 287,
-      "winrate": 53,
-      "streak": "W1",
+      "winrate": 53.2,
+      "streak": "L2",
       "recentMatches": [
-        "W",
+        "L",
         "L",
         "W",
         "W",
-        "L"
+        "W"
       ],
       "recentChamps": [
         {
-          "name": "Karma",
+          "name": "Syndra",
           "kda": ""
         },
         {
-          "name": "Nami",
+          "name": "Ezreal",
           "kda": ""
         },
         {
-          "name": "Leona",
+          "name": "Soraka",
           "kda": ""
         }
       ],
@@ -162,17 +154,17 @@
       "wins": 134,
       "losses": 121,
       "winrate": 52.5,
-      "streak": "L1",
+      "streak": "W1",
       "recentMatches": [
+        "W",
         "L",
         "W",
         "W",
-        "W",
-        "L"
+        "W"
       ],
       "recentChamps": [
         {
-          "name": "Jhin",
+          "name": "Lillia",
           "kda": ""
         },
         {
@@ -180,7 +172,7 @@
           "kda": ""
         },
         {
-          "name": "Nautilus",
+          "name": "Jhin",
           "kda": ""
         }
       ],
