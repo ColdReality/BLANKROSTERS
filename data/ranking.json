@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T05:54:42.878Z",
+  "updatedAt": "2026-12-08T17:27:35.247Z",
   "players": [
     {
       "id": "kemez",
@@ -10,16 +10,16 @@
       "region": "LA1",
       "tier": "MASTER",
       "rankNumber": "I",
-      "lp": 749,
+      "lp": 718,
       "wins": 561,
-      "losses": 522,
+      "losses": 523,
       "winrate": 51.8,
-      "streak": "W2",
+      "streak": "L1",
       "recentMatches": [
+        "L",
         "W",
         "W",
         "L",
-        "W",
         "W"
       ],
       "recentChamps": [
@@ -76,7 +76,7 @@
       "region": "NA1",
       "tier": "MASTER",
       "rankNumber": "I",
-      "lp": 537,
+      "lp": 462,
       "wins": 241,
       "losses": 200,
       "winrate": 54.6,
