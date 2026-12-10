@@ -213,10 +213,69 @@
         body.light-mode .lilium-logo {
             filter: invert(1);
         }
+        /* Capa fija para la imagen de fondo (no cambia de color) */
+        .lilium-static-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            pointer-events: none;
+        }
+
+        /* Velo oscuro sutil encima de la imagen para mantener legibles los textos externos.
+           Sube o baja el 0.45 (de 0 a 0.8) según qué tan clara u oscura sea tu foto */
+        .lilium-static-bg::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(5, 5, 5, 0.45);
+        }
+
+        /* Evita que el fondo del body cambie a blanco detrás de la imagen */
+        body {
+            background-color: #050505;
+            color: #f5f5f5;
+        }
+
+        /* El tema Blanco / Negro solo afecta a los paneles, el header y el formulario */
+        .lilium-header,
+        .lilium-frame,
+        .lilium-subframe {
+            color: var(--ink);
+            backdrop-filter: blur(8px);
+        }
+
+        /* Mantiene legibles los textos sueltos sobre el fondo y respeta el tema dentro de las tarjetas */
+        .muted-text {
+            color: rgba(245, 245, 245, 0.78);
+        }
+        .lilium-header .muted-text,
+        .lilium-frame .muted-text,
+        .lilium-subframe .muted-text {
+            color: var(--ink-muted);
+        }
+
+        /* Mantiene las letras huecas laterales visibles sobre la imagen estática */
+        .hollow-vertical {
+            -webkit-text-stroke-color: rgba(245, 245, 245, 0.85);
+        }
+
+        /* En modo blanco, solo invierte los logos que están DENTRO de la tarjeta (zorro e icono),
+           dejando intacto el logo principal que flota sobre la imagen de fondo */
+        body.light-mode .lilium-logo {
+            filter: none;
+        }
+        body.light-mode .lilium-frame .lilium-logo {
+            filter: invert(1);
+        }
     </style>
 </head>
 <body class="antialiased">
 
+    <!-- FONDO ESTÁTICO (NO CAMBIA CON EL TEMA) -->
+    <div class="lilium-static-bg" style="background-image: url('./fondo-lilium.jpg');"></div>
     <!-- CAPA DE GRANO Y VENAS/ESPINAS GÓTICAS -->
     <div class="grain-overlay"></div>
     <svg class="veins-bg fixed inset-0 w-full h-full pointer-events-none z-0" viewBox="0 0 1200 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
