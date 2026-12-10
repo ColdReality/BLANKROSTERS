@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLANK: LILIUM PROTOCOL // Tryouts Femeninos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Syne', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                        jp: ['Noto Sans JP', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --void: #050406;
+            --void-card: rgba(10, 6, 9, 0.92);
+            --pink: #ff1e6b;
+            --crimson: #e1062c;
+            --crimson-dark: #4a0411;
+            --ink: #f8e9ee;
+            --muted: #b88a9a;
+        }
+
+        body {
+            background-color: var(--void);
+            color: var(--ink);
+            font-family: 'Syne', sans-serif;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Textura analógica de grano / polvo estilo póster Y2K */
+        .grain-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.16;
+            background-image:
+                radial-gradient(rgba(255, 255, 255, 0.55) 0.7px, transparent 0.7px),
+                radial-gradient(rgba(255, 30, 107, 0.45) 0.8px, transparent 0.8px);
+            background-size: 54px 54px, 88px 88px;
+            background-position: 0 0, 27px 31px;
+        }
+
+        /* Marcos tipo póster con brillo sutil magenta/carmesí */
+        .lilium-frame {
+            background: var(--void-card);
+            border: 1.5px solid var(--pink);
+            box-shadow: 0 0 28px rgba(255, 30, 107, 0.12), inset 0 0 22px rgba(225, 6, 44, 0.08);
+        }
+
+        .crimson-frame {
+            background: rgba(14, 5, 8, 0.9);
+            border: 1px solid rgba(225, 6, 44, 0.75);
+        }
+
+        /* Tipografía hueca vertical inspirada en póster acid-goth */
+        .hollow-vertical {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            transform: rotate(180deg);
+            color: transparent;
+            -webkit-text-stroke: 1.2px var(--pink);
+            letter-spacing: 0.14em;
+        }
+
+        /* Inputs góticos Y2K */
+        .lilium-input {
+            width: 100%;
+            background-color: rgba(8, 4, 7, 0.95);
+            border: 1px solid rgba(225, 6, 44, 0.55);
+            color: var(--ink);
+            padding: 0.75rem 0.9rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .lilium-input:focus {
+            border-color: var(--pink);
+            box-shadow: 0 0 12px rgba(255, 30, 107, 0.28);
+        }
+
+        .lilium-input::placeholder {
+            color: rgba(184, 138, 154, 0.45);
+        }
+
+        select.lilium-input option {
+            background-color: #0b0508;
+            color: #f8e9ee;
+        }
+
+        /* Trama roja sutil sobre tarjetas decorativas */
+        .scanlines {
+            background-image: repeating-linear-gradient(
+                0deg,
+                rgba(225, 6, 44, 0.09) 0px,
+                rgba(225, 6, 44, 0.09) 1px,
+                transparent 1px,
+                transparent 4px
+            );
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#ff1e6b] selection:text-[#050406]">
+
+    <!-- CAPA DE GRANO Y VENAS/ESPINAS GÓTICAS EN EL FONDO -->
+    <div class="grain-overlay"></div>
+    <svg class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-35" viewBox="0 0 1200 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <g fill="none" stroke="#e1062c" stroke-width="1.4" stroke-linecap="round">
+            <path d="M-20,90 C120,160 80,310 190,410 C250,465 110,590 30,740" />
+            <path d="M75,0 C140,120 210,160 155,295 C120,380 240,460 165,620" stroke="#ff1e6b" stroke-opacity="0.7" />
+            <path d="M1220,110 C1070,210 1130,360 1010,470 C940,535 1080,690 1180,860" />
+            <path d="M1110,0 C1040,140 970,190 1045,335 C1095,430 960,540 1060,760" stroke="#ff1e6b" stroke-opacity="0.65" />
+            <path d="M180,920 C310,790 420,860 540,760" stroke-opacity="0.55" />
+        </g>
+    </svg>
+
+    <!-- BARRA SUPERIOR -->
+    <header class="sticky top-0 z-40 border-b border-[#ff1e6b]/35 bg-[#050406]/92 backdrop-blur-md">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="../" class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#b88a9a] hover:text-[#ff1e6b] transition-colors">
+                <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                <span>VOLVER A BLANK</span>
+            </a>
+
+            <div class="flex items-center gap-3">
+                <span class="font-jp text-[11px] tracking-[0.22em] text-[#e1062c] hidden sm:inline">リリウム・プロトコル</span>
+                <a href="../tryouts-main/" class="px-3 py-1 border border-[#dcd2c0]/40 font-mono text-[10px] uppercase tracking-[0.16em] text-[#dcd2c0] hover:bg-[#dcd2c0] hover:text-black transition-all">
+                    TRYOUTS MASCULINOS →
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+        <!-- CABECERA PÓSTER Y2K GÓTICO -->
+        <section class="mb-8 space-y-4">
+            <div class="flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-[0.3em] text-[#e1062c]">
+                <span>BLANK // FEMALE DIVISION</span>
+                <span>TRYOUTS 2026</span>
+            </div>
+
+            <div class="text-center space-y-1">
+                <h1 class="text-4xl sm:text-6xl md:text-7xl font-extrabold uppercase tracking-[-0.03em] leading-none text-[#ff1e6b] drop-shadow-[0_0_24px_rgba(255,30,107,0.35)]">
+                    LILIUM PROTOCOL
+                </h1>
+                <p class="font-jp text-sm sm:text-base tracking-[0.35em] text-[#e1062c] pt-1">
+                    リリウム・プロトコル // 女性部門
+                </p>
+            </div>
+
+            <!-- BANNER EDITORIAL CON MOTIVOS Y2K GÓTICOS (OJO + INSIGNIA OVALADA + MANIFIESTO) -->
+            <div class="lilium-frame scanlines p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                <!-- Ojo Y2K con globo wireframe -->
+                <div class="md:col-span-3 flex justify-center">
+                    <svg class="w-36 h-20" viewBox="0 0 180 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 50 C45 14, 135 14, 168 50 C135 86, 45 86, 12 50 Z" stroke="#ff1e6b" stroke-width="2.2"/>
+                        <!-- Espinas del ojo -->
+                        <path d="M90 18 L90 2 M55 24 L45 10 M125 24 L135 10 M55 76 L45 90 M125 76 L135 90 M90 82 L90 98 M16 50 L2 46 M164 50 L178 46" stroke="#e1062c" stroke-width="2" stroke-linecap="round"/>
+                        <!-- Globo wireframe iris -->
+                        <circle cx="90" cy="50" r="22" stroke="#e1062c" stroke-width="1.6"/>
+                        <ellipse cx="90" cy="50" rx="10" ry="22" stroke="#ff1e6b" stroke-width="1"/>
+                        <line x1="68" y1="50" x2="112" y2="50" stroke="#ff1e6b" stroke-width="1"/>
+                        <line x1="72" y1="39" x2="108" y2="39" stroke="#e1062c" stroke-width="0.9"/>
+                        <line x1="72" y1="61" x2="108" y2="61" stroke="#e1062c" stroke-width="0.9"/>
+                        <circle cx="90" cy="50" r="4.5" fill="#ff1e6b"/>
+                    </svg>
+                </div>
+
+                <!-- Manifiesto -->
+                <div class="md:col-span-6 space-y-1.5 text-center md:text-left">
+                    <p class="font-jp text-xs text-[#ff1e6b] tracking-[0.14em]">
+                        「偽りのない実力を、ここで証明せよ。」
+                    </p>
+                    <p class="font-mono text-[11px] leading-relaxed text-[#e5b8c6]">
+                        Buscamos jugadoras comprometidas para competir bajo el estandarte femenino de <span class="text-[#ff1e6b] font-bold">BLANK: Lilium Protocol</span>. Disciplina en scrims, mentalidad competitiva y presencia en escena.
+                    </p>
+                </div>
+
+                <!-- Insignia ovalada estilo Y2K cyber-badge -->
+                <div class="md:col-span-3 flex justify-center">
+                    <div class="relative w-40 h-16 flex items-center justify-center">
+                        <svg class="absolute inset-0 w-full h-full" viewBox="0 0 180 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <ellipse cx="90" cy="36" rx="86" ry="32" stroke="#e1062c" stroke-width="1.5"/>
+                            <ellipse cx="90" cy="36" rx="52" ry="32" stroke="#e1062c" stroke-width="1" stroke-opacity="0.7"/>
+                            <line x1="4" y1="36" x2="176" y2="36" stroke="#e1062c" stroke-width="1" stroke-opacity="0.5"/>
+                        </svg>
+                        <span class="relative z-10 px-2.5 py-0.5 bg-[#050406] border border-[#ff1e6b] font-mono text-[10px] font-bold tracking-[0.22em] text-[#ff1e6b]">
+                            LILIUM // 02
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GRID PRINCIPAL: ETIQUETA VERTICAL HUECA + FORMULARIO -->
+        <div class="flex gap-3 sm:gap-5 items-stretch">
+
+            <!-- Columna lateral acid-goth (solo desktop) -->
+            <aside class="hidden md:flex flex-col items-center justify-between py-2 select-none">
+                <span class="hollow-vertical text-3xl font-extrabold uppercase">PROTOCOL</span>
+
+                <!-- Mini vórtice wireframe -->
+                <div class="crimson-frame p-1.5">
+                    <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="2" y="2" width="60" height="60" stroke="#e1062c" stroke-width="1"/>
+                        <rect x="11" y="11" width="42" height="42" stroke="#e1062c" stroke-width="1" stroke-opacity="0.8"/>
+                        <rect x="20" y="20" width="24" height="24" stroke="#ff1e6b" stroke-width="1"/>
+                        <rect x="27" y="27" width="10" height="10" stroke="#ff1e6b" stroke-width="1"/>
+                        <line x1="2" y1="2" x2="27" y2="27" stroke="#e1062c" stroke-width="0.8"/>
+                        <line x1="62" y1="2" x2="37" y2="27" stroke="#e1062c" stroke-width="0.8"/>
+                        <line x1="2" y1="62" x2="27" y2="37" stroke="#e1062c" stroke-width="0.8"/>
+                        <line x1="62" y1="62" x2="37" y2="37" stroke="#e1062c" stroke-width="0.8"/>
+                    </svg>
+                </div>
+
+                <span class="hollow-vertical text-3xl font-extrabold uppercase">LILIUM</span>
+            </aside>
+
+            <!-- FORMULARIO LILIUM PROTOCOL -->
+            <form id="liliumTryoutForm" class="flex-1 lilium-frame p-6 sm:p-8 space-y-6 relative">
+                <div class="flex items-center justify-between border-b border-[#ff1e6b]/35 pb-3">
+                    <span class="font-mono text-[10px] tracking-[0.26em] uppercase text-[#ff1e6b]">
+                        // APPLICATION FILE :: LILIUM PROTOCOL
+                    </span>
+                    <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-[#e1062c]">
+                        STATUS: OPEN
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <!-- Riot ID -->
+                    <div>
+                        <label for="l_riotId" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#ff1e6b] mb-2">
+                            Riot ID (Nombre#TAG) *
+                        </label>
+                        <input id="l_riotId" name="riotId" type="text" required placeholder="Ej: Lilium#LAN" class="lilium-input">
+                    </div>
+
+                    <!-- Discord -->
+                    <div>
+                        <label for="l_discord" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#ff1e6b] mb-2">
+                            Usuario de Discord *
+                        </label>
+                        <input id="l_discord" name="discord" type="text" required placeholder="Ej: usuaria_discord" class="lilium-input">
+                    </div>
+
+                    <!-- Nombre / Nick -->
+                    <div>
+                        <label for="l_nick" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#ff1e6b] mb-2">
+                            Nick Competitivo / Pronombres *
+                        </label>
+                        <input id="l_nick" name="nick" type="text" required placeholder="Ej: Nyx (Ella)" class="lilium-input">
+                    </div>
+
+                    <!-- País y Edad -->
+                    <div>
+                        <label for="l_countryAge" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#ff1e6b] mb-2">
+                            País y Edad *
+                        </label>
+                        <input id="l_countryAge" name="countryAge" type="text" required placeholder="Ej: México / 19 años" class="lilium-input">
+                    </div>
+
+                    <!-- Rol Principal -->
+                    <div>
+                        <label for="l_mainRole" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#ff1e6b] mb-2">
+                            Rol Principal *
+                        </label>
+                        <select id="l_mainRole" name="mainRole" required class="lilium-input">
+                            <option value="" disabled selected>Seleccionar rol...</option>
+                            <option value="Top">Top</option>
+                            <option value="Jungle">Jungle</option>
+                            <option value="Mid">Mid</option>
+                            <option value="ADC / Bot">ADC / Bot</option>
+                            <option value="Support">Support</option>
+                            <option value="Suplente / Flex">Suplente / Flex</option>
+                        </select>
+                    </div>
+
+                    <!-- Rol Secundario -->
+                    <div>
+                        <label for="l_secondaryRole" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#ff1e6b] mb-2">
+                            Rol Secundario
+                        </label>
+                        <select id="l_secondaryRole" name="secondaryRole" class="lilium-input">
+                            <option value="Ninguno">Ninguno</option>
+                            <option value="Top">Top</option>
+                            <option value="Jungle">Jungle</option>
+                            <option value="Mid">Mid</option>
+                            <option value="ADC / Bot">ADC / Bot</option>
+                            <option value="Support">Support</option>
+                        </select>
+                    </div>
+
+                    <!-- Elo Actual -->
+                    <div>
+                        <label for="l_currentElo" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#ff1e6b] mb-2">
+                            Elo Actual (Servidor) *
+                        </label>
+                        <input id="l_currentElo" name="currentElo" type="text" required placeholder="Ej: Diamante II (LAN)" class="lilium-input">
+                    </div>
+
+                    <!-- Peak Elo -->
+                    <div>
+                        <label for="l_peakElo" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#ff1e6b] mb-2">
+                            Peak Elo Histórico *
+                        </label>
+                        <input id="l_peakElo" name="peakElo" type="text" required placeholder="Ej: Master 120 LP" class="lilium-input">
+                    </div>
+                </div>
+
+                <!-- OP.GG -->
+                <div>
+                    <label for="l_opgg" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#ff1e6b] mb-2">
+                        Enlace OP.GG / DeepLoL *
+                    </label>
+                    <input id="l_opgg" name="opgg" type="url" required placeholder="https://www.op.gg/summoners/lan/..." class="lilium-input">
+                </div>
+
+                <!-- Pool y Disponibilidad -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label for="l_champPool" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#ff1e6b] mb-2">
+                            Top 5 Campeones *
+                        </label>
+                        <input id="l_champPool" name="champPool" type="text" required placeholder="Ej: Lux, Ahri, Syndra, Neeko, Orianna" class="lilium-input">
+                    </div>
+
+                    <div>
+                        <label for="l_availability" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#ff1e6b] mb-2">
+                            Disponibilidad Horaria *
+                        </label>
+                        <input id="l_availability" name="availability" type="text" required placeholder="Ej: Lun-Vie 7PM - 11PM (UTC-5)" class="lilium-input">
+                    </div>
+                </div>
+
+                <!-- Experiencia y motivación -->
+                <div>
+                    <label for="l_experience" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#ff1e6b] mb-2">
+                        Experiencia Competitiva / Motivación
+                    </label>
+                    <textarea id="l_experience" name="experience" rows="4" placeholder="Cuéntanos sobre tu experiencia en torneos, equipos previos, comunicación y por qué quieres formar parte de BLANK: Lilium Protocol..." class="lilium-input resize-y"></textarea>
+                </div>
+
+                <!-- Estado -->
+                <div id="liliumStatusBox" class="hidden border p-4 font-mono text-xs uppercase tracking-[0.12em]"></div>
+
+                <!-- Botón -->
+                <div class="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#ff1e6b]/30">
+                    <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#b88a9a]">
+                        * TRANSMISIÓN DIRECTA AL STAFF DE LILIUM PROTOCOL
+                    </p>
+                    <button id="liliumSubmitBtn" type="submit"
+                            class="px-8 py-3.5 bg-[#ff1e6b] border border-[#ff1e6b] text-[#050406] font-mono text-xs font-bold uppercase tracking-[0.24em] hover:bg-transparent hover:text-[#ff1e6b] hover:shadow-[0_0_20px_rgba(255,30,107,0.4)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                        TRANSMITIR POSTULACIÓN
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <footer class="mt-8 text-center space-y-1">
+            <p class="font-mono text-[10px] tracking-[0.28em] uppercase text-[#e1062c]/80">
+                BEAUTY IS NOT A MASK. IT IS A WEAPON.
+            </p>
+            <p class="font-mono text-[10px] tracking-[0.22em] uppercase text-[#b88a9a]/55">
+                BLANK: LILIUM PROTOCOL // DESING BY FLUGEL
+            </p>
+        </footer>
+    </main>
+
+    <script>
+        const LILIUM_WEBHOOK_URL = 'https://discord.com/api/webhooks/1569124937124282498/_An2KWvGCQ4e6lgBIPzGQ-39g2nUn3zMpMZQbZS7tlO8lhflHqeByBX208odgAs6auQ_';
+
+        const form = document.getElementById('liliumTryoutForm');
+        const submitBtn = document.getElementById('liliumSubmitBtn');
+        const statusBox = document.getElementById('liliumStatusBox');
+
+        function showStatus(message, isError = false) {
+            statusBox.textContent = message;
+            statusBox.classList.remove('hidden', 'border-[#ff1e6b]', 'bg-[#ff1e6b]/10', 'text-[#ffd1e0]', 'border-red-500', 'bg-red-950/50', 'text-red-300');
+            if (isError) {
+                statusBox.classList.add('border-red-500', 'bg-red-950/50', 'text-red-300');
+            } else {
+                statusBox.classList.add('border-[#ff1e6b]', 'bg-[#ff1e6b]/10', 'text-[#ffd1e0]');
+            }
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const lastSent = Number(localStorage.getItem('blank_lilium_tryout_cd') || 0);
+            if (Date.now() - lastSent < 60000) {
+                showStatus('ESPERA 1 MINUTO ANTES DE ENVIAR OTRA POSTULACIÓN.', true);
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'TRANSMITIENDO...';
+
+            const data = new FormData(form);
+            const payload = {
+                username: 'BLANK: Lilium Protocol // Tryouts',
+                embeds: [{
+                    title: `🥀 Nueva Postulación Lilium Protocol — ${data.get('riotId')}`,
+                    color: 16719467, // #ff1e6b Magenta Y2K Gótico
+                    fields: [
+                        { name: 'Riot ID', value: String(data.get('riotId') || 'N/A'), inline: true },
+                        { name: 'Discord', value: String(data.get('discord') || 'N/A'), inline: true },
+                        { name: 'Nick / Pronombres', value: String(data.get('nick') || 'N/A'), inline: true },
+                        { name: 'Rol Principal', value: String(data.get('mainRole') || 'N/A'), inline: true },
+                        { name: 'Rol Secundario', value: String(data.get('secondaryRole') || 'Ninguno'), inline: true },
+                        { name: 'País / Edad', value: String(data.get('countryAge') || 'N/A'), inline: true },
+                        { name: 'Elo Actual', value: String(data.get('currentElo') || 'N/A'), inline: true },
+                        { name: 'Peak Elo', value: String(data.get('peakElo') || 'N/A'), inline: true },
+                        { name: 'Disponibilidad', value: String(data.get('availability') || 'N/A'), inline: false },
+                        { name: 'Champion Pool', value: String(data.get('champPool') || 'N/A'), inline: false },
+                        { name: 'OP.GG / Perfil', value: String(data.get('opgg') || 'N/A'), inline: false },
+                        { name: 'Experiencia / Motivación', value: String(data.get('experience') || 'Sin notas adicionales.').slice(0, 1000), inline: false }
+                    ],
+                    footer: { text: 'projectblank.ca // BLANK: Lilium Protocol (Female Division)' },
+                    timestamp: new Date().toISOString()
+                }]
+            };
+
+            try {
+                const res = await fetch(LILIUM_WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!res.ok) throw new Error('Error HTTP ' + res.status);
+
+                localStorage.setItem('blank_lilium_tryout_cd', String(Date.now()));
+                form.reset();
+                showStatus('EXPEDIENTE RECIBIDO // EL STAFF DE LILIUM PROTOCOL SE CONTACTARÁ CONTIGO POR DISCORD.');
+            } catch (err) {
+                console.error(err);
+                showStatus('ERROR DE TRANSMISIÓN. INTENTA DE NUEVO EN UNOS SEGUNDOS.', true);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'TRANSMITIR POSTULACIÓN';
+            }
+        });
+    </script>
+</body>
+</html>
