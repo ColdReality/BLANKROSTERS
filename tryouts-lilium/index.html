@@ -205,6 +205,14 @@
         .divider-line {
             border-color: var(--border-faint);
         }
+
+        .lilium-logo {
+            transition: filter 0.3s ease, transform 0.25s ease;
+        }
+
+        body.light-mode .lilium-logo {
+            filter: invert(1);
+        }
     </style>
 </head>
 <body class="antialiased">
@@ -265,20 +273,15 @@
                 </p>
             </div>
 
-            <!-- BANNER EDITORIAL CON MOTIVOS Y2K GÓTICOS -->
-            <div class="lilium-frame scanlines p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-                <!-- Ojo Y2K con globo wireframe -->
+            <!-- BANNER EDITORIAL CON LOGOS OFICIALES -->
+            <div class="lilium-frame scanlines p-4 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                <!-- Logo Full (lado izquierdo, donde estaba el ojo) -->
                 <div class="md:col-span-3 flex justify-center">
-                    <svg class="w-36 h-20" viewBox="0 0 180 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 50 C45 14, 135 14, 168 50 C135 86, 45 86, 12 50 Z" stroke="currentColor" stroke-width="2.2"/>
-                        <path d="M90 18 L90 2 M55 24 L45 10 M125 24 L135 10 M55 76 L45 90 M125 76 L135 90 M90 82 L90 98 M16 50 L2 46 M164 50 L178 46" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.75"/>
-                        <circle cx="90" cy="50" r="22" stroke="currentColor" stroke-width="1.5"/>
-                        <ellipse cx="90" cy="50" rx="10" ry="22" stroke="currentColor" stroke-width="1" stroke-opacity="0.8"/>
-                        <line x1="68" y1="50" x2="112" y2="50" stroke="currentColor" stroke-width="1"/>
-                        <line x1="72" y1="39" x2="108" y2="39" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.65"/>
-                        <line x1="72" y1="61" x2="108" y2="61" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.65"/>
-                        <circle cx="90" cy="50" r="4.5" fill="currentColor"/>
-                    </svg>
+                    <img src="https://i.imgur.com/2Tp7FJw.png"
+                         alt="BLANK: Lilium Protocol Logo"
+                         referrerpolicy="no-referrer"
+                         draggable="false"
+                         class="lilium-logo max-h-20 sm:max-h-24 w-auto object-contain select-none">
                 </div>
 
                 <!-- Manifiesto -->
@@ -291,20 +294,15 @@
                     </p>
                 </div>
 
-                <!-- Insignia ovalada Y2K -->
+                <!-- Icono oficial (lado derecho, donde decía LILIUM // 02) -->
                 <div class="md:col-span-3 flex justify-center">
-                    <div class="relative w-40 h-16 flex items-center justify-center">
-                        <svg class="absolute inset-0 w-full h-full" viewBox="0 0 180 72" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <ellipse cx="90" cy="36" rx="86" ry="32" stroke="currentColor" stroke-width="1.5"/>
-                            <ellipse cx="90" cy="36" rx="52" ry="32" stroke="currentColor" stroke-width="1" stroke-opacity="0.55"/>
-                            <line x1="4" y1="36" x2="176" y2="36" stroke="currentColor" stroke-width="1" stroke-opacity="0.4"/>
-                        </svg>
-                        <span class="relative z-10 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-[0.22em]"
-                              style="background-color: var(--bg); border: 1px solid var(--border); color: var(--ink);">
-                            LILIUM // 02
-                        </span>
-                    </div>
+                    <img src="https://i.imgur.com/naTRHEN.png"
+                         alt="BLANK: Lilium Protocol Icono"
+                         referrerpolicy="no-referrer"
+                         draggable="false"
+                         class="lilium-logo max-h-16 sm:max-h-20 w-auto object-contain select-none">
                 </div>
+            </div>
             </div>
         </section>
 
