@@ -4,14 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BLANK // SILENT AUTHORITY</title>
-    <!-- Favicon de BLANK -->
-    <link rel="icon" type="image/png" href="/favicon.png?v=2">
-    <link rel="apple-touch-icon" href="/favicon.png?v=2">
 
-    <!-- Tipografía fija: Syne + Space Mono -->
+    <!-- Favicon de BLANK (Solo Zorro) -->
+    <link rel="icon" type="image/png" href="./favicon.png?v=2">
+    <link rel="apple-touch-icon" href="./favicon.png?v=2">
+
+    <!-- Tipografías: Syne + Space Grotesk + Space Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS & FontAwesome -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -22,16 +23,22 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        display: ['Syne', 'sans-serif'],
-                        mono: ['Space Mono', 'monospace'],
+                        display: ['"Syne"', 'sans-serif'],
+                        sans: ['"Space Grotesk"', 'sans-serif'],
+                        mono: ['"Space Mono"', 'monospace'],
                     },
                     colors: {
-                        blank: {
-                            obsidian: '#050507',
-                            surface: '#0a0a0e',
-                            parchment: '#f2ece4',
-                            gold: '#c8b38a',
-                            crimson: '#7a1c24'
+                        obsidian: {
+                            DEFAULT: '#050507',
+                            surface: '#0A0A0E',
+                            card: '#111116',
+                        },
+                        silver: {
+                            muted: '#A1A1AA',
+                        },
+                        lilium: {
+                            pink: '#FF1E6B',
+                            soft: '#FF4D6D',
                         }
                     }
                 }
@@ -39,24 +46,54 @@
         }
     </script>
 
+    <!-- Fallback SVG geométrico del zorro (sin tipografía) si ./favicon.png no está disponible localmente -->
+    <script>
+        const FOX_FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">' +
+            '<path d="M22 20L46 44L60 40L74 44L98 20L92 58L60 102L28 58L22 20Z" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M28 58L46 44L60 72L74 44L92 58" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="M44 62L52 66L44 70Z" fill="#FFFFFF"/>' +
+            '<path d="M76 62L68 66L76 70Z" fill="#FFFFFF"/>' +
+            '<path d="M55 88L60 96L65 88Z" fill="#FFFFFF"/>' +
+            '</svg>'
+        );
+
+        function handleFoxFallback(img) {
+            if (!img || img.dataset.fallbackApplied) return;
+            img.dataset.fallbackApplied = 'true';
+            img.src = FOX_FALLBACK_SVG;
+        }
+    </script>
+
     <style>
         :root {
-            --font-display: 'Syne', sans-serif;
-            --font-mono: 'Space Mono', monospace;
+            --pure-white: #FFFFFF;
+            --obsidian: #050507;
+            --carbon: #0A0A0E;
+            --silver-muted: #A1A1AA;
         }
 
         body {
-            background-color: #050507;
-            color: #f2ece4;
-            font-family: var(--font-mono);
+            background-color: var(--obsidian);
+            color: var(--pure-white);
+            font-family: 'Space Grotesk', sans-serif;
             overflow-x: hidden;
         }
 
         h1, h2, h3, .font-syne {
-            font-family: var(--font-display);
+            font-family: 'Syne', sans-serif;
         }
 
-        /* Fondo arquitectónico optimizado (sin blurs pesados en GPU) */
+        /* Fondo de polvo estelar en Canvas */
+        #starfieldCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+            pointer-events: none;
+        }
+
         .bg-wallpaper-layer {
             position: fixed;
             inset: 0;
@@ -64,8 +101,8 @@
             background-image: url('./wallpaper.jpg');
             background-size: cover;
             background-position: center;
-            opacity: 0.16;
-            filter: grayscale(100%) contrast(120%);
+            opacity: 0.07;
+            filter: grayscale(100%) contrast(130%);
             pointer-events: none;
         }
 
@@ -74,280 +111,542 @@
             inset: 0;
             z-index: -1;
             background:
-                radial-gradient(circle at 50% 15%, rgba(242, 236, 228, 0.06) 0%, transparent 55%),
-                linear-gradient(180deg, rgba(5, 5, 7, 0.72) 0%, rgba(5, 5, 7, 0.94) 55%, #050507 100%);
+                radial-gradient(circle at 50% 12%, rgba(255, 255, 255, 0.05) 0%, transparent 55%),
+                linear-gradient(180deg, rgba(5, 5, 7, 0.55) 0%, rgba(5, 5, 7, 0.94) 60%, #050507 100%);
             pointer-events: none;
         }
 
-        /* Tarjetas estilo grimoire/renacentista minimalista */
-        .blank-monolith {
-            background: rgba(10, 10, 14, 0.92);
-            border: 1px solid rgba(242, 236, 228, 0.16);
+        /* Efecto Spotlight Blanco Puro en tarjetas monolito */
+        .spotlight-card {
             position: relative;
+            background-color: #0A0A0E;
+            border: 1px solid rgba(255, 255, 255, 0.16);
             transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
                         border-color 0.35s ease,
                         box-shadow 0.35s ease;
+            overflow: hidden;
         }
 
-        .blank-monolith:hover {
-            transform: translateY(-4px);
-            border-color: rgba(242, 236, 228, 0.55);
-            box-shadow: 0 22px 45px rgba(0, 0, 0, 0.75);
-        }
-
-        .blank-monolith-locked {
-            background: rgba(8, 8, 11, 0.88);
-            border: 1px solid rgba(242, 236, 228, 0.11);
-            position: relative;
-            transition: border-color 0.3s ease, background-color 0.3s ease;
-        }
-
-        .blank-monolith-locked:hover {
-            border-color: rgba(200, 179, 138, 0.42);
-            background: rgba(13, 13, 18, 0.94);
-        }
-
-        /* Esquinas ornamentales */
-        .corner-mark::before,
-        .corner-mark::after {
+        .spotlight-card::before {
             content: '';
             position: absolute;
-            width: 8px;
-            height: 8px;
-            border-color: rgba(242, 236, 228, 0.45);
+            inset: 0;
+            background: radial-gradient(
+                420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                rgba(255, 255, 255, 0.11),
+                transparent 60%
+            );
+            opacity: 0;
+            transition: opacity 0.35s ease;
             pointer-events: none;
-        }
-        .corner-mark::before {
-            top: -1px;
-            left: -1px;
-            border-top: 1px solid;
-            border-left: 1px solid;
-        }
-        .corner-mark::after {
-            bottom: -1px;
-            right: -1px;
-            border-bottom: 1px solid;
-            border-right: 1px solid;
+            z-index: 0;
         }
 
-        /* Barra divisoria fina */
-        .hairline-divider {
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(242, 236, 228, 0.28), transparent);
+        .spotlight-card:hover::before {
+            opacity: 1;
         }
 
-        /* Toast de notificación elegante */
+        .spotlight-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.65);
+            box-shadow: 0 22px 48px rgba(0, 0, 0, 0.75), 0 0 24px rgba(255, 255, 255, 0.06);
+        }
+
+        /* Variante Lilium Magenta (Única excepción cromática) */
+        .spotlight-lilium {
+            position: relative;
+            background-color: #080508;
+            border: 1px solid rgba(255, 30, 107, 0.5);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 0.35s ease,
+                        box-shadow 0.35s ease;
+            overflow: hidden;
+        }
+
+        .spotlight-lilium::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                rgba(255, 30, 107, 0.16),
+                transparent 60%
+            );
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .spotlight-lilium:hover::before {
+            opacity: 1;
+        }
+
+        .spotlight-lilium:hover {
+            transform: translateY(-4px);
+            border-color: #FF1E6B;
+            box-shadow: 0 22px 48px rgba(0, 0, 0, 0.78), 0 0 28px rgba(255, 30, 107, 0.24);
+        }
+
+        /* Marquee Infinito */
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            animation: marqueeScroll 32s linear infinite;
+        }
+
+        .marquee-track:hover {
+            animation-play-state: paused;
+        }
+
+        @keyframes marqueeScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Flotación sutil del medallón del zorro */
+        @keyframes emblemFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .emblem-float {
+            animation: emblemFloat 5s ease-in-out infinite;
+        }
+
+        /* Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Filtro de tarjetas */
+        .division-item.is-hidden {
+            display: none;
+        }
+
+        /* Toast de notificación */
         #blankToast {
-            transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
         }
+
         #blankToast.toast-hidden {
             opacity: 0;
-            transform: translate(-50%, 16px);
+            transform: translate(-50%, 20px);
             pointer-events: none;
         }
+
         #blankToast.toast-visible {
             opacity: 1;
             transform: translate(-50%, 0);
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-blank-parchment selection:text-blank-obsidian">
+<body class="min-h-screen flex flex-col selection:bg-white selection:text-obsidian">
 
     <!-- Capas de fondo -->
-    <div class="bg-wallpaper-layer"></div>
-    <div class="bg-vignette-layer"></div>
+    <canvas id="starfieldCanvas" aria-hidden="true"></canvas>
+    <div class="bg-wallpaper-layer" aria-hidden="true"></div>
+    <div class="bg-vignette-layer" aria-hidden="true"></div>
+
+    <!-- Columnas verticales ornamentales de estrellas (Desktop) -->
+    <aside class="hidden 2xl:flex fixed left-4 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-5 text-white/35 pointer-events-none select-none" aria-hidden="true">
+        <span class="text-xs">✦</span>
+        <span class="w-px h-14 bg-white/20"></span>
+        <span class="text-[10px]">✸</span>
+        <span class="w-px h-14 bg-white/20"></span>
+        <span class="text-xs">✦</span>
+    </aside>
+
+    <aside class="hidden 2xl:flex fixed right-4 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-5 text-white/35 pointer-events-none select-none" aria-hidden="true">
+        <span class="text-xs">✦</span>
+        <span class="w-px h-14 bg-white/20"></span>
+        <span class="text-[10px]">✸</span>
+        <span class="w-px h-14 bg-white/20"></span>
+        <span class="text-xs">✦</span>
+    </aside>
 
     <!-- =========================================================
-         HEADER SUPERIOR MINIMALISTA
+         HEADER FIJO MINIMALISTA (PURE WHITE & OBSIDIAN)
          ========================================================= -->
-    <header class="fixed top-0 inset-x-0 z-50 bg-blank-obsidian/90 border-b border-blank-parchment/15">
-        <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
-            <!-- Marca -->
-            <a href="#top" class="flex items-center gap-3 group">
-                <img src="https://i.imgur.com/xQMgAgw.png"
-                     alt="BLANK Emblem"
-                     class="w-7 h-7 object-contain drop-shadow-[0_0_8px_rgba(255,255,255,0.45)] group-hover:scale-110 transition-transform">
+    <header class="fixed top-0 inset-x-0 z-50 bg-[#050507]/90 backdrop-blur-md border-b border-white/15">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Marca: Solo Zorro + BLANK (Syne) -->
+            <a href="#top" class="flex items-center gap-3 group shrink-0">
+                <div class="w-8 h-8 rounded-full bg-obsidian border border-white/30 flex items-center justify-center p-1 group-hover:border-white transition-colors">
+                    <img src="./favicon.png"
+                         onerror="handleFoxFallback(this)"
+                         alt="BLANK Fox Emblem"
+                         class="w-full h-full object-contain">
+                </div>
                 <div class="flex flex-col leading-none">
-                    <span class="font-display font-extrabold tracking-[0.28em] text-sm text-blank-parchment">BLANK</span>
-                    <span class="text-[9px] tracking-[0.22em] text-blank-gold/80 uppercase mt-0.5">SILENT AUTHORITY</span>
+                    <span class="font-display font-extrabold tracking-[0.26em] text-sm text-white">BLANK</span>
+                    <span class="font-mono text-[9px] tracking-[0.24em] text-silver-muted uppercase mt-0.5">SILENT AUTHORITY</span>
                 </div>
             </a>
 
-            <!-- Navegación rápida -->
-            <nav class="hidden md:flex items-center gap-7 text-[10px] tracking-[0.24em] uppercase text-blank-parchment/70">
-                <a href="#vanguard" class="hover:text-blank-parchment transition-colors">I. Competitivo</a>
-                <a href="#sanctuary" class="hover:text-blank-parchment transition-colors">II. Gremios</a>
-                <a href="#collective" class="hover:text-blank-parchment transition-colors">III. Atelier</a>
+            <!-- Navegación Desktop -->
+            <nav class="hidden md:flex items-center gap-7 font-mono text-[10px] tracking-[0.22em] uppercase text-silver-muted">
+                <a href="#tryouts-portal" class="hover:text-white transition-colors py-2">Tryouts</a>
+                <a href="#vanguard" class="hover:text-white transition-colors py-2">I. Competitivo</a>
+                <a href="#sanctuary" class="hover:text-white transition-colors py-2">II. Gremios</a>
+                <a href="#collective" class="hover:text-white transition-colors py-2">III. Atelier</a>
             </nav>
 
-            <!-- Acceso directo rápido a LoL -->
-            <a href="./BLANK_League_Of_Legends/"
-               class="text-[10px] tracking-[0.2em] uppercase px-3.5 py-2 border border-blank-parchment/40 text-blank-parchment hover:bg-blank-parchment hover:text-blank-obsidian transition-colors font-bold">
-                LOL DIVISION ↗
-            </a>
+            <!-- CTA + Menú Móvil -->
+            <div class="flex items-center gap-3">
+                <a href="./BLANK_League_Of_Legends/"
+                   class="hidden sm:inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.2em] uppercase px-4 py-2 rounded-lg bg-white text-obsidian font-bold hover:bg-white/85 transition-colors">
+                    LOL DIVISION <span aria-hidden="true">↗</span>
+                </a>
+
+                <button id="mobileMenuBtn"
+                        type="button"
+                        aria-label="Abrir menú de navegación"
+                        aria-expanded="false"
+                        class="md:hidden w-10 h-10 rounded-lg border border-white/30 text-white flex items-center justify-center hover:bg-white/10 transition-colors">
+                    <i id="mobileMenuIcon" class="fa-solid fa-bars text-base"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Drawer Móvil -->
+        <div id="mobileDrawer" class="hidden md:hidden border-t border-white/15 bg-obsidian-surface px-5 py-5 space-y-2.5">
+            <a href="#tryouts-portal" class="mobile-nav-link block py-2.5 px-3 rounded-lg font-mono text-xs tracking-[0.2em] uppercase text-white hover:bg-white/10 transition-colors">Tryouts</a>
+            <a href="#vanguard" class="mobile-nav-link block py-2.5 px-3 rounded-lg font-mono text-xs tracking-[0.2em] uppercase text-white hover:bg-white/10 transition-colors">I. Competitivo</a>
+            <a href="#sanctuary" class="mobile-nav-link block py-2.5 px-3 rounded-lg font-mono text-xs tracking-[0.2em] uppercase text-white hover:bg-white/10 transition-colors">II. Gremios</a>
+            <a href="#collective" class="mobile-nav-link block py-2.5 px-3 rounded-lg font-mono text-xs tracking-[0.2em] uppercase text-white hover:bg-white/10 transition-colors">III. Atelier</a>
+            <div class="pt-2 border-t border-white/15">
+                <a href="./BLANK_League_Of_Legends/"
+                   class="block text-center py-3 rounded-lg bg-white text-obsidian font-mono text-xs font-bold tracking-[0.22em] uppercase">
+                    LOL DIVISION ↗
+                </a>
+            </div>
         </div>
     </header>
 
     <!-- =========================================================
          CONTENIDO PRINCIPAL
          ========================================================= -->
-    <main id="top" class="flex-1 pt-28 pb-20 px-5 sm:px-8 max-w-7xl mx-auto w-full">
+    <main id="top" class="flex-1 w-full pt-20">
 
-        <!-- HERO CENTRAL -->
-        <section class="py-10 sm:py-16 text-center flex flex-col items-center">
-            <!-- Etiqueta superior -->
-            <div class="inline-flex items-center gap-3 px-4 py-1.5 border border-blank-parchment/20 bg-blank-surface/80 text-[10px] tracking-[0.3em] uppercase text-blank-gold mb-8">
-                <span>✥</span>
-                <span>PROJECTBLANK.CA // MATRIZ CENTRAL</span>
-                <span>✥</span>
+        <!-- =========================================================
+             HERO EDITORIAL INTERCAMBIADO (LOGO ARRIBA / TÍTULO ABAJO)
+             ========================================================= -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-8 pt-4 sm:pt-8 pb-12">
+
+            <!-- 1. PLACA SUPERIOR BLANCO PURO (#FFFFFF) — SOLO EL ZORRO EN MEDALLÓN OBSIDIANA -->
+            <div class="bg-white text-obsidian rounded-t-3xl px-5 sm:px-10 pt-6 pb-10 sm:pb-12 relative overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.75)]">
+
+                <!-- Barra Ornamental Celestial Superior -->
+                <div class="flex items-center justify-between gap-3 sm:gap-5 mb-6">
+                    <!-- Doble Media Luna Izquierda -->
+                    <svg class="w-8 h-5 shrink-0 text-obsidian" viewBox="0 0 36 20" fill="none" aria-hidden="true">
+                        <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.6"/>
+                        <circle cx="20" cy="10" r="8" fill="currentColor"/>
+                    </svg>
+                    <div class="h-px flex-1 bg-obsidian/70"></div>
+                    <!-- Estrella 4 puntas -->
+                    <svg class="w-4 h-4 shrink-0 text-obsidian" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z"/>
+                    </svg>
+                    <div class="h-px flex-1 bg-obsidian/70"></div>
+                    <!-- Starburst 8 puntas -->
+                    <svg class="w-6 h-6 shrink-0 text-obsidian" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 0L13.7 8.3L20.5 3.5L15.7 10.3L24 12L15.7 13.7L20.5 20.5L13.7 15.7L12 24L10.3 15.7L3.5 20.5L8.3 13.7L0 12L8.3 10.3L3.5 3.5L10.3 8.3L12 0Z"/>
+                    </svg>
+                    <div class="h-px flex-1 bg-obsidian/70"></div>
+                    <!-- Estrella 4 puntas -->
+                    <svg class="w-4 h-4 shrink-0 text-obsidian" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z"/>
+                    </svg>
+                    <div class="h-px flex-1 bg-obsidian/70"></div>
+                    <!-- Doble Media Luna Derecha -->
+                    <svg class="w-8 h-5 shrink-0 text-obsidian" viewBox="0 0 36 20" fill="none" aria-hidden="true">
+                        <circle cx="16" cy="10" r="8" fill="currentColor"/>
+                        <circle cx="26" cy="10" r="8" stroke="currentColor" stroke-width="1.6"/>
+                    </svg>
+                </div>
+
+                <!-- Micro-Header Editorial en 3 Columnas -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center text-center md:text-left mb-8">
+                    <div class="font-mono text-[9px] sm:text-[10px] leading-relaxed tracking-[0.16em] uppercase text-obsidian/80">
+                        <p class="font-bold text-obsidian">ARQUITECTURA COMPETITIVA</p>
+                        <p class="mt-0.5">PRECISIÓN TÁCTICA, DISCIPLINA Y DOMINIO EN ESCENA.</p>
+                    </div>
+
+                    <div class="text-center flex items-center justify-center gap-2 py-1">
+                        <span class="text-xs">✦</span>
+                        <span class="font-mono font-bold text-[10px] sm:text-xs tracking-[0.26em] uppercase text-obsidian">
+                            PROJECTBLANK.CA // MATRIZ CENTRAL
+                        </span>
+                        <span class="text-xs">✦</span>
+                    </div>
+
+                    <div class="font-mono text-[9px] sm:text-[10px] leading-relaxed tracking-[0.16em] uppercase text-obsidian/80 md:text-right">
+                        <p class="font-bold text-obsidian">ESTANDARTE // 2026</p>
+                        <p class="mt-0.5">ESPORTS, SANTUARIO DE GREMIOS Y COLECTIVO CREATIVO.</p>
+                    </div>
+                </div>
+
+                <!-- Medallón Central del Zorro (Solo Zorro, sin texto) -->
+                <div class="flex items-center justify-center gap-6 sm:gap-12 py-2">
+                    <!-- Estrellas flanqueando izquierda -->
+                    <div class="hidden sm:flex items-center gap-4 text-obsidian/80 select-none" aria-hidden="true">
+                        <span class="text-xs">✦</span>
+                        <span class="w-12 h-px bg-obsidian/45"></span>
+                        <span class="text-sm">✸</span>
+                    </div>
+
+                    <!-- Medallón Obsidiana con anillo blanco fino -->
+                    <div class="emblem-float w-32 h-32 sm:w-40 sm:h-40 rounded-full bg-[#050507] p-2.5 shadow-[0_18px_40px_rgba(5,5,7,0.35)] flex items-center justify-center">
+                        <div class="w-full h-full rounded-full border border-white/75 flex items-center justify-center p-5">
+                            <img src="./favicon.png"
+                                 onerror="handleFoxFallback(this)"
+                                 alt="BLANK Fox Emblem"
+                                 class="w-full h-full object-contain">
+                        </div>
+                    </div>
+
+                    <!-- Estrellas flanqueando derecha -->
+                    <div class="hidden sm:flex items-center gap-4 text-obsidian/80 select-none" aria-hidden="true">
+                        <span class="text-sm">✸</span>
+                        <span class="w-12 h-px bg-obsidian/45"></span>
+                        <span class="text-xs">✦</span>
+                    </div>
+                </div>
             </div>
 
-            <!-- Insignia del Zorro -->
-            <div class="mb-6">
-                <img src="https://i.imgur.com/xQMgAgw.png"
-                     onerror="this.src='https://placehold.co/120x120/050507/f2ece4?text=BLANK'"
-                     alt="BLANK Fox Insignia"
-                     class="w-24 h-24 sm:w-28 sm:h-28 object-contain drop-shadow-[0_0_24px_rgba(242,236,228,0.55)] transition-transform duration-500 hover:scale-105">
+            <!-- 2. ESCENARIO INFERIOR OBSIDIANA (#050507) — TÍTULO MONUMENTAL "BLANK" EN SYNE -->
+            <div class="bg-[#050507] border-x border-b border-white/20 rounded-b-3xl px-5 sm:px-10 md:px-14 py-12 sm:py-16 text-center flex flex-col items-center relative overflow-hidden">
+                <!-- Esquinas ornamentales sutiles -->
+                <span class="absolute top-4 left-5 text-white/30 text-xs select-none" aria-hidden="true">✦</span>
+                <span class="absolute top-4 right-5 text-white/30 text-xs select-none" aria-hidden="true">✦</span>
+
+                <!-- Título Monumental en Syne ExtraBold -->
+                <h1 class="font-display font-extrabold text-6xl sm:text-8xl md:text-[9.5rem] leading-[0.88] tracking-[0.12em] uppercase text-white drop-shadow-[0_0_32px_rgba(255,255,255,0.16)] pl-[0.12em]">
+                    BLANK
+                </h1>
+
+                <!-- Badge SILENT AUTHORITY -->
+                <div class="mt-6 inline-flex items-center gap-3 px-4 py-1.5 rounded-full border border-white/25 bg-obsidian-surface font-mono text-[10px] sm:text-xs tracking-[0.32em] uppercase text-white">
+                    <span>✦</span>
+                    <span>SILENT AUTHORITY</span>
+                    <span>✦</span>
+                </div>
+
+                <!-- Manifiesto -->
+                <p class="mt-7 max-w-2xl text-sm sm:text-base md:text-lg text-silver-muted leading-relaxed">
+                    Organización competitiva, santuario de gremios y colectivo creativo.
+                    <span class="text-white font-medium">No buscamos pertenecer al estándar: lo escribimos en silencio.</span>
+                </p>
+
+                <!-- Botones CTA -->
+                <div class="mt-9 flex flex-wrap items-center justify-center gap-4">
+                    <a href="#vanguard"
+                       class="px-7 py-3.5 rounded-xl bg-white text-obsidian font-display font-bold text-xs tracking-[0.22em] uppercase hover:bg-white/85 transition-all shadow-[0_0_24px_rgba(255,255,255,0.2)]">
+                        EXPLORAR DIVISIONES ↓
+                    </a>
+                    <a href="https://discord.gg/frxQs9wH7U"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       onclick="event.preventDefault(); showMatrixToast('Parece que esto esta descompuesto x.x');"
+                       class="px-7 py-3.5 rounded-xl border border-white/50 text-white font-mono text-xs tracking-[0.2em] uppercase hover:border-white hover:bg-white/10 transition-colors">
+                        <i class="fa-brands fa-discord mr-2"></i> COMUNIDAD DISCORD
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             MARQUEE INFINITO HORIZONTAL
+             ========================================================= -->
+        <div class="w-full border-y border-white/20 bg-white text-obsidian py-3 overflow-hidden select-none my-4">
+            <div class="marquee-track font-mono text-[11px] font-bold tracking-[0.26em] uppercase">
+                <div class="flex items-center gap-8 px-4">
+                    <span>BLANK // SILENT AUTHORITY</span>
+                    <span>✦</span>
+                    <span>LEAGUE OF LEGENDS</span>
+                    <span>✦</span>
+                    <span>LILIUM PROTOCOL</span>
+                    <span>✦</span>
+                    <span>VALORANT</span>
+                    <span>✦</span>
+                    <span>TEAMFIGHT TACTICS</span>
+                    <span>✦</span>
+                    <span>ATELIER BLANK</span>
+                    <span>✦</span>
+                    <span>PROJECTBLANK.CA</span>
+                    <span>✦</span>
+                </div>
+                <div class="flex items-center gap-8 px-4" aria-hidden="true">
+                    <span>BLANK // SILENT AUTHORITY</span>
+                    <span>✦</span>
+                    <span>LEAGUE OF LEGENDS</span>
+                    <span>✦</span>
+                    <span>LILIUM PROTOCOL</span>
+                    <span>✦</span>
+                    <span>VALORANT</span>
+                    <span>✦</span>
+                    <span>TEAMFIGHT TACTICS</span>
+                    <span>✦</span>
+                    <span>ATELIER BLANK</span>
+                    <span>✦</span>
+                    <span>PROJECTBLANK.CA</span>
+                    <span>✦</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             SECCIÓN: TRYOUTS ABIERTOS (RECLUTAMIENTO OFICIAL // 2026)
+             ========================================================= -->
+        <section id="tryouts-portal" class="max-w-7xl mx-auto px-4 sm:px-8 py-16 scroll-mt-20 reveal">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/15 pb-5 mb-10">
+                <div>
+                    <p class="font-mono text-[10px] tracking-[0.3em] uppercase text-silver-muted mb-2">✦ RECLUTAMIENTO OFICIAL // 2026</p>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl tracking-[0.06em] uppercase text-white">
+                        TRYOUTS ABIERTOS
+                    </h2>
+                </div>
+                <span class="font-mono text-[10px] tracking-[0.22em] uppercase text-white border border-white/25 bg-obsidian-surface px-3.5 py-1.5 rounded-full self-start sm:self-auto">
+                    02 DIVISIONES
+                </span>
             </div>
 
-            <!-- Título Monumental en Syne -->
-            <h1 class="font-display font-extrabold text-5xl sm:text-7xl md:text-8xl tracking-[0.22em] text-blank-parchment leading-none pl-[0.22em]">
-                BLANK
-            </h1>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Card 1: BLANK // TRYOUTS MASCULINOS -->
+                <a href="./BLANK_League_Of_Legends/#tryouts"
+                   class="spotlight-card rounded-2xl p-7 sm:p-9 flex flex-col justify-between min-h-[280px] group">
+                    <div class="absolute top-0 left-0 w-1.5 h-full bg-white/40 group-hover:bg-white transition-colors"></div>
 
-            <p class="mt-6 max-w-2xl text-xs sm:text-sm text-blank-parchment/70 leading-relaxed tracking-wide">
-                Organización competitiva, santuario de gremios y colectivo creativo.
-                <span class="text-blank-parchment">No buscamos pertenecer al estándar: lo escribimos en silencio.</span>
-            </p>
+                    <div class="relative z-10 pl-2">
+                        <div class="flex items-center gap-2 font-mono text-[10px] tracking-[0.22em] uppercase text-silver-muted mb-3">
+                            <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                            <span>DIVISIÓN COMPETITIVA // ROSTERS &amp; ACADEMIA</span>
+                        </div>
+                        <h3 class="font-display font-extrabold text-2xl sm:text-3xl tracking-[0.02em] uppercase text-white">
+                            BLANK // TRYOUTS MASCULINOS
+                        </h3>
+                        <p class="mt-3 text-sm text-silver-muted leading-relaxed">
+                            Postulaciones para rosters principales, academia y cuerpo técnico de League of Legends.
+                        </p>
+                    </div>
 
-            <!-- Botón principal hacia el portal activo -->
-            <div class="mt-9 flex flex-wrap items-center justify-center gap-4">
-                <a href="#vanguard"
-                   class="px-7 py-3.5 bg-blank-parchment text-blank-obsidian font-display font-bold text-xs tracking-[0.25em] uppercase hover:bg-blank-gold transition-colors">
-                    EXPLORAR DIVISIONES ↓
+                    <div class="relative z-10 pl-2 mt-8 flex items-center justify-between">
+                        <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-silver-muted/70">TEMPORADA 2026</span>
+                        <span class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-white/60 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-white group-hover:bg-white group-hover:text-obsidian transition-all">
+                            APLICAR <span aria-hidden="true">→</span>
+                        </span>
+                    </div>
                 </a>
-                <a href="https://discord.gg/frxQs9wH7U" target="_blank" rel="noopener noreferrer"
-                   onclick="if(this.getAttribute('href')==='https://discord.gg/frxQs9wH7U'){event.preventDefault(); showMatrixToast('Parece que esto esta descompuesto x.x');}"
-                   class="px-7 py-3.5 border border-blank-parchment/35 text-blank-parchment font-mono text-[11px] tracking-[0.22em] uppercase hover:border-blank-parchment hover:bg-blank-parchment/10 transition-colors">
-                    <i class="fa-brands fa-discord mr-2"></i> COMUNIDAD DISCORD
+
+                <!-- Card 2: BLANK: LILIUM PROTOCOL (Y2K Gothic #FF1E6B) -->
+                <a href="./tryouts-lilium/"
+                   class="spotlight-lilium rounded-2xl p-7 sm:p-9 flex flex-col justify-between min-h-[280px] group">
+                    <div class="absolute top-0 left-0 w-1.5 h-full bg-lilium-pink"></div>
+
+                    <div class="relative z-10 pl-2">
+                        <div class="flex flex-wrap items-center gap-2 font-mono text-[10px] tracking-[0.22em] uppercase text-lilium-pink mb-3">
+                            <span class="px-2 py-0.5 rounded border border-lilium-pink/70 text-[9px] bg-lilium-pink/10">FEMALE DIVISION</span>
+                            <span class="text-lilium-soft/90">リリウム・プロトコル</span>
+                        </div>
+                        <h3 class="font-display font-extrabold text-2xl sm:text-3xl tracking-[0.02em] uppercase text-lilium-pink">
+                            BLANK: LILIUM PROTOCOL
+                        </h3>
+                        <p class="mt-3 text-sm text-[#d4b8c2] leading-relaxed">
+                            Reclutamiento oficial para el equipo femenino competitivo. Buscamos jugadoras con ambición, disciplina y sinergia.
+                        </p>
+                    </div>
+
+                    <div class="relative z-10 pl-2 mt-8 flex items-center justify-between">
+                        <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-[#d4b8c2]/70">CONVOCATORIA ABIERTA</span>
+                        <span class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-lilium-pink bg-lilium-pink/10 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-lilium-pink group-hover:bg-lilium-pink group-hover:text-obsidian transition-all">
+                            POSTULAR <span aria-hidden="true">→</span>
+                        </span>
+                    </div>
                 </a>
             </div>
         </section>
 
-        <div class="hairline-divider my-8"></div>
-<!-- =========================================================
-     SECCIÓN DE TRYOUTS // PORTAL PRINCIPAL BLANK
-     ========================================================= -->
-<section id="tryouts-portal" class="w-full max-w-4xl mx-auto px-4 py-12 space-y-6">
-    <div class="border-b border-[#dcd2c0]/25 pb-3 flex items-end justify-between">
-        <div>
-            <p class="font-mono text-[10px] tracking-[0.28em] uppercase text-[#a69c8e]">RECLUTAMIENTO OFICIAL // 2026</p>
-            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] uppercase text-[#f2ece4]" style="font-family: 'Syne', sans-serif;">
-                TRYOUTS ABIERTOS
-            </h2>
+        <!-- Divisor Celestial -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 flex items-center gap-4 opacity-30" aria-hidden="true">
+            <div class="h-px flex-1 bg-white"></div>
+            <span class="text-white text-xs">✦</span>
+            <div class="h-px flex-1 bg-white"></div>
         </div>
-        <span class="font-mono text-[10px] tracking-[0.2em] text-[#dcd2c0]/70 uppercase">02 DIVISIONES</span>
-    </div>
 
-    <!-- 1. TRYOUTS EQUIPOS MASCULINOS (Estilo Dark Renaissance / Silent Authority) -->
-    <a href="./BLANK_League_Of_Legends/#tryouts"
-       class="group block relative overflow-hidden border border-[#dcd2c0]/35 bg-[#0c0a09]/90 p-6 sm:p-8 transition-all duration-300 hover:border-[#f2ece4] hover:bg-[#110e0d]">
-        <div class="absolute top-0 left-0 w-1 h-full bg-[#5e141b] group-hover:bg-[#dcd2c0] transition-colors"></div>
-
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pl-2">
-            <div class="space-y-2">
-                <div class="flex items-center gap-2 font-mono text-[10px] tracking-[0.22em] uppercase text-[#dcd2c0]">
-                    <span class="w-1.5 h-1.5 bg-[#5e141b] border border-[#dcd2c0]"></span>
-                    <span>DIVISIÓN COMPETITIVA // ROSTERS &amp; ACADEMIA</span>
-                </div>
-                <h3 class="text-xl sm:text-2xl font-extrabold uppercase tracking-[-0.02em] text-[#f2ece4]" style="font-family: 'Syne', sans-serif;">
-                    BLANK // TRYOUTS MASCULINOS
-                </h3>
-                <p class="text-sm text-[#a69c8e] max-w-xl">
-                    Postulaciones para rosters principales, academia y cuerpo técnico de League of Legends.
-                </p>
-            </div>
-
-            <span class="inline-flex items-center gap-2 self-start sm:self-center px-5 py-2.5 border border-[#dcd2c0]/60 font-mono text-[11px] uppercase tracking-[0.18em] text-[#f2ece4] group-hover:bg-[#f2ece4] group-hover:text-[#050507] transition-all">
-                APLICAR <span aria-hidden="true">→</span>
-            </span>
-        </div>
-    </a>
-
-    <!-- 2. TRYOUTS FEMENINO: BLANK: LILIUM PROTOCOL (Estilo Y2K Gótico) -->
-    <a href="./tryouts-lilium/"
-       class="group block relative overflow-hidden border border-[#ff1e6b]/60 bg-[#070507] p-6 sm:p-8 transition-all duration-300 hover:border-[#ff1e6b] hover:shadow-[0_0_28px_rgba(255,30,107,0.22)]">
-        <div class="absolute top-0 left-0 w-1 h-full bg-[#ff1e6b]"></div>
-        <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-[#ff1e6b]/10 blur-2xl pointer-events-none"></div>
-
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pl-2 relative z-10">
-            <div class="space-y-2">
-                <div class="flex items-center gap-2 font-mono text-[10px] tracking-[0.22em] uppercase text-[#ff1e6b]">
-                    <span class="px-1.5 py-0.5 border border-[#ff1e6b]/70 text-[9px]">FEMALE DIVISION</span>
-                    <span class="text-[#ff4d6d]/80">リリウム・プロトコル</span>
-                </div>
-                <h3 class="text-xl sm:text-2xl font-extrabold uppercase tracking-[-0.01em] text-[#ff1e6b]" style="font-family: 'Syne', sans-serif;">
-                    BLANK: LILIUM PROTOCOL
-                </h3>
-                <p class="text-sm text-[#d4b8c2] max-w-xl">
-                    Reclutamiento oficial para el equipo femenino competitivo. Buscamos jugadoras con ambición, disciplina y sinergia.
-                </p>
-            </div>
-
-            <span class="inline-flex items-center gap-2 self-start sm:self-center px-5 py-2.5 border border-[#ff1e6b] bg-[#ff1e6b]/10 font-mono text-[11px] uppercase tracking-[0.18em] text-[#ff1e6b] group-hover:bg-[#ff1e6b] group-hover:text-[#050406] transition-all">
-                POSTULAR <span aria-hidden="true">→</span>
-            </span>
-        </div>
-    </a>
-</section>
         <!-- =========================================================
-             SECCIÓN I: THE VANGUARD (DIVISIONES COMPETITIVAS)
+             SECCIÓN I: THE VANGUARD // DIVISIÓN COMPETITIVA
              ========================================================= -->
-        <section id="vanguard" class="py-12 scroll-mt-20">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <section id="vanguard" class="max-w-7xl mx-auto px-4 sm:px-8 py-16 scroll-mt-20 reveal">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
                 <div>
-                    <span class="text-[10px] tracking-[0.3em] uppercase text-blank-gold block mb-2">I. THE VANGUARD // DIVISIÓN COMPETITIVA</span>
-                    <h2 class="font-display font-bold text-2xl sm:text-4xl tracking-[0.12em] uppercase text-blank-parchment">
+                    <span class="font-mono text-[10px] tracking-[0.3em] uppercase text-silver-muted block mb-2">✦ I. THE VANGUARD // DIVISIÓN COMPETITIVA</span>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl tracking-[0.06em] uppercase text-white">
                         PORTALES DE ESCUADRA
                     </h2>
                 </div>
-                <span class="text-[10px] tracking-[0.22em] uppercase text-blank-parchment/50 border border-blank-parchment/15 px-3 py-1.5 self-start sm:self-auto">
-                    01 ACTIVO // 02 EN DESPLIEGUE
-                </span>
+
+                <!-- Filtros Interactivos -->
+                <div class="inline-flex flex-wrap items-center gap-2 p-1.5 rounded-xl bg-obsidian-surface border border-white/15 self-start lg:self-auto" role="tablist" aria-label="Filtrar divisiones">
+                    <button type="button"
+                            data-filter="all"
+                            class="filter-tab px-4 py-2 rounded-lg font-mono text-[10px] tracking-[0.2em] uppercase font-bold bg-white text-obsidian transition-colors cursor-pointer">
+                        TODAS (03)
+                    </button>
+                    <button type="button"
+                            data-filter="active"
+                            class="filter-tab px-4 py-2 rounded-lg font-mono text-[10px] tracking-[0.2em] uppercase text-silver-muted hover:text-white transition-colors cursor-pointer">
+                        ACTIVO (01)
+                    </button>
+                    <button type="button"
+                            data-filter="deploying"
+                            class="filter-tab px-4 py-2 rounded-lg font-mono text-[10px] tracking-[0.2em] uppercase text-silver-muted hover:text-white transition-colors cursor-pointer">
+                        EN DESPLIEGUE (02)
+                    </button>
+                </div>
             </div>
 
-            <!-- Grid de 3 Columnas: LoL (Activo), Valorant (Próximamente), TFT (Próximamente) -->
+            <!-- Grid de 3 Columnas -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
                 <!-- 01. LEAGUE OF LEGENDS (ACTIVO) -->
                 <a href="./BLANK_League_Of_Legends/"
-                   class="blank-monolith corner-mark p-7 flex flex-col justify-between min-h-[340px] group cursor-pointer">
-                    <div>
-                        <div class="flex items-center justify-between border-b border-blank-parchment/15 pb-4 mb-6">
-                            <span class="text-[10px] tracking-[0.28em] text-blank-gold font-bold">DIVISIÓN 01</span>
-                            <span class="inline-flex items-center gap-2 text-[9px] tracking-[0.22em] uppercase px-2.5 py-1 border border-emerald-400/40 bg-emerald-500/10 text-emerald-300">
+                   data-status="active"
+                   class="division-item spotlight-card rounded-2xl p-7 flex flex-col justify-between min-h-[340px] border-white/35 group">
+                    <div class="relative z-10">
+                        <div class="flex items-center justify-between border-b border-white/15 pb-4 mb-6">
+                            <span class="font-mono text-[10px] tracking-[0.26em] text-white font-bold">DIVISIÓN 01</span>
+                            <span class="inline-flex items-center gap-2 font-mono text-[9px] tracking-[0.2em] uppercase px-2.5 py-1 rounded-full border border-emerald-400/45 bg-emerald-500/10 text-emerald-400">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                                 EN LÍNEA
                             </span>
                         </div>
 
-                        <h3 class="font-display font-extrabold text-2xl sm:text-3xl tracking-[0.08em] uppercase text-blank-parchment group-hover:text-blank-gold transition-colors">
+                        <h3 class="font-display font-extrabold text-2xl sm:text-3xl tracking-[0.04em] uppercase text-white">
                             LEAGUE OF LEGENDS
                         </h3>
 
-                        <p class="mt-4 text-xs text-blank-parchment/65 leading-relaxed">
-                            Sede oficial de nuestras escuadras competitivas (<strong class="text-blank-parchment font-normal">Eclipsed, Kore, Last Knights</strong>). Incluye War Room Drafter, bóveda de scrims, ranking y secretaría de tryouts.
+                        <p class="mt-4 text-sm text-silver-muted leading-relaxed">
+                            Sede oficial de nuestras escuadras competitivas (<strong class="text-white font-medium">Eclipsed, Kore, Last Knights</strong>). Incluye War Room Drafter, bóveda de scrims, ranking y secretaría de tryouts.
                         </p>
 
-                        <!-- Etiquetas de módulos -->
-                        <div class="mt-6 flex flex-wrap gap-2 text-[9px] tracking-[0.18em] uppercase text-blank-parchment/75">
-                            <span class="px-2 py-1 border border-blank-parchment/20 bg-white/[0.03]">ROSTERS</span>
-                            <span class="px-2 py-1 border border-blank-parchment/20 bg-white/[0.03]">WAR ROOM</span>
-                            <span class="px-2 py-1 border border-blank-parchment/20 bg-white/[0.03]">TRYOUTS</span>
+                        <div class="mt-6 flex flex-wrap gap-2 font-mono text-[9px] tracking-[0.18em] uppercase text-white/85">
+                            <span class="px-2.5 py-1 rounded-md border border-white/20 bg-white/[0.04]">ROSTERS</span>
+                            <span class="px-2.5 py-1 rounded-md border border-white/20 bg-white/[0.04]">WAR ROOM</span>
+                            <span class="px-2.5 py-1 rounded-md border border-white/20 bg-white/[0.04]">TRYOUTS</span>
                         </div>
                     </div>
 
-                    <div class="mt-8 pt-4 border-t border-blank-parchment/15 flex items-center justify-between text-[11px] tracking-[0.22em] uppercase font-bold text-blank-parchment">
+                    <div class="relative z-10 mt-8 pt-4 border-t border-white/15 flex items-center justify-between font-mono text-[11px] tracking-[0.22em] uppercase font-bold text-white">
                         <span>ENTRAR AL PORTAL</span>
                         <span class="transform transition-transform duration-300 group-hover:translate-x-2">→</span>
                     </div>
@@ -355,32 +654,33 @@
 
                 <!-- 02. VALORANT (EN DESPLIEGUE) -->
                 <button type="button"
+                        data-status="deploying"
                         onclick="showMatrixToast('VALORANT // PORTAL EN DESPLIEGUE — PRÓXIMAMENTE EN PROJECTBLANK.CA')"
-                        class="blank-monolith-locked corner-mark p-7 flex flex-col justify-between min-h-[340px] text-left group cursor-pointer">
-                    <div>
-                        <div class="flex items-center justify-between border-b border-blank-parchment/12 pb-4 mb-6">
-                            <span class="text-[10px] tracking-[0.28em] text-blank-parchment/45 font-bold">DIVISIÓN 02</span>
-                            <span class="inline-flex items-center gap-1.5 text-[9px] tracking-[0.22em] uppercase px-2.5 py-1 border border-blank-gold/30 bg-blank-gold/5 text-blank-gold/80">
+                        class="division-item spotlight-card rounded-2xl p-7 flex flex-col justify-between min-h-[340px] text-left group cursor-pointer">
+                    <div class="relative z-10">
+                        <div class="flex items-center justify-between border-b border-white/12 pb-4 mb-6">
+                            <span class="font-mono text-[10px] tracking-[0.26em] text-silver-muted font-bold">DIVISIÓN 02</span>
+                            <span class="inline-flex items-center gap-1.5 font-mono text-[9px] tracking-[0.2em] uppercase px-2.5 py-1 rounded-full border border-white/25 bg-white/[0.04] text-silver-muted">
                                 <i class="fa-solid fa-lock text-[8px]"></i>
                                 EN DESPLIEGUE
                             </span>
                         </div>
 
-                        <h3 class="font-display font-extrabold text-2xl sm:text-3xl tracking-[0.08em] uppercase text-blank-parchment/75 group-hover:text-blank-parchment transition-colors">
+                        <h3 class="font-display font-extrabold text-2xl sm:text-3xl tracking-[0.04em] uppercase text-white/80 group-hover:text-white transition-colors">
                             VALORANT
                         </h3>
 
-                        <p class="mt-4 text-xs text-blank-parchment/50 leading-relaxed">
+                        <p class="mt-4 text-sm text-silver-muted/85 leading-relaxed">
                             Operaciones tácticas de precisión, análisis de mapas y reclutamiento de agentes. Arquitectura del portal en fase de construcción.
                         </p>
 
-                        <div class="mt-6 flex flex-wrap gap-2 text-[9px] tracking-[0.18em] uppercase text-blank-parchment/40">
-                            <span class="px-2 py-1 border border-blank-parchment/10">PROTOCOLO TÁCTICO</span>
-                            <span class="px-2 py-1 border border-blank-parchment/10">VCT CIRCUIT</span>
+                        <div class="mt-6 flex flex-wrap gap-2 font-mono text-[9px] tracking-[0.18em] uppercase text-silver-muted">
+                            <span class="px-2.5 py-1 rounded-md border border-white/15 bg-obsidian-card">PROTOCOLO TÁCTICO</span>
+                            <span class="px-2.5 py-1 rounded-md border border-white/15 bg-obsidian-card">VCT CIRCUIT</span>
                         </div>
                     </div>
 
-                    <div class="mt-8 pt-4 border-t border-blank-parchment/10 flex items-center justify-between text-[10px] tracking-[0.22em] uppercase text-blank-parchment/45 group-hover:text-blank-gold transition-colors">
+                    <div class="relative z-10 mt-8 pt-4 border-t border-white/12 flex items-center justify-between font-mono text-[10px] tracking-[0.22em] uppercase text-silver-muted group-hover:text-white transition-colors">
                         <span>ACCESO RESTRINGIDO</span>
                         <span>[ PRONTO ]</span>
                     </div>
@@ -388,110 +688,179 @@
 
                 <!-- 03. TEAMFIGHT TACTICS (EN DESPLIEGUE) -->
                 <button type="button"
+                        data-status="deploying"
                         onclick="showMatrixToast('TEAMFIGHT TACTICS // PORTAL EN DESPLIEGUE — PRÓXIMAMENTE EN PROJECTBLANK.CA')"
-                        class="blank-monolith-locked corner-mark p-7 flex flex-col justify-between min-h-[340px] text-left group cursor-pointer">
-                    <div>
-                        <div class="flex items-center justify-between border-b border-blank-parchment/12 pb-4 mb-6">
-                            <span class="text-[10px] tracking-[0.28em] text-blank-parchment/45 font-bold">DIVISIÓN 03</span>
-                            <span class="inline-flex items-center gap-1.5 text-[9px] tracking-[0.22em] uppercase px-2.5 py-1 border border-blank-gold/30 bg-blank-gold/5 text-blank-gold/80">
+                        class="division-item spotlight-card rounded-2xl p-7 flex flex-col justify-between min-h-[340px] text-left group cursor-pointer">
+                    <div class="relative z-10">
+                        <div class="flex items-center justify-between border-b border-white/12 pb-4 mb-6">
+                            <span class="font-mono text-[10px] tracking-[0.26em] text-silver-muted font-bold">DIVISIÓN 03</span>
+                            <span class="inline-flex items-center gap-1.5 font-mono text-[9px] tracking-[0.2em] uppercase px-2.5 py-1 rounded-full border border-white/25 bg-white/[0.04] text-silver-muted">
                                 <i class="fa-solid fa-lock text-[8px]"></i>
                                 EN DESPLIEGUE
                             </span>
                         </div>
 
-                        <h3 class="font-display font-extrabold text-2xl sm:text-3xl tracking-[0.08em] uppercase text-blank-parchment/75 group-hover:text-blank-parchment transition-colors">
+                        <h3 class="font-display font-extrabold text-2xl sm:text-3xl tracking-[0.04em] uppercase text-white/80 group-hover:text-white transition-colors">
                             TEAMFIGHT TACTICS
                         </h3>
 
-                        <p class="mt-4 text-xs text-blank-parchment/50 leading-relaxed">
+                        <p class="mt-4 text-sm text-silver-muted/85 leading-relaxed">
                             Estrategia pura de tablero, estudio de meta por parche, coaching de economía y circuitos competitivos individuales.
                         </p>
 
-                        <div class="mt-6 flex flex-wrap gap-2 text-[9px] tracking-[0.18em] uppercase text-blank-parchment/40">
-                            <span class="px-2 py-1 border border-blank-parchment/10">CONVERGENCIA</span>
-                            <span class="px-2 py-1 border border-blank-parchment/10">META ARCHIVE</span>
+                        <div class="mt-6 flex flex-wrap gap-2 font-mono text-[9px] tracking-[0.18em] uppercase text-silver-muted">
+                            <span class="px-2.5 py-1 rounded-md border border-white/15 bg-obsidian-card">CONVERGENCIA</span>
+                            <span class="px-2.5 py-1 rounded-md border border-white/15 bg-obsidian-card">META ARCHIVE</span>
                         </div>
                     </div>
 
-                    <div class="mt-8 pt-4 border-t border-blank-parchment/10 flex items-center justify-between text-[10px] tracking-[0.22em] uppercase text-blank-parchment/45 group-hover:text-blank-gold transition-colors">
+                    <div class="relative z-10 mt-8 pt-4 border-t border-white/12 flex items-center justify-between font-mono text-[10px] tracking-[0.22em] uppercase text-silver-muted group-hover:text-white transition-colors">
                         <span>ACCESO RESTRINGIDO</span>
                         <span>[ PRONTO ]</span>
                     </div>
                 </button>
             </div>
 
-            <!-- Nota discreta de expansión competitiva (Fortnite) -->
-            <div class="mt-6 px-5 py-3.5 border border-blank-parchment/12 bg-blank-surface/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[10px] tracking-[0.2em] uppercase text-blank-parchment/55">
-                <span>✦ EXPANSIÓN EN RESERVA: <strong class="text-blank-parchment/85">FORTNITE COMPETITIVE</strong></span>
-                <span class="text-blank-gold/75">FASE DE EXPANSIÓN // 2026</span>
+            <!-- Franja inferior de expansión (Fortnite Competitive) -->
+            <div class="mt-6 rounded-2xl border border-white/15 bg-obsidian-surface px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-silver-muted">
+                <span>✦ EXPANSIÓN EN RESERVA: <strong class="text-white">FORTNITE COMPETITIVE</strong></span>
+                <span class="text-white/85">FASE DE EXPANSIÓN // 2026</span>
             </div>
         </section>
 
-        <div class="hairline-divider my-8"></div>
+        <!-- Divisor Celestial -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 flex items-center gap-4 opacity-30" aria-hidden="true">
+            <div class="h-px flex-1 bg-white"></div>
+            <span class="text-white text-xs">✸</span>
+            <div class="h-px flex-1 bg-white"></div>
+        </div>
 
         <!-- =========================================================
-             SECCIÓN II: THE SANCTUARY (COMUNIDADES Y GREMIOS)
+             SECCIÓN II: THE SANCTUARY // ARCHIVOS & GREMIOS (2 COLUMNAS)
              ========================================================= -->
-        <section id="sanctuary" class="py-12 scroll-mt-20">
-            <div class="mb-9">
-                <span class="text-[10px] tracking-[0.3em] uppercase text-blank-gold block mb-2">II. THE SANCTUARY // ARCHIVOS & GREMIOS</span>
-                <h2 class="font-display font-bold text-2xl sm:text-4xl tracking-[0.12em] uppercase text-blank-parchment">
+        <section id="sanctuary" class="max-w-7xl mx-auto px-4 sm:px-8 py-16 scroll-mt-20 reveal">
+            <div class="mb-10">
+                <span class="font-mono text-[10px] tracking-[0.3em] uppercase text-silver-muted block mb-2">✦ II. THE SANCTUARY // ARCHIVOS &amp; GREMIOS</span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl tracking-[0.06em] uppercase text-white">
                     COMUNIDADES DE ASISTENCIA
                 </h2>
-                <p class="mt-3 max-w-2xl text-xs text-blank-parchment/60 leading-relaxed">
+                <p class="mt-3 max-w-2xl text-sm text-silver-muted leading-relaxed">
                     Espacios dedicados al conocimiento, cooperación, guías y foros organizados para jugadores que buscan dominar sus mundos bajo el estandarte de BLANK.
                 </p>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-                <div class="border border-blank-parchment/15 bg-blank-surface/75 p-4 hover:border-blank-gold/50 transition-colors">
-                    <span class="text-[9px] text-blank-gold/70 tracking-widest block mb-1.5">01 // GUILD</span>
-                    <div class="font-display font-bold text-xs sm:text-sm tracking-wider uppercase text-blank-parchment">GENSHIN IMPACT</div>
+            <!-- Layout Interactivo de 2 Columnas -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <!-- Izquierda: 6 Selectores de Gremio -->
+                <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <button type="button" data-guild="0" class="guild-btn text-left rounded-xl p-5 border border-white bg-white text-obsidian transition-all cursor-pointer">
+                        <span class="guild-num font-mono text-[9px] tracking-[0.24em] block mb-1.5 text-obsidian/70">01 // GUILD</span>
+                        <div class="font-display font-bold text-sm sm:text-base tracking-wider uppercase">GENSHIN IMPACT</div>
+                    </button>
+
+                    <button type="button" data-guild="1" class="guild-btn text-left rounded-xl p-5 border border-white/15 bg-obsidian-surface text-white hover:border-white/50 transition-all cursor-pointer">
+                        <span class="guild-num font-mono text-[9px] tracking-[0.24em] block mb-1.5 text-silver-muted">02 // GUILD</span>
+                        <div class="font-display font-bold text-sm sm:text-base tracking-wider uppercase">NTE</div>
+                    </button>
+
+                    <button type="button" data-guild="2" class="guild-btn text-left rounded-xl p-5 border border-white/15 bg-obsidian-surface text-white hover:border-white/50 transition-all cursor-pointer">
+                        <span class="guild-num font-mono text-[9px] tracking-[0.24em] block mb-1.5 text-silver-muted">03 // GUILD</span>
+                        <div class="font-display font-bold text-sm sm:text-base tracking-wider uppercase">WUTHERING WAVES</div>
+                    </button>
+
+                    <button type="button" data-guild="3" class="guild-btn text-left rounded-xl p-5 border border-white/15 bg-obsidian-surface text-white hover:border-white/50 transition-all cursor-pointer">
+                        <span class="guild-num font-mono text-[9px] tracking-[0.24em] block mb-1.5 text-silver-muted">04 // GUILD</span>
+                        <div class="font-display font-bold text-sm sm:text-base tracking-wider uppercase">PALWORLD</div>
+                    </button>
+
+                    <button type="button" data-guild="4" class="guild-btn text-left rounded-xl p-5 border border-white/15 bg-obsidian-surface text-white hover:border-white/50 transition-all cursor-pointer">
+                        <span class="guild-num font-mono text-[9px] tracking-[0.24em] block mb-1.5 text-silver-muted">05 // GUILD</span>
+                        <div class="font-display font-bold text-sm sm:text-base tracking-wider uppercase">MINECRAFT</div>
+                    </button>
+
+                    <button type="button" data-guild="5" class="guild-btn text-left rounded-xl p-5 border border-white/15 bg-obsidian-surface text-white hover:border-white/50 transition-all cursor-pointer">
+                        <span class="guild-num font-mono text-[9px] tracking-[0.24em] block mb-1.5 text-silver-muted">06 // GUILD</span>
+                        <div class="font-display font-bold text-sm sm:text-base tracking-wider uppercase">MONSTER HUNTER</div>
+                    </button>
                 </div>
-                <div class="border border-blank-parchment/15 bg-blank-surface/75 p-4 hover:border-blank-gold/50 transition-colors">
-                    <span class="text-[9px] text-blank-gold/70 tracking-widest block mb-1.5">02 // GUILD</span>
-                    <div class="font-display font-bold text-xs sm:text-sm tracking-wider uppercase text-blank-parchment">NTE</div>
-                </div>
-                <div class="border border-blank-parchment/15 bg-blank-surface/75 p-4 hover:border-blank-gold/50 transition-colors">
-                    <span class="text-[9px] text-blank-gold/70 tracking-widest block mb-1.5">03 // GUILD</span>
-                    <div class="font-display font-bold text-xs sm:text-sm tracking-wider uppercase text-blank-parchment">WUTHERING WAVES</div>
-                </div>
-                <div class="border border-blank-parchment/15 bg-blank-surface/75 p-4 hover:border-blank-gold/50 transition-colors">
-                    <span class="text-[9px] text-blank-gold/70 tracking-widest block mb-1.5">04 // GUILD</span>
-                    <div class="font-display font-bold text-xs sm:text-sm tracking-wider uppercase text-blank-parchment">PALWORLD</div>
-                </div>
-                <div class="border border-blank-parchment/15 bg-blank-surface/75 p-4 hover:border-blank-gold/50 transition-colors">
-                    <span class="text-[9px] text-blank-gold/70 tracking-widest block mb-1.5">05 // GUILD</span>
-                    <div class="font-display font-bold text-xs sm:text-sm tracking-wider uppercase text-blank-parchment">MINECRAFT</div>
-                </div>
-                <div class="border border-blank-parchment/15 bg-blank-surface/75 p-4 hover:border-blank-gold/50 transition-colors">
-                    <span class="text-[9px] text-blank-gold/70 tracking-widest block mb-1.5">06 // GUILD</span>
-                    <div class="font-display font-bold text-xs sm:text-sm tracking-wider uppercase text-blank-parchment">MONSTER HUNTER</div>
+
+                <!-- Derecha: Dossier Dinámico en Vivo -->
+                <div class="lg:col-span-6 spotlight-card rounded-2xl p-7 sm:p-8 flex flex-col justify-between">
+                    <div class="relative z-10 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
+                            <span id="dossierCode" class="font-mono text-[10px] tracking-[0.24em] uppercase text-white font-bold">ARCHIVO 01 // GENSHIN IMPACT</span>
+                            <span id="dossierStatus" class="font-mono text-[9px] tracking-[0.2em] uppercase px-2.5 py-1 rounded-full border border-white/30 bg-white/10 text-white">
+                                ACTIVO EN DISCORD
+                            </span>
+                        </div>
+
+                        <div>
+                            <h3 id="dossierTitle" class="font-display font-extrabold text-2xl sm:text-3xl tracking-[0.04em] uppercase text-white">
+                                GENSHIN IMPACT
+                            </h3>
+                            <p id="dossierFocus" class="mt-3 text-sm text-silver-muted leading-relaxed">
+                                Guías de builds optimizadas, rotaciones del Abismo Espiral, cooperación de farmeo y archivo de lore organizado para viajeros de Teyvat.
+                            </p>
+                        </div>
+
+                        <div>
+                            <span class="font-mono text-[9px] tracking-[0.24em] uppercase text-silver-muted block mb-2.5">ACTIVIDADES PRINCIPALES</span>
+                            <ul id="dossierActivities" class="space-y-1.5 text-xs sm:text-sm text-white/90">
+                                <li>✦ Optimización de equipos y artefactos</li>
+                                <li>✦ Cooperación en jefes semanales y dominios</li>
+                                <li>✦ Foros de teoría y calendario de parches</li>
+                            </ul>
+                        </div>
+
+                        <div id="dossierTags" class="flex flex-wrap gap-2 font-mono text-[9px] tracking-[0.18em] uppercase text-white/85 pt-1">
+                            <span class="px-2.5 py-1 rounded-md border border-white/20 bg-white/[0.04]">GUÍAS META</span>
+                            <span class="px-2.5 py-1 rounded-md border border-white/20 bg-white/[0.04]">CO-OP</span>
+                            <span class="px-2.5 py-1 rounded-md border border-white/20 bg-white/[0.04]">ABISMO</span>
+                        </div>
+                    </div>
+
+                    <div class="relative z-10 mt-8 pt-4 border-t border-white/15 flex items-center justify-between">
+                        <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-silver-muted">THE SANCTUARY // BLANK</span>
+                        <button id="dossierActionBtn"
+                                type="button"
+                                class="px-5 py-2.5 rounded-xl bg-white text-obsidian font-mono text-[10px] font-bold tracking-[0.2em] uppercase hover:bg-white/85 transition-colors cursor-pointer">
+                            SOLICITAR ACCESO ✦
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <div class="hairline-divider my-8"></div>
-
         <!-- =========================================================
-             SECCIÓN III: THE COLLECTIVE (ARTISTAS, DISEÑADORES Y CREADORES)
+             SECCIÓN III: THE COLLECTIVE // ATELIER BLANK (BLOQUE INVERTIDO BLANCO PURO)
              ========================================================= -->
-        <section id="collective" class="py-12 scroll-mt-20">
-            <div class="border border-blank-parchment/20 bg-blank-surface/90 corner-mark p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-                <div class="max-w-2xl">
-                    <span class="text-[10px] tracking-[0.3em] uppercase text-blank-gold block mb-2">III. THE COLLECTIVE // ATELIER BLANK</span>
-                    <h2 class="font-display font-bold text-2xl sm:text-3xl tracking-[0.1em] uppercase text-blank-parchment">
-                        ARTISTAS, DISEÑADORES & CREADORES
-                    </h2>
-                    <p class="mt-3 text-xs text-blank-parchment/65 leading-relaxed">
-                        Un entorno de crecimiento continuo donde la dirección de arte, el diseño gráfico, la creación de contenido y la ambición competitiva se impulsan mutuamente bajo una misma firma estética.
-                    </p>
+        <section id="collective" class="max-w-7xl mx-auto px-4 sm:px-8 py-12 scroll-mt-20 reveal">
+            <div class="bg-white text-obsidian rounded-3xl p-8 sm:p-12 relative overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.75)]">
+                <!-- Ornamentos superiores -->
+                <div class="flex items-center justify-between gap-4 mb-8">
+                    <span class="text-sm">✦</span>
+                    <div class="h-px flex-1 bg-obsidian/45"></div>
+                    <span class="font-mono text-[10px] tracking-[0.26em] uppercase font-bold">III. THE COLLECTIVE // ATELIER BLANK</span>
+                    <div class="h-px flex-1 bg-obsidian/45"></div>
+                    <span class="text-sm">✦</span>
                 </div>
-                <button type="button"
-                        onclick="showMatrixToast('ATELIER BLANK // SOLICITUDES CREATIVAS DISPONIBLES PRÓXIMAMENTE')"
-                        class="shrink-0 px-6 py-3.5 border border-blank-parchment/45 text-blank-parchment font-mono text-[10px] tracking-[0.24em] uppercase hover:bg-blank-parchment hover:text-blank-obsidian transition-colors cursor-pointer">
-                    UNIRSE AL COLECTIVO ✥
-                </button>
+
+                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+                    <div class="max-w-2xl">
+                        <h2 class="font-display font-extrabold text-2xl sm:text-4xl tracking-[0.04em] uppercase text-obsidian leading-tight">
+                            ARTISTAS, DISEÑADORES &amp; CREADORES
+                        </h2>
+                        <p class="mt-4 text-sm sm:text-base text-obsidian/80 leading-relaxed font-medium">
+                            Un entorno de crecimiento continuo donde la dirección de arte, el diseño gráfico, la creación de contenido y la ambición competitiva se impulsan mutuamente bajo una misma firma estética.
+                        </p>
+                    </div>
+
+                    <button type="button"
+                            onclick="showMatrixToast('ATELIER BLANK // SOLICITUDES CREATIVAS DISPONIBLES PRÓXIMAMENTE')"
+                            class="shrink-0 px-7 py-4 rounded-xl bg-obsidian text-white font-mono text-xs font-bold tracking-[0.22em] uppercase hover:bg-obsidian-card transition-colors shadow-xl cursor-pointer">
+                        UNIRSE AL COLECTIVO ✥
+                    </button>
+                </div>
             </div>
         </section>
 
@@ -500,45 +869,323 @@
     <!-- =========================================================
          FOOTER INSTITUCIONAL
          ========================================================= -->
-    <footer class="border-t border-blank-parchment/15 bg-blank-obsidian/95 py-8 px-5 sm:px-8">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] tracking-[0.22em] uppercase text-blank-parchment/50">
+    <footer class="mt-8 border-t border-white/15 bg-[#050507] py-9 px-4 sm:px-8">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[10px] tracking-[0.22em] uppercase text-silver-muted">
             <div class="flex items-center gap-3">
-                <img src="https://i.imgur.com/xQMgAgw.png" alt="BLANK" class="w-5 h-5 object-contain opacity-80">
+                <img src="./favicon.png"
+                     onerror="handleFoxFallback(this)"
+                     alt="BLANK"
+                     class="w-5 h-5 object-contain opacity-90">
                 <span>© 2026 BLANK ORGANIZATION // PROJECTBLANK.CA</span>
             </div>
-            <div class="flex items-center gap-5">
-                <span class="text-blank-gold/80">SILENT AUTHORITY</span>
-                <span class="opacity-40">|</span>
-                <span class="text-blank-parchment/75">DESIGN BY FLUGEL</span>
+            <div class="flex items-center gap-4">
+                <span class="text-white">SILENT AUTHORITY</span>
+                <span class="opacity-35">|</span>
+                <span class="text-white/80">DESIGN BY FLUGEL</span>
             </div>
         </div>
     </footer>
 
     <!-- =========================================================
-         TOAST DE AVISOS (PARA BOTONES EN DESPLIEGUE)
+         TOAST DE AVISOS
          ========================================================= -->
-    <div id="blankToast" class="toast-hidden fixed bottom-6 left-1/2 z-[100] bg-blank-obsidian border border-blank-gold/60 text-blank-parchment px-5 py-3 text-[10px] sm:text-[11px] tracking-[0.2em] uppercase shadow-2xl text-center max-w-[90vw]">
+    <div id="blankToast"
+         role="status"
+         aria-live="polite"
+         class="toast-hidden fixed bottom-6 left-1/2 z-[100] bg-obsidian-surface border border-white/75 text-white px-5 py-3.5 rounded-xl font-mono text-[10px] sm:text-[11px] tracking-[0.2em] uppercase shadow-[0_16px_40px_rgba(0,0,0,0.85)] text-center max-w-[92vw]">
+        <span class="mr-2">✦</span>
         <span id="blankToastText">AVISO</span>
     </div>
 
+    <!-- =========================================================
+         JAVASCRIPT: INTERACTIVIDAD, CANVAS Y ANIMACIONES
+         ========================================================= -->
     <script>
+        /* 1. Sistema de Toast */
         let toastTimer = null;
 
         function showMatrixToast(message) {
-            const toast = document.getElementById('blankToast');
-            const text = document.getElementById('blankToastText');
-            if (!toast || !text) return;
+            try {
+                const toast = document.getElementById('blankToast');
+                const text = document.getElementById('blankToastText');
+                if (!toast || !text) return;
 
-            text.textContent = message;
-            toast.classList.remove('toast-hidden');
-            toast.classList.add('toast-visible');
+                text.textContent = message;
+                toast.classList.remove('toast-hidden');
+                toast.classList.add('toast-visible');
 
-            if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.remove('toast-visible');
-                toast.classList.add('toast-hidden');
-            }, 3400);
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('toast-visible');
+                    toast.classList.add('toast-hidden');
+                }, 3600);
+            } catch (err) {
+                console.error('Error mostrando toast:', err);
+            }
         }
+
+        /* 2. Menú Móvil */
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileDrawer = document.getElementById('mobileDrawer');
+        const mobileMenuIcon = document.getElementById('mobileMenuIcon');
+
+        if (mobileMenuBtn && mobileDrawer) {
+            mobileMenuBtn.addEventListener('click', () => {
+                const isHidden = mobileDrawer.classList.toggle('hidden');
+                mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+                if (mobileMenuIcon) {
+                    mobileMenuIcon.className = isHidden ? 'fa-solid fa-bars text-base' : 'fa-solid fa-xmark text-base';
+                }
+            });
+
+            document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+                link.addEventListener('click', () => {
+                    mobileDrawer.classList.add('hidden');
+                    mobileMenuBtn.setAttribute('aria-expanded', 'false');
+                    if (mobileMenuIcon) mobileMenuIcon.className = 'fa-solid fa-bars text-base';
+                });
+            });
+        }
+
+        /* 3. Filtros Interactivos de The Vanguard */
+        const filterTabs = document.querySelectorAll('.filter-tab');
+        const divisionItems = document.querySelectorAll('.division-item');
+
+        filterTabs.forEach((tab) => {
+            tab.addEventListener('click', () => {
+                const filter = tab.getAttribute('data-filter');
+
+                filterTabs.forEach((btn) => {
+                    btn.classList.remove('bg-white', 'text-obsidian', 'font-bold');
+                    btn.classList.add('text-silver-muted');
+                });
+                tab.classList.add('bg-white', 'text-obsidian', 'font-bold');
+                tab.classList.remove('text-silver-muted');
+
+                divisionItems.forEach((item) => {
+                    const status = item.getAttribute('data-status');
+                    if (filter === 'all' || status === filter) {
+                        item.classList.remove('is-hidden');
+                    } else {
+                        item.classList.add('is-hidden');
+                    }
+                });
+            });
+        });
+
+        /* 4. Dossier Interactivo de The Sanctuary */
+        const guildsData = [
+            {
+                code: 'ARCHIVO 01 // GENSHIN IMPACT',
+                name: 'GENSHIN IMPACT',
+                status: 'ACTIVO EN DISCORD',
+                focus: 'Guías de builds optimizadas, rotaciones del Abismo Espiral, cooperación de farmeo y archivo de lore organizado para viajeros de Teyvat.',
+                activities: [
+                    'Optimización de equipos y artefactos',
+                    'Cooperación en jefes semanales y dominios',
+                    'Foros de teoría y calendario de parches'
+                ],
+                tags: ['GUÍAS META', 'CO-OP', 'ABISMO']
+            },
+            {
+                code: 'ARCHIVO 02 // NEVERNESS TO EVERNESS',
+                name: 'NTE',
+                status: 'EN PREPARACIÓN',
+                focus: 'Seguimiento de anomalías urbanas, teoría de escuadras, análisis de mecánicas y comunidad pionera lista para el lanzamiento global.',
+                activities: [
+                    'Archivo de novedades y betas cerradas',
+                    'Teoría de composiciones y sinergias',
+                    'Organización de gremio fundador'
+                ],
+                tags: ['ANOMALÍAS', 'TEORÍA', 'PIONEROS']
+            },
+            {
+                code: 'ARCHIVO 03 // WUTHERING WAVES',
+                name: 'WUTHERING WAVES',
+                status: 'ACTIVO EN DISCORD',
+                focus: 'Optimización de Ecos, rutas de exploración, enfrentamientos de Torre de la Adversidad y sinergias de Resonadores.',
+                activities: [
+                    'Rutas de farmeo de Ecos y materiales',
+                    'Guías de Torre de la Adversidad',
+                    'Análisis de rotaciones y armas'
+                ],
+                tags: ['ECOS', 'TORRE', 'RESONADORES']
+            },
+            {
+                code: 'ARCHIVO 04 // PALWORLD',
+                name: 'PALWORLD',
+                status: 'ACTIVO EN DISCORD',
+                focus: 'Servidores cooperativos, cadenas de crianza perfecta, diseño de bases automatizadas e incursiones contra jefes.',
+                activities: [
+                    'Cadenas de pasivas y crianza óptima',
+                    'Diseño de bases de producción',
+                    'Incursiones cooperativas contra jefes'
+                ],
+                tags: ['SERVIDOR', 'CRIANZA', 'RAIDS']
+            },
+            {
+                code: 'ARCHIVO 05 // MINECRAFT',
+                name: 'MINECRAFT',
+                status: 'ACTIVO EN DISCORD',
+                focus: 'Arquitectura comunitaria, ingeniería técnica con redstone, eventos de supervivencia y proyectos creativos compartidos.',
+                activities: [
+                    'Proyectos de arquitectura a gran escala',
+                    'Granjas técnicas y sistemas de redstone',
+                    'Eventos temáticos de supervivencia'
+                ],
+                tags: ['SURVIVAL', 'REDSTONE', 'ARQUITECTURA']
+            },
+            {
+                code: 'ARCHIVO 06 // MONSTER HUNTER',
+                name: 'MONSTER HUNTER',
+                status: 'ACTIVO EN DISCORD',
+                focus: 'Escuadrones de cacería cooperativa, optimización de sets por arma, speedruns amistosos y apoyo en misiones de rango maestro.',
+                activities: [
+                    'Salas diarias de cacería cooperativa',
+                    'Sets optimizados por tipo de arma',
+                    'Asistencia en misiones de rango alto y maestro'
+                ],
+                tags: ['CACERÍA', 'BUILDS', 'RANGO MAESTRO']
+            }
+        ];
+
+        const guildBtns = document.querySelectorAll('.guild-btn');
+        const dossierCode = document.getElementById('dossierCode');
+        const dossierStatus = document.getElementById('dossierStatus');
+        const dossierTitle = document.getElementById('dossierTitle');
+        const dossierFocus = document.getElementById('dossierFocus');
+        const dossierActivities = document.getElementById('dossierActivities');
+        const dossierTags = document.getElementById('dossierTags');
+        const dossierActionBtn = document.getElementById('dossierActionBtn');
+        let activeGuildIndex = 0;
+
+        function updateGuildDossier(index) {
+            const guild = guildsData[index];
+            if (!guild) return;
+            activeGuildIndex = index;
+
+            if (dossierCode) dossierCode.textContent = guild.code;
+            if (dossierStatus) dossierStatus.textContent = guild.status;
+            if (dossierTitle) dossierTitle.textContent = guild.name;
+            if (dossierFocus) dossierFocus.textContent = guild.focus;
+
+            if (dossierActivities) {
+                dossierActivities.innerHTML = guild.activities
+                    .map((item) => `<li>✦ ${item}</li>`)
+                    .join('');
+            }
+
+            if (dossierTags) {
+                dossierTags.innerHTML = guild.tags
+                    .map((tag) => `<span class="px-2.5 py-1 rounded-md border border-white/20 bg-white/[0.04]">${tag}</span>`)
+                    .join('');
+            }
+
+            guildBtns.forEach((btn, idx) => {
+                const num = btn.querySelector('.guild-num');
+                if (idx === index) {
+                    btn.classList.add('border-white', 'bg-white', 'text-obsidian');
+                    btn.classList.remove('border-white/15', 'bg-obsidian-surface', 'text-white');
+                    if (num) {
+                        num.classList.add('text-obsidian/70');
+                        num.classList.remove('text-silver-muted');
+                    }
+                } else {
+                    btn.classList.remove('border-white', 'bg-white', 'text-obsidian');
+                    btn.classList.add('border-white/15', 'bg-obsidian-surface', 'text-white');
+                    if (num) {
+                        num.classList.remove('text-obsidian/70');
+                        num.classList.add('text-silver-muted');
+                    }
+                }
+            });
+        }
+
+        guildBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const idx = Number(btn.getAttribute('data-guild'));
+                updateGuildDossier(idx);
+            });
+        });
+
+        if (dossierActionBtn) {
+            dossierActionBtn.addEventListener('click', () => {
+                const current = guildsData[activeGuildIndex];
+                showMatrixToast(`SANCTUARY // GREMIO ${current.name} — ACTIVO EN LA COMUNIDAD DE BLANK`);
+            });
+        }
+
+        /* 5. Mouse Spotlight en Tarjetas */
+        document.querySelectorAll('.spotlight-card, .spotlight-lilium').forEach((card) => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+            });
+        });
+
+        /* 6. Scroll Reveal */
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+        /* 7. Polvo Estelar Blanco Puro en Canvas */
+        (function initStarfield() {
+            const canvas = document.getElementById('starfieldCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            let width = 0;
+            let height = 0;
+            let particles = [];
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                const count = Math.min(60, Math.floor((width * height) / 26000));
+                particles = Array.from({ length: count }, () => ({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 1.3 + 0.35,
+                    vy: -(Math.random() * 0.16 + 0.04),
+                    alpha: Math.random() * 0.45 + 0.12,
+                    pulse: Math.random() * Math.PI * 2
+                }));
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.y += p.vy;
+                    p.pulse += 0.015;
+                    if (p.y < -4) {
+                        p.y = height + 4;
+                        p.x = Math.random() * width;
+                    }
+                    const currentAlpha = p.alpha * (0.65 + 0.35 * Math.sin(p.pulse));
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${currentAlpha.toFixed(3)})`;
+                    ctx.fill();
+                }
+                requestAnimationFrame(draw);
+            }
+
+            window.addEventListener('resize', resize);
+            window.addEventListener('load', () => {
+                resize();
+                draw();
+            });
+        })();
     </script>
 </body>
 </html>
