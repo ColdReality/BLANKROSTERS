@@ -6,31 +6,30 @@
   <title>MEMBRANA // Project BLANK Esports System</title>
   <meta name="description" content="Membrana is a private, non-commercial League of Legends coaching and player progression dashboard for BLANK esports rosters and academy." />
 
-  <!-- Google Fonts: Syne, Space Grotesk, Space Mono -->
+  <!-- Google Fonts: Syne (700, 800) & JetBrains Mono (400, 500, 700) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Official Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     /* ==========================================================================
-       1. DESIGN TOKENS & BRUTALIST RESET
+       1. SWISS BRUTALIST DESIGN TOKENS & RESET (ZERO BORDER-RADIUS)
        ========================================================================== */
     :root {
-      --bg-gallery: #F3F3F1;
-      --bg-paper: #FFFFFF;
-      --bg-surface: #F7F7F5;
-      --bg-grey: #E5E5E5;
-      --ink: #111111;
-      --ink-soft: #201E20;
-      --ink-muted: #5C5B5C;
-      --dark-block: #181818;
-      --viewfinder-bg: rgba(229, 229, 229, 0.72);
-      --viewfinder-hover: rgba(214, 214, 214, 0.86);
-      --live-dot: #10B981;
-      --demo-dot: #F59E0B;
+      --white: #FFFFFF;
+      --paper: #F7F7F7;
+      --surface: #EFEFEF;
+      --ink: #0A0A0A;
+      --ink-muted: #555555;
+      --border: #0A0A0A;
+      --border-soft: rgba(10, 10, 10, 0.22);
+      --danger: #B91C1C;
+      --success: #047857;
       --font-display: 'Syne', sans-serif;
-      --font-sans: 'Space Grotesk', sans-serif;
-      --font-mono: 'Space Mono', monospace;
+      --font-mono: 'JetBrains Mono', monospace;
     }
 
     *, *::before, *::after {
@@ -42,1064 +41,999 @@
 
     html, body {
       min-height: 100%;
-      background: var(--bg-gallery);
+      background: var(--paper);
       color: var(--ink);
       font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
 
-    button {
-      font-family: inherit;
+    button, input, select {
+      font-family: var(--font-mono);
       color: inherit;
+    }
+
+    button {
       background: none;
       border: none;
       cursor: pointer;
     }
 
+    a {
+      color: inherit;
+    }
+
     /* ==========================================================================
-       2. STAGE & POSTER FRAME (NO TRADITIONAL HEADER)
+       2. WORKSPACE FRAME & PERSISTENT TOP STATUS BAR
        ========================================================================== */
     .stage {
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 22px 14px 28px;
-      gap: 14px;
+      padding: 20px 14px 32px;
+      gap: 16px;
     }
 
-    .poster-frame {
-      position: relative;
+    .workspace-frame {
       width: 100%;
-      max-width: 840px;
-      aspect-ratio: 3 / 4;
-      background: var(--bg-paper);
-      border: 1.5px solid var(--ink);
-      box-shadow: 0 24px 64px rgba(17, 17, 17, 0.09);
-      overflow: hidden;
-    }
-
-    .poster-frame.hidden-view {
-      display: none;
-    }
-
-    #halftoneCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    .poster-layer {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      height: 100%;
-      padding: 3.2% 4% 3%;
+      max-width: 1060px;
+      background: var(--white);
+      border: 2px solid var(--border);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
     }
 
-    /* --- TOP EDITORIAL POSTER CREDITS STRIP --- */
-    .poster-top-strip {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: baseline;
-      gap: 8px;
-      user-select: none;
-    }
-
-    .poster-word {
-      font-family: var(--font-display);
-      font-weight: 800;
-      font-size: clamp(16px, 2.5vw, 24px);
-      letter-spacing: -0.03em;
-      line-height: 1;
-    }
-
-    .poster-word.center { text-align: center; }
-    .poster-word.right { text-align: right; }
-
-    .poster-sub-strip {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-top: 2%;
-      gap: 10px;
-    }
-
-    .glyph-cluster {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .glyph-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .inline-pills {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
-    .micro-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      border: 1px solid var(--ink);
-      background: var(--bg-paper);
-      padding: 3px 7px;
-      font-size: 9.5px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      transition: background 0.14s ease, color 0.14s ease;
-    }
-
-    .micro-pill:hover,
-    .micro-pill.active {
-      background: var(--ink);
-      color: var(--bg-paper);
-    }
-
-    .status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50% !important;
-      display: inline-block;
-      background: var(--demo-dot);
-    }
-
-    .status-dot.live {
-      background: var(--live-dot);
-    }
-
-    /* ==========================================================================
-       3. INTERACTIVE POSTER FIELD & MODULES
-       ========================================================================== */
-    .poster-field {
-      position: relative;
-      flex: 1;
-      width: 100%;
-    }
-
-    .poster-module {
-      position: absolute;
-      text-align: left;
-      transition: transform 0.16s ease;
-    }
-
-    .poster-module:focus-visible {
-      outline: 2px solid var(--ink);
-      outline-offset: 4px;
-    }
-
-    .hotspot-tag {
-      position: absolute;
-      background: var(--ink);
-      color: var(--bg-paper);
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      padding: 2px 6px;
-      white-space: nowrap;
-      opacity: 0;
-      transform: translateY(3px);
-      transition: opacity 0.16s ease, transform 0.16s ease;
-      pointer-events: none;
-      z-index: 20;
-    }
-
-    .poster-module:hover .hotspot-tag,
-    .poster-frame.guide-on .hotspot-tag {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* MODULE 1: SYSTEM #0653 (Top-Left -> #profile) */
-    .mod-profile {
-      top: 3%;
-      left: 0;
-      width: 47%;
-      padding: 4px 0;
-      z-index: 6;
-    }
-
-    .mod-profile .hotspot-tag { top: -18px; left: 0; }
-
-    .mod-profile-title {
-      font-family: var(--font-sans);
-      font-weight: 700;
-      font-size: clamp(14px, 2.3vw, 22px);
-      letter-spacing: 0.04em;
-      margin-left: 14%;
-      margin-bottom: 4px;
-    }
-
-    .callout-svg {
-      width: 100%;
-      height: 28px;
-      overflow: visible;
-    }
-
-    .mod-profile-meta {
-      margin-left: 14%;
-      margin-top: -8px;
-      max-width: 78%;
-      background: rgba(255, 255, 255, 0.86);
-      padding: 4px 6px;
-      border-left: 2px solid var(--ink);
-      font-size: clamp(8.5px, 1.05vw, 10px);
-      line-height: 1.45;
-    }
-
-    /* MODULE 2: WARNING (Mid-Left Inverted Dark Card -> #quests) */
-    .mod-quests {
-      top: 32%;
-      left: 11%;
-      width: 32%;
-      z-index: 7;
-    }
-
-    .mod-quests .hotspot-tag { top: -20px; right: 0; }
-
-    .warning-card {
-      position: relative;
-      background: var(--dark-block);
-      color: var(--bg-paper);
-      border: 1.5px solid var(--ink);
-      padding: 10px 12px 12px;
-      min-height: 82px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-    }
-
-    .warning-card::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.14), transparent);
-      transform: translateY(-100%);
-      transition: transform 0.4s ease;
-      pointer-events: none;
-    }
-
-    .mod-quests:hover .warning-card::after {
-      transform: translateY(100%);
-    }
-
-    .warning-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 9px;
-      letter-spacing: 0.08em;
-    }
-
-    .dots-row {
-      display: inline-flex;
-      gap: 4px;
-    }
-
-    .dots-row span {
-      width: 5px;
-      height: 5px;
-      border-radius: 50% !important;
-      background: currentColor;
-      display: block;
-    }
-
-    .warning-bottom {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      margin-top: 10px;
-      gap: 8px;
-    }
-
-    .warning-label {
-      font-family: var(--font-sans);
-      font-weight: 700;
-      font-size: 10px;
-      letter-spacing: 0.14em;
-    }
-
-    .warning-count {
-      font-size: 9.5px;
-      font-weight: 700;
-      border: 1px solid rgba(255, 255, 255, 0.5);
-      padding: 2px 5px;
-    }
-
-    /* MODULE 3: VIEWFINDER FRAME (Center/Mid-Right -> #roster) */
-    .mod-roster {
-      top: 1%;
-      right: 5%;
-      width: 45%;
-      z-index: 5;
-    }
-
-    .mod-roster .hotspot-tag { top: -20px; right: 0; }
-
-    .vf-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: clamp(8.5px, 1.05vw, 10px);
-      font-weight: 700;
-      margin-bottom: 5px;
-      gap: 6px;
-    }
-
-    .vf-box {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 1 / 0.94;
-      background: var(--viewfinder-bg);
-      border: 1.5px solid var(--ink);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.18s ease;
-    }
-
-    .mod-roster:hover .vf-box {
-      background: var(--viewfinder-hover);
-    }
-
-    .vf-corner {
-      position: absolute;
-      width: 22px;
-      height: 22px;
-      border-color: var(--ink);
-      border-style: solid;
-      transition: transform 0.18s ease;
-    }
-
-    .vf-tl { top: 12px; left: 12px; border-width: 2px 0 0 2px; }
-    .vf-tr { top: 12px; right: 12px; border-width: 2px 2px 0 0; }
-    .vf-bl { bottom: 12px; left: 12px; border-width: 0 0 2px 2px; }
-    .vf-br { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; }
-
-    .mod-roster:hover .vf-tl { transform: translate(-3px, -3px); }
-    .mod-roster:hover .vf-tr { transform: translate(3px, -3px); }
-    .mod-roster:hover .vf-bl { transform: translate(-3px, 3px); }
-    .mod-roster:hover .vf-br { transform: translate(3px, 3px); }
-
-    .vf-telemetry {
-      position: absolute;
-      bottom: 12px;
-      left: 14px;
-      right: 14px;
-      display: flex;
-      justify-content: space-between;
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-    }
-
-    /* MODULE 4: DASHED DOSSIER CARD (Bottom-Left -> #compliance) */
-    .mod-compliance {
-      bottom: 4%;
-      left: 6%;
-      width: 25.5%;
-      z-index: 7;
-    }
-
-    .mod-compliance .hotspot-tag { top: -20px; left: 0; }
-
-    .dossier-box {
-      position: relative;
-      background: var(--bg-grey);
-      border: 1.5px dashed var(--ink);
-      padding: 36% 12px 12px;
-      min-height: 215px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      margin-top: 5px;
-      transition: border-style 0.15s ease, background 0.15s ease;
-    }
-
-    .mod-compliance:hover .dossier-box {
-      border-style: solid;
-      background: #DCDCD8;
-    }
-
-    .dossier-title {
-      font-family: var(--font-sans);
-      font-weight: 700;
-      font-size: 12px;
-      padding-bottom: 3px;
-      border-bottom: 1.5px solid var(--ink);
-      margin-bottom: 7px;
-      width: 65%;
-    }
-
-    .dossier-copy {
-      font-size: clamp(7.5px, 0.92vw, 9px);
-      line-height: 1.45;
-      margin-bottom: 12px;
-    }
-
-    .dossier-hex {
-      font-size: 9px;
-      font-weight: 700;
-      text-align: right;
-    }
-
-    .triple-x {
-      position: absolute;
-      left: -20px;
-      bottom: 4px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1;
-      user-select: none;
-    }
-
-    /* MODULE 5: RIGHT TECHNICAL COLUMN (Bottom-Right -> #staff) */
-    .mod-staff {
-      bottom: 2%;
-      right: 0;
-      width: 26.5%;
-      z-index: 7;
-    }
-
-    .mod-staff .hotspot-tag { top: -20px; right: 0; }
-
-    .staff-year {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 6px;
-      font-family: var(--font-sans);
-      font-weight: 700;
-      font-size: clamp(12px, 1.6vw, 16px);
-      margin-bottom: 10px;
-    }
-
-    .staff-pm {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: clamp(8.5px, 1vw, 10px);
-      font-weight: 700;
-      padding-bottom: 4px;
-      border-bottom: 1.5px solid var(--ink);
-      margin-bottom: 7px;
-    }
-
-    .pm-sq {
-      width: 10px;
-      height: 10px;
-      background: var(--ink);
-      flex-shrink: 0;
-    }
-
-    .staff-copy {
-      font-size: clamp(7.5px, 0.9vw, 8.8px);
-      line-height: 1.42;
-      background: rgba(255, 255, 255, 0.88);
-      margin-bottom: 10px;
-    }
-
-    .dot-matrix {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 3px 5px;
-      padding: 4px 0;
-      border-top: 1px dashed rgba(17, 17, 17, 0.35);
-      border-bottom: 1px dashed rgba(17, 17, 17, 0.35);
-      margin-bottom: 10px;
-    }
-
-    .dm-bar { height: 3px; background: var(--ink); }
-    .dm-bar.s { width: 45%; }
-    .dm-bar.m { width: 75%; }
-    .dm-bar.d { background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 6px); }
-
-    .barcode {
-      display: flex;
-      align-items: stretch;
-      height: 34px;
-      gap: 2px;
-      transition: transform 0.18s ease;
-    }
-
-    .mod-staff:hover .barcode {
-      transform: scaleY(1.08);
-    }
-
-    .bc { background: var(--ink); height: 100%; }
-
-    /* --- BOTTOM POSTER FOOTER BAR --- */
-    .poster-footer {
+    .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding-top: 8px;
-      z-index: 8;
+      padding: 12px 18px;
+      border-bottom: 2px solid var(--border);
+      background: var(--white);
+      flex-wrap: wrap;
     }
 
-    .poster-brand {
-      font-family: var(--font-display);
-      font-weight: 800;
-      font-size: clamp(12px, 1.7vw, 17px);
-      letter-spacing: -0.02em;
-    }
-
-    .poster-line {
-      flex: 1;
-      height: 12px;
-    }
-
-    /* ==========================================================================
-       4. SUBPAGE MODAL / VIEW SHELL
-       ========================================================================== */
-    .subpage-shell {
-      display: none;
-      width: 100%;
-      max-width: 840px;
-      min-height: 760px;
-      background: var(--bg-paper);
-      border: 1.5px solid var(--ink);
-      box-shadow: 0 24px 64px rgba(17, 17, 17, 0.09);
-      flex-direction: column;
-      animation: fadeSlide 0.2s ease forwards;
-    }
-
-    .subpage-shell.active-view {
-      display: flex;
-    }
-
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .subpage-bar {
+    .top-bar-left,
+    .top-bar-right {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 12px 18px;
-      border-bottom: 1.5px solid var(--ink);
-      background: var(--bg-surface);
       gap: 10px;
       flex-wrap: wrap;
     }
 
-    .subpage-code {
-      font-family: var(--font-sans);
+    .brand-link {
+      font-family: var(--font-mono);
       font-weight: 700;
       font-size: 12px;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 0;
     }
 
-    .subpage-actions {
-      display: flex;
+    .brand-link:hover {
+      text-decoration: underline;
+    }
+
+    .conn-badge {
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 4px 9px;
+      border: 1.5px solid var(--border);
+      text-transform: uppercase;
+    }
+
+    .conn-badge.live {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    .conn-badge.demo {
+      background: var(--white);
+      color: var(--ink);
     }
 
     .btn-brutal {
-      border: 1.5px solid var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1.5px solid var(--border);
       background: var(--ink);
-      color: var(--bg-paper);
-      padding: 6px 12px;
+      color: var(--white);
+      padding: 7px 13px;
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      transition: background 0.14s ease, color 0.14s ease;
+      transition: background 0.12s ease, color 0.12s ease;
     }
 
-    .btn-brutal:hover {
-      background: var(--bg-paper);
+    .btn-brutal:hover:not(:disabled) {
+      background: var(--white);
       color: var(--ink);
+    }
+
+    .btn-brutal:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .btn-brutal.outline {
-      background: var(--bg-paper);
+      background: var(--white);
       color: var(--ink);
     }
 
-    .btn-brutal.outline:hover,
+    .btn-brutal.outline:hover:not(:disabled),
     .btn-brutal.outline.active {
       background: var(--ink);
-      color: var(--bg-paper);
+      color: var(--white);
     }
 
-    .subpage-body {
-      padding: 22px 22px 28px;
-      flex: 1;
+    .btn-brutal.inverted {
+      background: var(--white);
+      color: var(--ink);
+      border-color: var(--white);
+    }
+
+    .btn-brutal.inverted:hover:not(:disabled) {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    .avatar-xs {
+      width: 18px;
+      height: 18px;
+      object-fit: cover;
+      border: 1px solid currentColor;
+      display: block;
+    }
+
+    .avatar-md {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border: 2px solid var(--border);
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .avatar-sm {
+      width: 24px;
+      height: 24px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      display: block;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       3. MAIN POSTER VIEW (SWISS BRUTALIST GRID)
+       ========================================================================== */
+    .poster-view {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .poster-view.hidden {
+      display: none;
+    }
+
+    .poster-hero {
+      padding: 28px 22px 22px;
+      border-bottom: 2px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 18px;
+      background: var(--white);
     }
 
-    .sp-head {
+    .poster-meta-strip {
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
-      border-bottom: 1.5px solid var(--ink);
-      padding-bottom: 12px;
+      align-items: center;
       gap: 12px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
       flex-wrap: wrap;
     }
 
-    .sp-title {
+    .poster-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .poster-mega-title {
       font-family: var(--font-display);
       font-weight: 800;
-      font-size: clamp(20px, 3vw, 28px);
-      line-height: 1.05;
-      letter-spacing: -0.02em;
+      font-size: clamp(36px, 7.2vw, 82px);
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
     }
 
-    .sp-sub {
-      font-size: 11px;
-      color: var(--ink-muted);
-      margin-top: 4px;
+    .poster-barcode-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
     }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-
-    .lab-box {
-      border: 1.5px solid var(--ink);
-      background: var(--bg-surface);
-      padding: 14px 16px;
+    .barcode {
+      display: flex;
+      align-items: stretch;
+      height: 36px;
+      gap: 2px;
     }
 
-    .lab-box.dark {
-      background: var(--dark-block);
-      color: var(--bg-paper);
+    .bc {
+      background: var(--ink);
+      height: 100%;
     }
 
-    .lab-box.dashed {
-      border-style: dashed;
-      background: var(--bg-paper);
+    .poster-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--border);
+      border-bottom: 2px solid var(--border);
+      background: var(--paper);
     }
 
-    .lab-kicker {
-      font-size: 9.5px;
+    .kpi-cell {
+      padding: 14px 18px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-cell:last-child {
+      border-right: none;
+    }
+
+    .kpi-label {
+      font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.1em;
-      text-transform: uppercase;
       color: var(--ink-muted);
-      margin-bottom: 6px;
+      text-transform: uppercase;
     }
 
-    .lab-box.dark .lab-kicker { color: #B4B4B4; }
+    .kpi-value {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(22px, 3vw, 32px);
+      line-height: 1.05;
+    }
 
-    .giant-rank {
+    /* 5 Architectural Clickable Poster Blocks */
+    .poster-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      background: var(--border);
+      gap: 2px;
+    }
+
+    .poster-block {
+      background: var(--white);
+      padding: 20px 18px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 205px;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .poster-block:hover {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    .poster-block:hover .block-kicker,
+    .poster-block:hover .block-desc {
+      color: #CCCCCC;
+    }
+
+    .poster-block:hover .block-chip {
+      background: var(--white);
+      color: var(--ink);
+      border-color: var(--white);
+    }
+
+    .poster-block.dark-block {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    .poster-block.dark-block .block-kicker,
+    .poster-block.dark-block .block-desc {
+      color: #CCCCCC;
+    }
+
+    .poster-block.dark-block .block-chip {
+      background: var(--white);
+      color: var(--ink);
+      border-color: var(--white);
+    }
+
+    .poster-block.dark-block:hover {
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .poster-block.dark-block:hover .block-kicker,
+    .poster-block.dark-block:hover .block-desc {
+      color: var(--ink-muted);
+    }
+
+    .poster-block.dark-block:hover .block-chip {
+      background: var(--ink);
+      color: var(--white);
+      border-color: var(--ink);
+    }
+
+    .span-3 { grid-column: span 3; }
+    .span-2 { grid-column: span 2; }
+
+    .block-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .block-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .block-chip {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .block-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(20px, 2.5vw, 28px);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+
+    .block-desc {
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .block-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding-top: 10px;
+      border-top: 1px dashed currentColor;
+    }
+
+    /* ==========================================================================
+       4. MODULE SHELL & COMMON COMPONENTS
+       ========================================================================== */
+    .module-view {
+      display: none;
+      flex-direction: column;
+    }
+
+    .module-view.active {
+      display: flex;
+    }
+
+    .module-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      border-bottom: 1.5px solid var(--border);
+      background: var(--paper);
+      flex-wrap: wrap;
+    }
+
+    .module-code {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .module-body {
+      padding: 24px 22px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .dossier-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .dossier-id-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .kicker {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .giant-id {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(24px, 4vw, 40px);
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      word-break: break-word;
+    }
+
+    .meta-line {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-top: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .rank-emblem {
+      width: 68px;
+      height: 68px;
+      background: var(--ink);
+      color: var(--white);
+      border: 2px solid var(--border);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 64px;
-      height: 64px;
-      background: var(--ink);
-      color: var(--bg-paper);
       font-family: var(--font-display);
       font-weight: 800;
-      font-size: 36px;
+      font-size: 38px;
       line-height: 1;
-      border: 2px solid var(--ink);
+      flex-shrink: 0;
+    }
+
+    .rank-emblem-sm {
+      width: 28px;
+      height: 28px;
+      background: var(--ink);
+      color: var(--white);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .lab-card {
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lab-card.paper {
+      background: var(--paper);
+    }
+
+    .lab-card.dark {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    .lab-card.dark .kicker {
+      color: #BDBDBD;
+    }
+
+    /* CRITICAL CONTRAST FIX: Always white background + black bold text on dark cards */
+    .xp-pill-on-dark {
+      display: inline-block;
+      background: #FFFFFF !important;
+      color: #0A0A0A !important;
+      font-weight: 700 !important;
+      font-size: 11.5px;
+      letter-spacing: 0.05em;
+      padding: 4px 12px !important;
+      border: 1px solid #FFFFFF;
+      white-space: nowrap;
+    }
+
+    .xp-pill-on-light {
+      display: inline-block;
+      background: #0A0A0A;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      padding: 3px 10px;
+      white-space: nowrap;
+    }
+
+    .champ-tag {
+      display: inline-block;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--ink);
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
     }
 
     .bar-track {
       width: 100%;
-      height: 11px;
-      border: 1.5px solid var(--ink);
-      background: var(--bg-paper);
+      height: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
       overflow: hidden;
     }
 
     .bar-fill {
       height: 100%;
       background: var(--ink);
-      transition: width 0.3s ease;
+      transition: width 0.25s ease;
     }
 
-    .tag-chip {
-      display: inline-block;
-      border: 1px solid var(--ink);
-      background: var(--bg-paper);
-      padding: 3px 8px;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-    }
-
-    .tag-chip.filled {
+    .bar-track.on-dark {
+      border-color: var(--white);
       background: var(--ink);
-      color: var(--bg-paper);
     }
 
-    .lab-input, .lab-select {
+    .bar-track.on-dark .bar-fill {
+      background: var(--white);
+    }
+
+    /* Inputs & Forms */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .field-hint {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .lab-input,
+    .lab-select {
       width: 100%;
-      border: 1.5px solid var(--ink);
-      background: var(--bg-paper);
+      border: 1.5px solid var(--border);
+      background: var(--white);
       color: var(--ink);
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      padding: 8px 10px;
+      padding: 9px 11px;
+      font-size: 12px;
       outline: none;
     }
 
+    .lab-input:focus,
+    .lab-select:focus {
+      background: var(--paper);
+    }
+
+    /* Filter Pills */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--ink);
+      padding: 5px 11px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    /* Quest Cards Board */
+    .quest-card-item {
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .quest-card-item:hover {
+      background: var(--paper);
+    }
+
+    /* Tables */
     .table-wrap {
       width: 100%;
       overflow-x: auto;
-      border: 1.5px solid var(--ink);
+      border: 1.5px solid var(--border);
     }
 
     table.lab-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 11px;
+      font-size: 11.5px;
       text-align: left;
     }
 
     table.lab-table th {
       background: var(--ink);
-      color: var(--bg-paper);
-      padding: 9px 10px;
+      color: var(--white);
+      padding: 10px 12px;
+      font-size: 10.5px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       white-space: nowrap;
     }
 
     table.lab-table td {
-      padding: 9px 10px;
-      border-bottom: 1px solid rgba(17, 17, 17, 0.16);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-soft);
       white-space: nowrap;
+      vertical-align: middle;
     }
 
-    table.lab-table tbody tr {
+    table.lab-table tbody tr.clickable {
       cursor: pointer;
-      transition: background 0.12s ease;
     }
 
-    table.lab-table tbody tr:hover {
-      background: var(--bg-grey);
+    table.lab-table tbody tr.clickable:hover {
+      background: var(--surface);
     }
 
-    .status-banner {
+    /* Inline Feedback Banners */
+    .feedback-box {
       display: none;
-      border: 1.5px solid var(--ink);
+      border: 1.5px solid var(--border);
+      padding: 11px 14px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .feedback-box.show { display: block; }
+    .feedback-box.error { border-color: var(--danger); color: var(--danger); background: #FEF2F2; }
+    .feedback-box.success { border-color: var(--success); color: var(--success); background: #ECFDF5; }
+
+    .json-pre {
       background: var(--ink);
-      color: var(--bg-paper);
-      padding: 9px 12px;
+      color: var(--white);
+      padding: 12px;
       font-size: 11px;
-      line-height: 1.45;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 1.5px solid var(--border);
     }
 
-    .status-banner.show { display: block; }
-
     /* ==========================================================================
-       5. MANDATORY RIOT GAMES LEGAL DISCLAIMER (ALWAYS VISIBLE)
+       5. MANDATORY RIOT GAMES LEGAL FOOTER
        ========================================================================== */
-    .riot-disclaimer {
+    .riot-footer {
       width: 100%;
-      max-width: 840px;
-      font-size: 10px;
-      line-height: 1.55;
-      color: var(--ink-muted);
+      max-width: 1060px;
+      border-top: 1px dotted var(--border);
+      padding: 12px 10px 4px;
       text-align: center;
-      padding: 8px 6px 0;
-      border-top: 1px dashed rgba(17, 17, 17, 0.28);
+      font-size: 10px;
+      line-height: 1.6;
+      color: var(--ink-muted);
     }
 
     /* ==========================================================================
-       6. MOBILE RESPONSIVE ADAPTATION
+       6. RESPONSIVE ADAPTATION
        ========================================================================== */
-    @media (max-width: 740px) {
-      .poster-frame {
-        aspect-ratio: auto;
-        min-height: 820px;
+    @media (max-width: 780px) {
+      .poster-kpi-row {
+        grid-template-columns: 1fr;
       }
-
-      .poster-layer {
-        padding: 16px 14px;
-        gap: 14px;
+      .kpi-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
       }
-
-      .poster-field {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-        padding: 8px 0;
+      .kpi-cell:last-child {
+        border-bottom: none;
       }
-
-      .poster-module {
-        position: relative !important;
-        inset: auto !important;
-        width: 100% !important;
+      .poster-grid {
+        grid-template-columns: 1fr;
       }
-
-      .mod-profile-title, .mod-profile-meta {
-        margin-left: 0;
-        max-width: 100%;
+      .span-3, .span-2 {
+        grid-column: span 1;
       }
-
-      .dossier-box {
-        padding: 16px 14px;
-        min-height: auto;
+      .grid-2 {
+        grid-template-columns: 1fr;
       }
-
-      .triple-x { display: none; }
-
-      .hotspot-tag {
-        opacity: 1;
-        position: static;
-        display: inline-block;
-        margin-bottom: 5px;
-        transform: none;
+      .module-body {
+        padding: 16px 14px 22px;
       }
-
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
-      .subpage-body { padding: 16px; }
+      .top-bar {
+        padding: 10px 12px;
+      }
     }
   </style>
 </head>
 <body>
 
   <main class="stage">
-    <!-- ======================================================================
-         VIEW 1: INTERACTIVE EDITORIAL POSTER (NO TRADITIONAL HEADER)
-         ====================================================================== -->
-    <section class="poster-frame" id="posterView" aria-label="Membrana Interactive Poster">
-      <canvas id="halftoneCanvas" aria-hidden="true"></canvas>
+    <div class="workspace-frame">
+      <!-- ====================================================================
+           PERSISTENT TOP STATUS BAR
+           ==================================================================== -->
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button type="button" class="brand-link" id="brandHomeBtn">MEMBRANA // PROJECT BLANK</button>
+          <span class="conn-badge demo" id="connBadge">DEMO MODE</span>
+        </div>
 
-      <div class="poster-layer">
-        <!-- Top Editorial Credits Strip + Inline Pills -->
-        <div>
-          <div class="poster-top-strip">
-            <span class="poster-word">membrana.</span>
-            <span class="poster-word center">project-blank.</span>
-            <span class="poster-word right">system.</span>
+        <div class="top-bar-right">
+          <button type="button" class="btn-brutal" id="authTopBtn">[ ACCESO DISCORD ]</button>
+          <button type="button" class="btn-brutal outline" id="langTopBtn">[ ES / EN ]</button>
+        </div>
+      </header>
+
+      <!-- ====================================================================
+           MAIN POSTER VIEW (SWISS GRID LANDING)
+           ==================================================================== -->
+      <section class="poster-view" id="posterView" aria-label="Membrana Poster">
+        <div class="poster-hero">
+          <div class="poster-meta-strip">
+            <span>SYSTEM #0653 // M-BLNK-26</span>
+            <span>PROJECTBLANK.CA/MEMBRANA</span>
+            <span>///2026</span>
           </div>
 
-          <div class="poster-sub-strip">
-            <button type="button" class="glyph-cluster" id="guideToggleBtn" title="Toggle Hotspot Index">
-              <div class="glyph-row">
-                <svg width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="#111111" stroke-width="1.5">
-                  <path d="M1 7V1H7M19 1H25V7M25 19V25H19M7 25H1V19"/>
-                </svg>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.5">
-                  <circle cx="12" cy="12" r="3"/>
-                  <path d="M12 4V7M12 17V20M4 12H7M17 12H20"/>
-                </svg>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.5">
-                  <rect x="1" y="1" width="22" height="22"/>
-                  <path d="M1 1L23 23M23 1L1 23"/>
-                </svg>
-                <svg width="42" height="20" viewBox="0 0 46 22" fill="#111111">
-                  <rect x="0" y="1" width="26" height="2.2"/>
-                  <rect x="0" y="5.5" width="46" height="2.2"/>
-                  <rect x="0" y="10" width="46" height="2.2"/>
-                  <rect x="0" y="14.5" width="46" height="2.2"/>
-                  <rect x="0" y="19" width="38" height="2.2"/>
-                </svg>
+          <div class="poster-title-row">
+            <h1 class="poster-mega-title">MEMBRANA</h1>
+            <div class="poster-barcode-wrap" aria-hidden="true">
+              <div class="barcode">
+                <div class="bc" style="width:4px"></div><div class="bc" style="width:2px"></div>
+                <div class="bc" style="width:7px"></div><div class="bc" style="width:2px"></div>
+                <div class="bc" style="width:3px"></div><div class="bc" style="width:6px"></div>
+                <div class="bc" style="width:2px"></div><div class="bc" style="width:8px"></div>
+                <div class="bc" style="width:2px"></div><div class="bc" style="width:5px"></div>
+                <div class="bc" style="width:3px"></div><div class="bc" style="width:7px"></div>
+                <div class="bc" style="width:2px"></div><div class="bc" style="width:4px"></div>
               </div>
-            </button>
-
-            <div class="inline-pills">
-              <button type="button" class="micro-pill" id="statusPill" data-route="staff" title="System Connection">
-                <span class="status-dot" id="statusDot"></span>
-                <span id="statusText">DEMO</span>
-              </button>
-              <button type="button" class="micro-pill" id="langBtn">ES / EN</button>
+              <span style="font-size:10px; font-weight:700; letter-spacing:0.12em;">BLANK // LAN PERFORMANCE ENGINE</span>
             </div>
           </div>
         </div>
 
-        <!-- Central Interactive Poster Field -->
-        <div class="poster-field">
-
-          <!-- MODULE 1: SYSTEM #0653 -> #profile -->
-          <button type="button" class="poster-module mod-profile" data-route="profile">
-            <span class="hotspot-tag" data-i18n="tagProfile">[ 01 // PERFIL ]</span>
-            <div class="mod-profile-title">SYSTEM #0653</div>
-            <svg class="callout-svg" viewBox="0 0 320 34" fill="none">
-              <circle cx="8" cy="10" r="5.5" fill="#111111"/>
-              <line x1="14" y1="10" x2="232" y2="10" stroke="#111111" stroke-width="1.8"/>
-              <line x1="232" y1="10" x2="276" y2="28" stroke="#111111" stroke-width="1.8"/>
-              <circle cx="279" cy="29" r="4.5" fill="#111111"/>
-            </svg>
-            <div class="mod-profile-meta" id="posterFeaturedPlayer">
-              LOADING SPECIMEN...
-            </div>
-          </button>
-
-          <!-- MODULE 2: WARNING -> #quests -->
-          <button type="button" class="poster-module mod-quests" data-route="quests">
-            <span class="hotspot-tag" data-i18n="tagQuests">[ 02 // MISIONES ]</span>
-            <div class="warning-card">
-              <div class="warning-top">
-                <span>DIRECTIVES</span>
-                <span class="dots-row"><span></span><span></span><span></span></span>
-              </div>
-              <div class="warning-bottom">
-                <div style="display:flex; align-items:center; gap:7px;">
-                  <svg width="22" height="20" viewBox="0 0 26 24" fill="none" stroke="#FFFFFF" stroke-width="1.8">
-                    <path d="M13 2L24.5 22H1.5L13 2Z"/>
-                    <line x1="13" y1="9" x2="13" y2="15"/>
-                    <circle cx="13" cy="18.5" r="1" fill="#FFFFFF"/>
-                  </svg>
-                  <span class="warning-label">WARNING</span>
-                </div>
-                <span class="warning-count" id="posterQuestCount">0 ACTIVE</span>
-              </div>
-            </div>
-          </button>
-
-          <!-- MODULE 3: VIEWFINDER FRAME -> #roster -->
-          <button type="button" class="poster-module mod-roster" data-route="roster">
-            <span class="hotspot-tag" data-i18n="tagRoster">[ 03 // ROSTER &amp; RANKING ]</span>
-            <div class="vf-header">
-              <span style="display:inline-flex; align-items:center; gap:5px;">
-                <span class="dots-row"><span></span><span></span><span></span></span>
-                <span>Project code: M-BLNK-26</span>
-              </span>
-            </div>
-            <div class="vf-box">
-              <span class="vf-corner vf-tl"></span>
-              <span class="vf-corner vf-tr"></span>
-              <span class="vf-corner vf-bl"></span>
-              <span class="vf-corner vf-br"></span>
-              <svg width="42" height="42" viewBox="0 0 44 44" fill="none" stroke="#111111" stroke-width="4">
-                <line x1="22" y1="8" x2="22" y2="34"/>
-                <line x1="6" y1="34" x2="38" y2="34"/>
-              </svg>
-              <div class="vf-telemetry">
-                <span id="posterPlayerCount">0 PLAYERS</span>
-                <span id="posterSyncTime">SYNC: --</span>
-              </div>
-            </div>
-          </button>
-
-          <!-- MODULE 4: DASHED DOSSIER -> #compliance -->
-          <button type="button" class="poster-module mod-compliance" data-route="compliance">
-            <span class="hotspot-tag" data-i18n="tagCompliance">[ 04 // RIOT API POLICY ]</span>
-            <div class="dots-row"><span></span><span></span><span></span></div>
-            <div class="dossier-box">
-              <div>
-                <div class="dossier-title">M.B</div>
-                <p class="dossier-copy" data-i18n="posterDossier">
-                  Membrana es el protocolo privado de coaching post-partida de BLANK. Opera con ACCOUNT-V1, MATCH-V5 y LEAGUE-V4 (App ID 925328).
-                </p>
-              </div>
-              <div class="dossier-hex">#201E20</div>
-              <div class="triple-x" aria-hidden="true"><span>×</span><span>×</span><span>×</span></div>
-            </div>
-          </button>
-
-          <!-- MODULE 5: RIGHT TECHNICAL COLUMN -> #staff -->
-          <button type="button" class="poster-module mod-staff" data-route="staff">
-            <span class="hotspot-tag" data-i18n="tagStaff">[ 05 // CONSOLA STAFF ]</span>
-            <div class="staff-year">
-              <svg width="22" height="11" viewBox="0 0 24 12" fill="none" stroke="#111111" stroke-width="1.8">
-                <path d="M1 11L6 2L11 11M13 2L18 11L23 2"/>
-              </svg>
-              <span>///2026</span>
-            </div>
-            <div class="staff-pm">
-              <span class="pm-sq"></span>
-              <span>Project Manager: BLANK</span>
-            </div>
-            <p class="staff-copy" data-i18n="posterStaff">
-              Motor automatizado en Cloudflare Workers (ciclo 30m) + Supabase. Abre este bloque para conectar llaves o forzar sincronización con Riot.
-            </p>
-            <div class="dot-matrix" aria-hidden="true">
-              <div class="dm-bar m"></div><div class="dm-bar d"></div><div class="dm-bar s"></div><div class="dm-bar"></div>
-              <div class="dm-bar d"></div><div class="dm-bar"></div><div class="dm-bar m"></div><div class="dm-bar s"></div>
-              <div class="dm-bar"></div><div class="dm-bar s"></div><div class="dm-bar d"></div><div class="dm-bar m"></div>
-            </div>
-            <div class="barcode" aria-hidden="true">
-              <div class="bc" style="width:4px"></div><div class="bc" style="width:2px"></div>
-              <div class="bc" style="width:7px"></div><div class="bc" style="width:1.5px"></div>
-              <div class="bc" style="width:3px"></div><div class="bc" style="width:6px"></div>
-              <div class="bc" style="width:2px"></div><div class="bc" style="width:8px"></div>
-              <div class="bc" style="width:2px"></div><div class="bc" style="width:4px"></div>
-              <div class="bc" style="width:6px"></div><div class="bc" style="width:2px"></div>
-              <div class="bc" style="width:7px"></div><div class="bc" style="width:3px"></div>
-              <div class="bc" style="width:5px"></div>
-            </div>
-          </button>
-
+        <!-- Live Summary Counters -->
+        <div class="poster-kpi-row">
+          <div class="kpi-cell">
+            <span class="kpi-label" data-i18n="kpiPlayers">JUGADORES ACTIVOS</span>
+            <span class="kpi-value" id="kpiPlayersVal">0</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-label" data-i18n="kpiQuests">MISIONES ACTIVAS</span>
+            <span class="kpi-value" id="kpiQuestsVal">0</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-label" data-i18n="kpiXp">XP ORGANIZACIÓN</span>
+            <span class="kpi-value" id="kpiXpVal">0 XP</span>
+          </div>
         </div>
 
-        <!-- Bottom Poster Footer Bar -->
-        <div class="poster-footer">
-          <span class="poster-brand">@projectblank</span>
-          <svg class="poster-line" viewBox="0 0 340 14" preserveAspectRatio="none" fill="none" stroke="#111111" stroke-width="1.6">
-            <path d="M0 12V2H85L98 12H242L255 2H340V12"/>
-          </svg>
-          <span class="poster-brand">blank x membrana</span>
+        <!-- 5 Clickable Architectural Poster Blocks -->
+        <div class="poster-grid">
+          <!-- BLOCK 01: PROFILE -->
+          <button type="button" class="poster-block span-3" data-route="profile">
+            <div>
+              <div class="block-top">
+                <span class="block-kicker">BLOCK 01 // SYSTEM #0653</span>
+                <span class="block-chip" id="b1Chip">RANK E</span>
+              </div>
+              <div class="block-title" data-i18n="b1Title">PROFILE</div>
+              <p class="block-desc" id="b1Desc">Dossier individual de rendimiento, rango Membrana, champion pool y misión activa.</p>
+            </div>
+            <div class="block-foot">
+              <span id="b1Meta">SPECIMEN: --</span>
+              <span>[ OPEN → ]</span>
+            </div>
+          </button>
+
+          <!-- BLOCK 02: ACTIVE QUESTS -->
+          <button type="button" class="poster-block dark-block span-3" data-route="quests">
+            <div>
+              <div class="block-top">
+                <span class="block-kicker">BLOCK 02 // WARNING</span>
+                <span class="block-chip" id="b2Chip">0 ACTIVE</span>
+              </div>
+              <div class="block-title" data-i18n="b2Title">ACTIVE QUESTS</div>
+              <p class="block-desc" data-i18n="b2Desc">Tablero de directivas activas evaluadas automáticamente cada 30 min vía MATCH-V5.</p>
+            </div>
+            <div class="block-foot">
+              <span>CYCLE: 30M CRON</span>
+              <span>[ OPEN → ]</span>
+            </div>
+          </button>
+
+          <!-- BLOCK 03: ROSTERS -->
+          <button type="button" class="poster-block span-2" data-route="roster">
+            <div>
+              <div class="block-top">
+                <span class="block-kicker">BLOCK 03 // M-BLNK-26</span>
+                <span class="block-chip" id="b3Chip">0</span>
+              </div>
+              <div class="block-title" data-i18n="b3Title">ROSTERS</div>
+              <p class="block-desc" data-i18n="b3Desc">Leaderboard global y filtros por división: BLANK, Kore, Eclipsed, Last Knights, Lilium Protocol.</p>
+            </div>
+            <div class="block-foot">
+              <span>LEADERBOARD</span>
+              <span>[ OPEN → ]</span>
+            </div>
+          </button>
+
+          <!-- BLOCK 04: DISCORD ACCESS -->
+          <button type="button" class="poster-block span-2" data-route="discord">
+            <div>
+              <div class="block-top">
+                <span class="block-kicker">BLOCK 04 // LINK</span>
+                <span class="block-chip" id="b4Chip">OAUTH2</span>
+              </div>
+              <div class="block-title" data-i18n="b4Title">DISCORD ACCESS</div>
+              <p class="block-desc" data-i18n="b4Desc">Inicia sesión con Discord, ingresa tu código de invitación de BLANK y vincula tu Riot ID.</p>
+            </div>
+            <div class="block-foot">
+              <span id="b4Meta">AUTH // RPC</span>
+              <span>[ OPEN → ]</span>
+            </div>
+          </button>
+
+          <!-- BLOCK 05: STAFF CONSOLE -->
+          <button type="button" class="poster-block span-2" data-route="staff">
+            <div>
+              <div class="block-top">
+                <span class="block-kicker">BLOCK 05 // ///2026</span>
+                <span class="block-chip">STAFF</span>
+              </div>
+              <div class="block-title" data-i18n="b5Title">STAFF CONSOLE</div>
+              <p class="block-desc" data-i18n="b5Desc">Disparador manual del Worker, overrides de conexión local y tablas de umbrales por rol.</p>
+            </div>
+            <div class="block-foot">
+              <span>ENGINE &amp; RULES</span>
+              <span>[ OPEN → ]</span>
+            </div>
+          </button>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <!-- ====================================================================
+           MODULE VIEW SHELL (MODULES 01 - 05)
+           ==================================================================== -->
+      <section class="module-view" id="moduleView" aria-live="polite">
+        <div class="module-header-bar">
+          <span class="module-code" id="moduleCode">MODULE // MEMBRANA</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-brutal outline" id="moduleLangBtn">[ ES / EN ]</button>
+            <button type="button" class="btn-brutal" id="backPosterBtn">[ ← POSTER (ESC) ]</button>
+          </div>
+        </div>
+        <div class="module-body" id="moduleBody"></div>
+      </section>
+    </div>
 
     <!-- ======================================================================
-         VIEW 2: SUBPAGE MODAL SHELL (#profile, #quests, #roster, #compliance, #staff)
+         MANDATORY RIOT GAMES LEGAL FOOTER (ALWAYS VISIBLE)
          ====================================================================== -->
-    <section class="subpage-shell" id="subpageView" aria-live="polite">
-      <div class="subpage-bar">
-        <span class="subpage-code" id="subpageCode">MEMBRANA // MODULE</span>
-        <div class="subpage-actions">
-          <button type="button" class="btn-brutal outline" id="subLangBtn">ES / EN</button>
-          <button type="button" class="btn-brutal" id="backPosterBtn">[ ← POSTER (ESC) ]</button>
-        </div>
-      </div>
-      <div class="subpage-body" id="subpageBody"></div>
-    </section>
-
-    <!-- ======================================================================
-         MANDATORY RIOT GAMES LEGAL DISCLAIMER (ALWAYS VISIBLE)
-         ====================================================================== -->
-    <footer class="riot-disclaimer">
+    <footer class="riot-footer">
       Membrana isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
     </footer>
   </main>
 
   <script>
     /* ==========================================================================
-       0. SUPABASE & WORKER CONFIGURATION (EDIT BEFORE DEPLOYING TO PRODUCTION)
+       0. CONFIGURATION BLOCK (EDIT SUPABASE_ANON_KEY BEFORE DEPLOYING)
        ========================================================================== */
     const MEMBRANA_CONFIG = {
-      SUPABASE_URL: "https://wjelgbvmutdkyfagbgdl.supabase.co/rest/v1/",
-      SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndqZWxnYnZtdXRka3lmYWdiZ2RsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NDMwODQsImV4cCI6MjExMzExOTA4NH0.oH06sWyVvXkc1VQok43FqyaKHToMTic9uKifwmb2NKg",
+      SUPABASE_URL: "https://wjelgbvmutdkyfagbgdl.supabase.co",
+      SUPABASE_ANON_KEY: "PEGA_AQUI_TU_LLAVE_ANON",
       WORKER_URL: "https://membrana-engine.asteryc6.workers.dev"
     };
 
     /* ==========================================================================
-       1. FALLBACK DEMO DATA (SHOWN UNTIL SUPABASE CREDENTIALS ARE CONNECTED)
+       1. CONSTANTS & DEMO FALLBACK DATA
        ========================================================================== */
+    const DIVISIONS = ["ALL", "BLANK", "Kore", "Eclipsed", "Last Knights", "Lilium Protocol"];
+
+    const RANK_TIERS = [
+      { rank: "E", min: 0, max: 500, range: "0 – 499 XP" },
+      { rank: "D", min: 500, max: 1500, range: "500 – 1,499 XP" },
+      { rank: "C", min: 1500, max: 3000, range: "1,500 – 2,999 XP" },
+      { rank: "B", min: 3000, max: 5500, range: "3,000 – 5,499 XP" },
+      { rank: "A", min: 5500, max: 9000, range: "5,500 – 8,999 XP" },
+      { rank: "S", min: 9000, max: 9000, range: "9,000+ XP" }
+    ];
+
+    const ROLE_RULES = [
+      { role: "TOP", cs: "≥ 7.5 CS/min", vision: "≥ 0.8 vis/min", deaths: "≤ 4", pool: "100% Pool" },
+      { role: "JUNGLE", cs: "≥ 6.2 CS/min", vision: "≥ 1.0 vis/min", deaths: "≤ 4", pool: "100% Pool" },
+      { role: "MID", cs: "≥ 7.8 CS/min", vision: "≥ 0.9 vis/min", deaths: "≤ 4", pool: "100% Pool" },
+      { role: "ADC", cs: "≥ 8.2 CS/min", vision: "≥ 0.8 vis/min", deaths: "≤ 3", pool: "100% Pool" },
+      { role: "SUPPORT", cs: "— (Omitido)", vision: "≥ 1.8 vis/min", deaths: "≤ 4", pool: "100% Pool" }
+    ];
+
     const DEMO_PLAYERS = [
       {
         id: "demo-flugel",
+        user_id: null,
+        discord_id: null,
+        discord_username: null,
+        avatar_url: null,
         riot_name: "ƒlugel",
         riot_tag: "BLANK",
-        puuid: "demo-puuid-flugel",
         division: "BLANK",
         role: "MID",
         champion_pool: ["Diana", "Vex", "Aurora", "Neeko"],
@@ -1129,279 +1063,275 @@
     /* ==========================================================================
        2. APPLICATION STATE & BILINGUAL DICTIONARY
        ========================================================================== */
+    let supabaseClient = null;
+    let authSubscription = null;
+
     const state = {
       lang: "es",
       mode: "DEMO", // 'LIVE' | 'DEMO'
-      lastFetch: null,
-      fetchError: null,
+      currentRoute: "poster",
+      session: null,
       players: [],
       quests: [],
       selectedPlayerId: null,
-      questTab: "ACTIVE",
       questDivision: "ALL",
-      rosterDivision: "ALL"
+      rosterDivision: "ALL",
+      autoOnboarded: false
     };
 
-    const i18n = {
+    const I18N = {
       es: {
-        tagProfile: "[ 01 // PERFIL ]",
-        tagQuests: "[ 02 // MISIONES ]",
-        tagRoster: "[ 03 // ROSTER & RANKING ]",
-        tagCompliance: "[ 04 // RIOT API POLICY ]",
-        tagStaff: "[ 05 // CONSOLA STAFF ]",
-        posterDossier: "Membrana es el protocolo privado de coaching post-partida de BLANK. Opera con ACCOUNT-V1, MATCH-V5 y LEAGUE-V4 (App ID 925328).",
-        posterStaff: "Motor automatizado en Cloudflare Workers (ciclo 30m) + Supabase. Abre este bloque para conectar llaves o forzar sincronización con Riot.",
-        backPoster: "[ ← POSTER (ESC) ]",
-        live: "LIVE SYNC",
-        demo: "DEMO MODE"
+        kpiPlayers: "JUGADORES ACTIVOS",
+        kpiQuests: "MISIONES ACTIVAS",
+        kpiXp: "XP ORGANIZACIÓN",
+        b1Title: "PROFILE",
+        b2Title: "ACTIVE QUESTS",
+        b2Desc: "Tablero de directivas activas evaluadas automáticamente cada 30 min vía MATCH-V5.",
+        b3Title: "ROSTERS",
+        b3Desc: "Leaderboard global y filtros por división: BLANK, Kore, Eclipsed, Last Knights, Lilium Protocol.",
+        b4Title: "DISCORD ACCESS",
+        b4Desc: "Inicia sesión con Discord, ingresa tu código de invitación de BLANK y vincula tu Riot ID.",
+        b5Title: "STAFF CONSOLE",
+        b5Desc: "Disparador manual del Worker, overrides de conexión local y tablas de umbrales por rol.",
+        discordLoginBtn: "[ ACCESO DISCORD ]",
+        myAccountBtn: "[ MI CUENTA ]",
+        backPoster: "[ ← POSTER (ESC) ]"
       },
       en: {
-        tagProfile: "[ 01 // PROFILE ]",
-        tagQuests: "[ 02 // QUESTS ]",
-        tagRoster: "[ 03 // ROSTER MATRIX ]",
-        tagCompliance: "[ 04 // RIOT API POLICY ]",
-        tagStaff: "[ 05 // STAFF CONSOLE ]",
-        posterDossier: "Membrana is BLANK's private post-game coaching protocol. Built on ACCOUNT-V1, MATCH-V5 & LEAGUE-V4 (App ID 925328).",
-        posterStaff: "Automated Cloudflare Worker engine (30m cycle) + Supabase. Open to configure credentials or trigger a manual Riot API sync.",
-        backPoster: "[ ← POSTER (ESC) ]",
-        live: "LIVE SYNC",
-        demo: "DEMO MODE"
+        kpiPlayers: "ACTIVE PLAYERS",
+        kpiQuests: "ACTIVE QUESTS",
+        kpiXp: "ORGANIZATION XP",
+        b1Title: "PROFILE",
+        b2Title: "ACTIVE QUESTS",
+        b2Desc: "Active directives board automatically evaluated every 30 min via MATCH-V5.",
+        b3Title: "ROSTERS",
+        b3Desc: "Organization leaderboard and division filters: BLANK, Kore, Eclipsed, Last Knights, Lilium Protocol.",
+        b4Title: "DISCORD ACCESS",
+        b4Desc: "Sign in with Discord, enter your BLANK invite code, and link your Riot ID.",
+        b5Title: "STAFF CONSOLE",
+        b5Desc: "Manual Worker sync trigger, local connection overrides, and role threshold tables.",
+        discordLoginBtn: "[ DISCORD ACCESS ]",
+        myAccountBtn: "[ MY ACCOUNT ]",
+        backPoster: "[ ← POSTER (ESC) ]"
       }
     };
 
     /* ==========================================================================
-       3. RANK PROGRESSION HELPER (E -> S)
+       3. HELPERS (XSS ESCAPE, RANK PROGRESS, CREDENTIALS)
        ========================================================================== */
-    const RANK_TIERS = [
-      { rank: "E", min: 0, max: 500 },
-      { rank: "D", min: 500, max: 1500 },
-      { rank: "C", min: 1500, max: 3000 },
-      { rank: "B", min: 3000, max: 5500 },
-      { rank: "A", min: 5500, max: 9000 },
-      { rank: "S", min: 9000, max: 9000 }
-    ];
-
-    function getRankProgress(xp) {
-      const val = Number(xp) || 0;
-      const tier = RANK_TIERS.find((t, idx) => idx === RANK_TIERS.length - 1 || val < t.max) || RANK_TIERS[0];
-      if (tier.rank === "S") {
-        return { rank: "S", pct: 100, label: `${val} XP // MAX RANK` };
-      }
-      const span = tier.max - tier.min;
-      const pct = Math.min(100, Math.max(0, Math.round(((val - tier.min) / span) * 100)));
-      const nextRank = RANK_TIERS[RANK_TIERS.indexOf(tier) + 1].rank;
-      return { rank: tier.rank, pct, label: `${val} / ${tier.max} XP → RANK ${nextRank}` };
-    }
-
-    function escapeHtml(str) {
+    function esc(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getRankProgress(xp) {
+      const val = Number(xp) || 0;
+      const idx = RANK_TIERS.findIndex((t, i) => i === RANK_TIERS.length - 1 || val < t.max);
+      const tier = RANK_TIERS[idx >= 0 ? idx : 0];
+      if (tier.rank === "S") {
+        return { rank: "S", pct: 100, label: `${val} XP // MAX RANK` };
+      }
+      const next = RANK_TIERS[idx + 1];
+      const pct = Math.min(100, Math.max(0, Math.round(((val - tier.min) / (tier.max - tier.min)) * 100)));
+      return { rank: tier.rank, pct, label: `${val} / ${tier.max} XP → RANK ${next.rank}` };
+    }
+
+    function getEffectiveConfig() {
+      const lsUrl = (localStorage.getItem("membrana_sb_url") || "").trim();
+      const lsKey = (localStorage.getItem("membrana_sb_key") || "").trim();
+      const lsWorker = (localStorage.getItem("membrana_worker_url") || "").trim();
+
+      const url = (lsUrl || MEMBRANA_CONFIG.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+      const anonKey = (lsKey || MEMBRANA_CONFIG.SUPABASE_ANON_KEY || "").trim();
+      const workerUrl = (lsWorker || MEMBRANA_CONFIG.WORKER_URL || "").trim().replace(/\/+$/, "");
+
+      const configured =
+        url.startsWith("https://") &&
+        anonKey.length > 20 &&
+        !anonKey.includes("PEGA_AQUI");
+
+      return { url, anonKey, workerUrl, configured };
+    }
+
+    function getLinkedPlayer() {
+      if (!state.session?.user) return null;
+      return state.players.find(p => p.user_id === state.session.user.id) || null;
     }
 
     /* ==========================================================================
-       4. LIVE SUPABASE FETCH (PURE FETCH, ZERO EXTERNAL SDK)
+       4. SUPABASE INITIALIZATION, AUTH & DATA LOADING
        ========================================================================== */
-    function getActiveCredentials() {
-      const lsUrl = localStorage.getItem("membrana_sb_url") || "";
-      const lsKey = localStorage.getItem("membrana_sb_key") || "";
-      const rawUrl = (lsUrl || MEMBRANA_CONFIG.SUPABASE_URL || "").trim();
-      const rawKey = (lsKey || MEMBRANA_CONFIG.SUPABASE_ANON_KEY || "").trim();
-      const cleanUrl = rawUrl.replace(/\/+$/, "");
+    function initSupabaseClient() {
+      if (authSubscription) {
+        authSubscription.unsubscribe();
+        authSubscription = null;
+      }
 
-      const isConfigured =
-        cleanUrl.startsWith("https://") &&
-        !cleanUrl.includes("PEGA_AQUI") &&
-        rawKey.length > 20 &&
-        !rawKey.includes("PEGA_AQUI");
+      const cfg = getEffectiveConfig();
+      if (!cfg.configured || !window.supabase?.createClient) {
+        supabaseClient = null;
+        state.mode = "DEMO";
+        state.session = null;
+        return false;
+      }
 
-      return { url: cleanUrl, key: rawKey, isConfigured, fromStorage: Boolean(lsUrl && lsKey) };
+      supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      });
+
+      const { data } = supabaseClient.auth.onAuthStateChange(async (event, session) => {
+        state.session = session || null;
+        updateTopBar();
+        if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "SIGNED_OUT") {
+          await loadData();
+          checkAutoOnboarding();
+          renderCurrentView();
+        }
+      });
+      authSubscription = data?.subscription || null;
+      return true;
     }
 
-    async function loadMembranaData() {
-      const creds = getActiveCredentials();
-      state.fetchError = null;
-
-      if (!creds.isConfigured) {
+    async function loadData() {
+      if (!supabaseClient) {
         state.mode = "DEMO";
         state.players = DEMO_PLAYERS;
         state.quests = DEMO_QUESTS;
-        state.lastFetch = new Date();
         if (!state.selectedPlayerId) state.selectedPlayerId = state.players[0]?.id || null;
-        updatePosterTelemetry();
+        updateTopBar();
+        updatePosterCards();
         return;
       }
 
       try {
-        const headers = {
-          apikey: creds.key,
-          Authorization: `Bearer ${creds.key}`
-        };
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+        state.session = sessionData?.session || null;
 
         const [playersRes, questsRes] = await Promise.all([
-          fetch(`${creds.url}/rest/v1/players?active=eq.true&order=xp.desc`, { headers }),
-          fetch(`${creds.url}/rest/v1/quests?order=created_at.desc`, { headers })
+          supabaseClient.from("players").select("*").eq("active", true).order("xp", { ascending: false }),
+          supabaseClient.from("quests").select("*").order("created_at", { ascending: false })
         ]);
 
-        if (!playersRes.ok) throw new Error(`Players HTTP ${playersRes.status}`);
-        if (!questsRes.ok) throw new Error(`Quests HTTP ${questsRes.status}`);
-
-        const players = await playersRes.json();
-        const quests = await questsRes.json();
+        if (playersRes.error) throw playersRes.error;
+        if (questsRes.error) throw questsRes.error;
 
         state.mode = "LIVE";
-        state.players = Array.isArray(players) ? players : [];
-        state.quests = Array.isArray(quests) ? quests : [];
-        state.lastFetch = new Date();
+        state.players = Array.isArray(playersRes.data) ? playersRes.data : [];
+        state.quests = Array.isArray(questsRes.data) ? questsRes.data : [];
 
-        if (!state.players.some(p => p.id === state.selectedPlayerId)) {
-          state.selectedPlayerId = state.players[0]?.id || null;
+        // Auto-select logged-in user's linked player if available
+        const linked = getLinkedPlayer();
+        if (linked && !state.selectedPlayerId) {
+          state.selectedPlayerId = linked.id;
+        } else if (!state.players.some(p => p.id === state.selectedPlayerId)) {
+          state.selectedPlayerId = linked?.id || state.players[0]?.id || null;
         }
       } catch (err) {
+        console.error("Membrana Supabase load error:", err);
         state.mode = "DEMO";
-        state.fetchError = err.message;
         state.players = DEMO_PLAYERS;
         state.quests = DEMO_QUESTS;
-        state.lastFetch = new Date();
         if (!state.selectedPlayerId) state.selectedPlayerId = state.players[0]?.id || null;
       }
 
-      updatePosterTelemetry();
+      updateTopBar();
+      updatePosterCards();
     }
 
-    function updatePosterTelemetry() {
-      const dict = i18n[state.lang];
-      const dot = document.getElementById("statusDot");
-      const text = document.getElementById("statusText");
-      dot.classList.toggle("live", state.mode === "LIVE");
-      text.textContent = state.mode === "LIVE" ? dict.live : dict.demo;
+    function checkAutoOnboarding() {
+      if (state.autoOnboarded) return;
+      if (state.mode === "LIVE" && state.session?.user && !getLinkedPlayer()) {
+        state.autoOnboarded = true;
+        navigate("discord");
+      }
+    }
 
-      const featured = state.players.find(p => p.id === state.selectedPlayerId) || state.players[0];
-      const featEl = document.getElementById("posterFeaturedPlayer");
-      if (featured) {
-        featEl.innerHTML = `
-          <strong>${escapeHtml(featured.riot_name)}#${escapeHtml(featured.riot_tag)}</strong><br/>
-          ${escapeHtml(featured.division)} // ${escapeHtml(featured.role)} // RANK ${escapeHtml(featured.membrana_rank)} (${featured.xp} XP)
+    /* ==========================================================================
+       5. TOP BAR & POSTER TELEMETRY UPDATES
+       ========================================================================== */
+    function updateTopBar() {
+      const dict = I18N[state.lang];
+      const badge = document.getElementById("connBadge");
+      badge.textContent = state.mode === "LIVE" ? "LIVE SYNC" : "DEMO MODE";
+      badge.className = `conn-badge ${state.mode === "LIVE" ? "live" : "demo"}`;
+
+      const authBtn = document.getElementById("authTopBtn");
+      if (state.session?.user) {
+        const meta = state.session.user.user_metadata || {};
+        const name = meta.full_name || meta.name || meta.custom_claims?.global_name || "DISCORD";
+        const avatar = meta.avatar_url || "";
+        authBtn.className = "btn-brutal outline";
+        authBtn.innerHTML = `
+          ${avatar ? `<img src="${esc(avatar)}" alt="" class="avatar-xs" onerror="this.style.display='none'" />` : ""}
+          <span>${esc(name)}</span>
+          <span>${dict.myAccountBtn}</span>
         `;
       } else {
-        featEl.textContent = "NO ACTIVE PLAYERS IN DATABASE";
+        authBtn.className = "btn-brutal";
+        authBtn.textContent = dict.discordLoginBtn;
       }
 
-      const activeQuestsCount = state.quests.filter(q => q.status === "ACTIVE").length;
-      document.getElementById("posterQuestCount").textContent = `${activeQuestsCount} ACTIVE`;
-      document.getElementById("posterPlayerCount").textContent = `${state.players.length} PLAYERS`;
+      document.getElementById("backPosterBtn").textContent = dict.backPoster;
+    }
 
-      const timeStr = state.lastFetch
-        ? state.lastFetch.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        : "--";
-      document.getElementById("posterSyncTime").textContent = `SYNC: ${timeStr}`;
+    function updatePosterCards() {
+      const activeQuests = state.quests.filter(q => q.status === "ACTIVE");
+      const totalXp = state.players.reduce((sum, p) => sum + (Number(p.xp) || 0), 0);
+
+      document.getElementById("kpiPlayersVal").textContent = String(state.players.length);
+      document.getElementById("kpiQuestsVal").textContent = String(activeQuests.length);
+      document.getElementById("kpiXpVal").textContent = `${totalXp.toLocaleString()} XP`;
+
+      const featured = getLinkedPlayer() || state.players.find(p => p.id === state.selectedPlayerId) || state.players[0];
+      if (featured) {
+        document.getElementById("b1Chip").textContent = `RANK ${featured.membrana_rank || "E"}`;
+        document.getElementById("b1Meta").textContent = `${featured.riot_name}#${featured.riot_tag}`;
+      } else {
+        document.getElementById("b1Chip").textContent = "EMPTY";
+        document.getElementById("b1Meta").textContent = "NO PLAYERS";
+      }
+
+      document.getElementById("b2Chip").textContent = `${activeQuests.length} ACTIVE`;
+      document.getElementById("b3Chip").textContent = `${state.players.length} PLAYERS`;
+
+      if (state.session?.user) {
+        const linked = getLinkedPlayer();
+        document.getElementById("b4Chip").textContent = linked ? "LINKED" : "UNLINKED";
+        document.getElementById("b4Meta").textContent = linked
+          ? `${linked.riot_name}#${linked.riot_tag}`
+          : (state.lang === "es" ? "PENDIENTE DE VINCULAR" : "PENDING LINK");
+      } else {
+        document.getElementById("b4Chip").textContent = "OAUTH2";
+        document.getElementById("b4Meta").textContent = "AUTH // RPC";
+      }
+
+      const dict = I18N[state.lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
     }
 
     /* ==========================================================================
-       5. PROCEDURAL HALFTONE ORCHID SPECIMEN CANVAS
+       6. MODULE RENDERERS (01 - 05)
        ========================================================================== */
-    const canvas = document.getElementById("halftoneCanvas");
-    const ctx = canvas.getContext("2d");
-    let pointer = { x: 0.5, y: 0.5, active: false };
-    let animTime = 0;
 
-    function resizeCanvas() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    function sampleOrchid(nx, ny, t) {
-      const sway = Math.sin(t * 0.7 + ny * 3.1) * 0.007;
-      const cx = 0.50 + sway + (pointer.active ? (pointer.x - 0.5) * 0.014 : 0);
-      const stemX = cx + Math.sin(ny * 4.8 - 0.6) * 0.024;
-      let d = Math.max(0, 1 - Math.abs(nx - stemX) / 0.022) * (ny > 0.11 && ny < 0.98 ? 0.92 : 0);
-
-      const lobes = [
-        { x: cx + 0.01, y: 0.18, rx: 0.13, ry: 0.10, rot: -0.25, w: 0.95 },
-        { x: cx - 0.08, y: 0.25, rx: 0.11, ry: 0.08, rot: 0.45, w: 0.88 },
-        { x: cx + 0.09, y: 0.26, rx: 0.12, ry: 0.09, rot: -0.5, w: 0.90 },
-        { x: cx + 0.01, y: 0.34, rx: 0.14, ry: 0.09, rot: 0.1, w: 0.92 },
-        { x: cx - 0.17, y: 0.38, rx: 0.06, ry: 0.045, rot: 0.3, w: 0.78 },
-        { x: cx + 0.11, y: 0.42, rx: 0.12, ry: 0.095, rot: -0.3, w: 0.88 },
-        { x: cx + 0.07, y: 0.58, rx: 0.11, ry: 0.11, rot: -0.4, w: 0.94 },
-        { x: cx - 0.05, y: 0.65, rx: 0.09, ry: 0.14, rot: 0.55, w: 0.86 },
-        { x: cx + 0.06, y: 0.76, rx: 0.10, ry: 0.10, rot: -0.35, w: 0.92 },
-        { x: cx - 0.14, y: 0.70, rx: 0.045, ry: 0.19, rot: 0.62, w: 0.85 },
-        { x: cx + 0.04, y: 0.90, rx: 0.13, ry: 0.11, rot: 0.2, w: 0.95 }
-      ];
-
-      for (let i = 0; i < lobes.length; i++) {
-        const l = lobes[i];
-        const dx = nx - l.x;
-        const dy = ny - l.y;
-        const c = Math.cos(l.rot), s = Math.sin(l.rot);
-        const rx = (dx * c - dy * s) / l.rx;
-        const ry = (dx * s + dy * c) / l.ry;
-        const dist2 = rx * rx + ry * ry;
-        if (dist2 < 1.15) {
-          const vein = 0.82 + 0.18 * Math.sin(rx * 6.5 + Math.cos(ry * 5.0));
-          const val = Math.max(0, (1 - Math.sqrt(dist2)) * l.w * vein);
-          if (val > d) d = val;
-        }
-      }
-
-      if (pointer.active) {
-        const pd = Math.hypot(nx - pointer.x, ny - pointer.y);
-        if (pd < 0.16 && d > 0.08) {
-          d += Math.sin(pd * 42 - t * 4) * 0.08 * (1 - pd / 0.16);
-        }
-      }
-      return Math.min(1, Math.max(0, d));
-    }
-
-    function drawHalftone() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      const w = rect.width, h = rect.height;
-      if (w <= 0 || h <= 0) return;
-
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "#111111";
-      const step = Math.max(4.6, Math.min(6.4, w / 128));
-      const maxR = step * 0.48;
-
-      for (let y = step * 0.5; y < h; y += step) {
-        const ny = y / h;
-        for (let x = step * 0.5; x < w; x += step) {
-          const nx = x / w;
-          if (nx < 0.16 || nx > 0.84) continue;
-          const d = sampleOrchid(nx, ny, animTime);
-          if (d > 0.11) {
-            ctx.beginPath();
-            ctx.arc(x, y, Math.pow(d, 0.9) * maxR, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-      }
-    }
-
-    function animate() {
-      if (!document.getElementById("posterView").classList.contains("hidden-view")) {
-        animTime += 0.025;
-        drawHalftone();
-      }
-      requestAnimationFrame(animate);
-    }
-
-    /* ==========================================================================
-       6. SUBPAGE RENDERERS (#profile, #quests, #roster, #compliance, #staff)
-       ========================================================================== */
-    function renderProfile() {
-      const isEs = state.lang === "es";
+    // MODULE 01 — SYSTEM #0653 (PLAYER DOSSIER)
+    function renderModuleProfile() {
+      const es = state.lang === "es";
       if (!state.players.length) {
-        return `<div class="lab-box">${isEs ? "No hay jugadores activos en Supabase." : "No active players found in Supabase."}</div>`;
+        return `<div class="lab-card">${es ? "No hay jugadores activos en la base de datos." : "No active players in database."}</div>`;
       }
 
-      const p = state.players.find(pl => pl.id === state.selectedPlayerId) || state.players[0];
+      const p = state.players.find(x => x.id === state.selectedPlayerId) || state.players[0];
       const prog = getRankProgress(p.xp);
       const pQuests = state.quests.filter(q => q.player_id === p.id);
       const activeQ = pQuests.find(q => q.status === "ACTIVE");
@@ -1409,154 +1339,170 @@
       const pool = Array.isArray(p.champion_pool) ? p.champion_pool : [];
 
       return `
-        <div class="sp-head">
-          <div>
-            <div class="lab-kicker">SYSTEM #0653 // ${isEs ? "DOSSIER DE JUGADOR" : "PLAYER DOSSIER"}</div>
-            <h1 class="sp-title">${escapeHtml(p.riot_name)}#${escapeHtml(p.riot_tag)}</h1>
-            <div class="sp-sub">${escapeHtml(p.division)} // ${escapeHtml(p.role)} // ${escapeHtml(p.lol_rank || "UNRANKED")}</div>
+        <div class="dossier-head">
+          <div class="dossier-id-group">
+            ${p.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="" class="avatar-md" onerror="this.style.display='none'" />` : ""}
+            <div>
+              <div class="kicker">SYSTEM #0653 // ${es ? "DOSSIER DE JUGADOR" : "PLAYER DOSSIER"}</div>
+              <h2 class="giant-id">${esc(p.riot_name)}#${esc(p.riot_tag)}</h2>
+              <div class="meta-line">
+                ${esc(p.division)} // ${esc(p.role)} // ${esc(p.lol_rank || "UNRANKED")}
+                ${p.discord_username ? ` // @${esc(p.discord_username)}` : ""}
+              </div>
+            </div>
           </div>
+
           <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-            <select class="lab-select" id="playerSelect" style="width:auto; min-width:190px;" aria-label="Select Player">
-              ${state.players.map(pl => `<option value="${escapeHtml(pl.id)}" ${pl.id === p.id ? "selected" : ""}>${escapeHtml(pl.riot_name)}#${escapeHtml(pl.riot_tag)} (${escapeHtml(pl.role)})</option>`).join("")}
+            <select class="lab-select" id="playerSelector" style="width:auto; min-width:210px;" aria-label="Player Selector">
+              ${state.players.map(pl => `
+                <option value="${esc(pl.id)}" ${pl.id === p.id ? "selected" : ""}>
+                  ${esc(pl.riot_name)}#${esc(pl.riot_tag)} (${esc(pl.role)})
+                </option>
+              `).join("")}
             </select>
-            <div class="giant-rank" title="Membrana Rank">${escapeHtml(p.membrana_rank || prog.rank)}</div>
+            <div class="rank-emblem" title="Membrana Rank">${esc(p.membrana_rank || prog.rank)}</div>
           </div>
         </div>
 
         <div class="grid-2">
-          <div class="lab-box">
-            <div class="lab-kicker">${isEs ? "PROGRESIÓN DE RANGO MEMBRANA" : "MEMBRANA RANK PROGRESSION"}</div>
-            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:6px;">
-              <span>RANK ${escapeHtml(p.membrana_rank || prog.rank)}</span>
-              <span>${prog.label}</span>
+          <div class="lab-card">
+            <div class="kicker">${es ? "PROGRESIÓN DE RANGO MEMBRANA" : "MEMBRANA RANK PROGRESSION"}</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:700; font-size:12px;">
+              <span>RANK ${esc(p.membrana_rank || prog.rank)}</span>
+              <span>${esc(prog.label)}</span>
             </div>
             <div class="bar-track"><div class="bar-fill" style="width:${prog.pct}%"></div></div>
-            <div style="font-size:10px; color:var(--ink-muted); margin-top:8px;">
-              E: 0–499 · D: 500–1499 · C: 1500–2999 · B: 3000–5499 · A: 5500–8999 · S: 9000+
+            <div style="font-size:10px; color:var(--ink-muted); line-height:1.5;">
+              E: 0-499 · D: 500-1499 · C: 1500-2999 · B: 3000-5499 · A: 5500-8999 · S: 9000+
             </div>
           </div>
 
-          <div class="lab-box">
-            <div class="lab-kicker">CHAMPION POOL (${pool.length})</div>
-            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+          <div class="lab-card">
+            <div class="kicker">CHAMPION POOL (${pool.length})</div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
               ${pool.length
-                ? pool.map(c => `<span class="tag-chip">${escapeHtml(c)}</span>`).join("")
-                : `<span style="font-size:11px; color:var(--ink-muted);">${isEs ? "Sin campeones asignados" : "No champions assigned"}</span>`}
+                ? pool.map(c => `<span class="champ-tag">${esc(c)}</span>`).join("")
+                : `<span style="font-size:11.5px; color:var(--ink-muted);">${es ? "Sin campeones asignados." : "No champions assigned."}</span>`}
             </div>
           </div>
         </div>
 
-        <div class="lab-box dark">
-          <div class="lab-kicker">${isEs ? "MISIÓN ACTIVA ACTUAL" : "CURRENT ACTIVE DIRECTIVE"}</div>
+        <!-- FULL-WIDTH SOLID BLACK ACTIVE QUEST CARD (STRICT CONTRAST) -->
+        <div class="lab-card dark">
+          <div class="kicker">${es ? "MISIÓN ACTIVA ACTUAL" : "CURRENT ACTIVE QUEST"}</div>
           ${activeQ ? `
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-              <strong style="font-size:13px;">${escapeHtml(activeQ.title)}</strong>
-              <span class="tag-chip">+${activeQ.xp_reward} XP</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+              <strong style="font-size:14px; color:#FFFFFF;">${esc(activeQ.title)}</strong>
+              <span class="xp-pill-on-dark">+${Number(activeQ.xp_reward) || 0} XP</span>
             </div>
-            <div class="bar-track" style="border-color:#FFF; background:#111;">
-              <div class="bar-fill" style="background:#FFF; width:${Math.min(100, Math.round((activeQ.current_progress / Math.max(1, activeQ.required_matches)) * 100))}%"></div>
+            <div class="bar-track on-dark">
+              <div class="bar-fill" style="width:${Math.min(100, Math.round((activeQ.current_progress / Math.max(1, activeQ.required_matches)) * 100))}%"></div>
             </div>
-            <div style="display:flex; justify-content:space-between; font-size:10px; color:#CCC; margin-top:6px;">
-              <span>METRIC: ${escapeHtml(activeQ.metric).toUpperCase()}</span>
-              <span>${activeQ.current_progress} / ${activeQ.required_matches} ${isEs ? "PARTIDAS" : "MATCHES"}</span>
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:#D4D4D4;">
+              <span>METRIC: ${esc(activeQ.metric).toUpperCase()}</span>
+              <span>${activeQ.current_progress} / ${activeQ.required_matches} ${es ? "PARTIDAS" : "MATCHES"}</span>
             </div>
-          ` : `<div style="font-size:12px;">${isEs ? "Sin misión activa. Se generará en el próximo ciclo de 30m." : "No active quest. Will generate on next 30m sync cycle."}</div>`}
+          ` : `
+            <div style="font-size:12px; color:#D4D4D4;">
+              ${es ? "Sin misión activa en este momento. Se asignará en el próximo ciclo de 30 min." : "No active quest right now. Will be assigned on the next 30m cycle."}
+            </div>
+          `}
         </div>
 
-        <div class="lab-box">
-          <div class="lab-kicker">${isEs ? "HISTORIAL DE MISIONES COMPLETADAS" : "COMPLETED QUEST LOG"} (${completedQs.length})</div>
+        <!-- COMPLETED QUESTS HISTORY -->
+        <div class="lab-card">
+          <div class="kicker">${es ? "HISTORIAL DE MISIONES COMPLETADAS" : "COMPLETED QUESTS HISTORY"} (${completedQs.length})</div>
           ${completedQs.length ? `
-            <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
-              ${completedQs.map(q => `
-                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed rgba(17,17,17,0.2); padding-bottom:6px; gap:8px; font-size:11px;">
-                  <span>${escapeHtml(q.title)}</span>
-                  <span class="tag-chip filled">+${q.xp_reward} XP</span>
-                </div>
-              `).join("")}
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              ${completedQs.map(q => {
+                const dateStr = q.completed_at ? new Date(q.completed_at).toLocaleDateString() : "—";
+                return `
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding-bottom:8px; border-bottom:1px dashed var(--border-soft); flex-wrap:wrap;">
+                    <div>
+                      <div style="font-weight:700; font-size:12px;">${esc(q.title)}</div>
+                      <div style="font-size:10px; color:var(--ink-muted);">${esc(q.metric).toUpperCase()} · ${esc(dateStr)}</div>
+                    </div>
+                    <span class="xp-pill-on-light">+${Number(q.xp_reward) || 0} XP</span>
+                  </div>
+                `;
+              }).join("")}
             </div>
-          ` : `<div style="font-size:11px; color:var(--ink-muted);">${isEs ? "Aún no hay misiones completadas." : "No completed quests yet."}</div>`}
+          ` : `<div style="font-size:11.5px; color:var(--ink-muted);">${es ? "Aún no hay misiones completadas." : "No completed quests yet."}</div>`}
         </div>
       `;
     }
 
-    function renderQuests() {
-      const isEs = state.lang === "es";
+    // MODULE 02 — WARNING (ACTIVE QUESTS BOARD)
+    function renderModuleQuests() {
+      const es = state.lang === "es";
       const playerMap = Object.fromEntries(state.players.map(p => [p.id, p]));
-      const divisions = ["ALL", ...new Set(state.players.map(p => p.division).filter(Boolean))];
-
-      const filtered = state.quests.filter(q => {
-        if (q.status !== state.questTab) return false;
-        if (state.questDivision !== "ALL") {
-          const pl = playerMap[q.player_id];
-          if (!pl || pl.division !== state.questDivision) return false;
-        }
-        return true;
+      const activeList = state.quests.filter(q => {
+        if (q.status !== "ACTIVE") return false;
+        if (state.questDivision === "ALL") return true;
+        const pl = playerMap[q.player_id];
+        return pl && pl.division === state.questDivision;
       });
 
       return `
-        <div class="sp-head">
+        <div class="dossier-head">
           <div>
-            <div class="lab-kicker">WARNING // ${isEs ? "DIRECTIVAS DEL SISTEMA" : "SYSTEM DIRECTIVES"}</div>
-            <h1 class="sp-title">${isEs ? "MISIONES DE ENTRENAMIENTO" : "TRAINING DIRECTIVES"}</h1>
-            <div class="sp-sub">${isEs ? "Evaluadas automáticamente por MATCH-V5 cada 30 minutos." : "Automatically evaluated via MATCH-V5 every 30 minutes."}</div>
+            <div class="kicker">WARNING // ${es ? "DIRECTIVAS ACTIVAS" : "ACTIVE DIRECTIVES"}</div>
+            <h2 class="giant-id">${es ? "TABLERO DE MISIONES" : "ACTIVE QUESTS BOARD"}</h2>
+            <div class="meta-line">${es ? "Haz clic en una misión para abrir el dossier del jugador." : "Click any quest card to open the player's dossier."}</div>
           </div>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="btn-brutal outline ${state.questTab === "ACTIVE" ? "active" : ""}" data-qtab="ACTIVE">ACTIVE</button>
-            <button type="button" class="btn-brutal outline ${state.questTab === "COMPLETED" ? "active" : ""}" data-qtab="COMPLETED">COMPLETED</button>
+          <div class="filter-row">
+            ${DIVISIONS.map(d => `
+              <button type="button" class="filter-btn ${state.questDivision === d ? "active" : ""}" data-qdiv="${esc(d)}">${esc(d)}</button>
+            `).join("")}
           </div>
         </div>
 
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          ${divisions.map(d => `
-            <button type="button" class="micro-pill ${state.questDivision === d ? "active" : ""}" data-qdiv="${escapeHtml(d)}">${escapeHtml(d)}</button>
-          `).join("")}
-        </div>
-
-        <div style="display:flex; flex-direction:column; gap:10px;">
-          ${filtered.length ? filtered.map(q => {
+        <div class="grid-2">
+          ${activeList.length ? activeList.map(q => {
             const pl = playerMap[q.player_id];
             const pct = Math.min(100, Math.round((q.current_progress / Math.max(1, q.required_matches)) * 100));
             return `
-              <div class="lab-box ${q.status === "COMPLETED" ? "dashed" : ""}">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-                  <div style="font-size:11px; font-weight:700;">
-                    ${pl ? `${escapeHtml(pl.riot_name)}#${escapeHtml(pl.riot_tag)} · ${escapeHtml(pl.division)} · ${escapeHtml(pl.role)}` : "UNKNOWN PLAYER"}
-                  </div>
-                  <div style="display:flex; gap:6px;">
-                    <span class="tag-chip">${escapeHtml(q.metric)}</span>
-                    <span class="tag-chip filled">+${q.xp_reward} XP</span>
-                  </div>
+              <div class="quest-card-item" data-open-player="${esc(q.player_id)}">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <strong style="font-size:12px;">
+                    ${pl ? `${esc(pl.riot_name)}#${esc(pl.riot_tag)} · ${esc(pl.division)} · ${esc(pl.role)}` : "UNKNOWN PLAYER"}
+                  </strong>
+                  <span class="xp-pill-on-light">+${Number(q.xp_reward) || 0} XP</span>
                 </div>
-                <div style="font-size:12px; margin-bottom:8px;">${escapeHtml(q.title)}</div>
+                <div style="font-size:12px; font-weight:500;">${esc(q.title)}</div>
                 <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
-                <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--ink-muted); margin-top:5px;">
-                  <span>STATUS: ${escapeHtml(q.status)}</span>
+                <div style="display:flex; justify-content:space-between; font-size:10.5px; color:var(--ink-muted);">
+                  <span>METRIC: ${esc(q.metric).toUpperCase()}</span>
                   <span>${q.current_progress} / ${q.required_matches} (${pct}%)</span>
                 </div>
               </div>
             `;
-          }).join("") : `<div class="lab-box dashed" style="font-size:11.5px;">${isEs ? "No hay misiones en esta vista." : "No quests in this filter."}</div>`}
+          }).join("") : `
+            <div class="lab-card" style="grid-column:1 / -1;">
+              ${es ? "No hay misiones activas para esta división." : "No active quests for this division."}
+            </div>
+          `}
         </div>
       `;
     }
 
-    function renderRoster() {
-      const isEs = state.lang === "es";
-      const divisions = ["ALL", ...new Set(state.players.map(p => p.division).filter(Boolean))];
-      const filtered = state.rosterDivision === "ALL"
+    // MODULE 03 — M-BLNK-26 (ROSTERS & LEADERBOARD)
+    function renderModuleRoster() {
+      const es = state.lang === "es";
+      const list = state.rosterDivision === "ALL"
         ? state.players
         : state.players.filter(p => p.division === state.rosterDivision);
 
       return `
-        <div class="sp-head">
+        <div class="dossier-head">
           <div>
-            <div class="lab-kicker">PROJECT CODE: M-BLNK-26 // ${isEs ? "MATRIZ DE ORGANIZACIÓN" : "ORGANIZATION MATRIX"}</div>
-            <h1 class="sp-title">${isEs ? "ROSTERS & LEADERBOARD" : "ROSTERS & LEADERBOARD"}</h1>
-            <div class="sp-sub">${isEs ? "Ordenado por XP descendente. Haz clic en un jugador para abrir su dossier." : "Sorted by XP descending. Click any player row to open their dossier."}</div>
+            <div class="kicker">M-BLNK-26 // ${es ? "MATRIZ DE ORGANIZACIÓN" : "ORGANIZATION MATRIX"}</div>
+            <h2 class="giant-id">${es ? "ROSTERS & LEADERBOARD" : "ROSTERS & LEADERBOARD"}</h2>
+            <div class="meta-line">${es ? "Ordenado por XP descendente. Haz clic en una fila para ver el dossier." : "Sorted by XP descending. Click any row to open the dossier."}</div>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            ${divisions.map(d => `
-              <button type="button" class="micro-pill ${state.rosterDivision === d ? "active" : ""}" data-rdiv="${escapeHtml(d)}">${escapeHtml(d)}</button>
+          <div class="filter-row">
+            ${DIVISIONS.map(d => `
+              <button type="button" class="filter-btn ${state.rosterDivision === d ? "active" : ""}" data-rdiv="${esc(d)}">${esc(d)}</button>
             `).join("")}
           </div>
         </div>
@@ -1565,145 +1511,268 @@
           <table class="lab-table">
             <thead>
               <tr>
-                <th>RANK</th>
-                <th>PLAYER</th>
-                <th>DIVISION</th>
-                <th>ROLE</th>
+                <th>#</th>
+                <th>${es ? "JUGADOR" : "PLAYER"}</th>
+                <th>${es ? "DIVISIÓN" : "DIVISION"}</th>
+                <th>${es ? "ROL" : "ROLE"}</th>
                 <th>LOL RANK</th>
+                <th>MEMBRANA</th>
                 <th>XP</th>
-                <th>ACTIVE QUEST</th>
+                <th>${es ? "MISIÓN ACTIVA" : "ACTIVE QUEST"}</th>
               </tr>
             </thead>
             <tbody>
-              ${filtered.map(p => {
+              ${list.length ? list.map((p, idx) => {
                 const aq = state.quests.find(q => q.player_id === p.id && q.status === "ACTIVE");
                 return `
-                  <tr data-open-player="${escapeHtml(p.id)}">
-                    <td><span class="tag-chip filled">${escapeHtml(p.membrana_rank)}</span></td>
-                    <td><strong>${escapeHtml(p.riot_name)}#${escapeHtml(p.riot_tag)}</strong></td>
-                    <td>${escapeHtml(p.division)}</td>
-                    <td>${escapeHtml(p.role)}</td>
-                    <td>${escapeHtml(p.lol_rank || "UNRANKED")}</td>
-                    <td><strong>${p.xp}</strong></td>
-                    <td>${aq ? `${aq.current_progress}/${aq.required_matches} (${escapeHtml(aq.metric)})` : "—"}</td>
+                  <tr class="clickable" data-open-player="${esc(p.id)}">
+                    <td><strong>${idx + 1}</strong></td>
+                    <td>
+                      <div style="display:flex; align-items:center; gap:8px;">
+                        ${p.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="" class="avatar-sm" onerror="this.style.display='none'" />` : ""}
+                        <div>
+                          <strong>${esc(p.riot_name)}#${esc(p.riot_tag)}</strong>
+                          ${p.discord_username ? `<div style="font-size:10px; color:var(--ink-muted);">@${esc(p.discord_username)}</div>` : ""}
+                        </div>
+                      </div>
+                    </td>
+                    <td>${esc(p.division)}</td>
+                    <td>${esc(p.role)}</td>
+                    <td>${esc(p.lol_rank || "UNRANKED")}</td>
+                    <td><span class="rank-emblem-sm">${esc(p.membrana_rank || "E")}</span></td>
+                    <td><strong>${Number(p.xp) || 0}</strong></td>
+                    <td>${aq ? `${aq.current_progress}/${aq.required_matches} (${esc(aq.metric)})` : "—"}</td>
                   </tr>
                 `;
-              }).join("")}
+              }).join("") : `
+                <tr>
+                  <td colspan="8" style="text-align:center; color:var(--ink-muted); padding:18px;">
+                    ${es ? "Sin jugadores en esta división." : "No players in this division."}
+                  </td>
+                </tr>
+              `}
             </tbody>
           </table>
         </div>
       `;
     }
 
-    function renderCompliance() {
-      const isEs = state.lang === "es";
-      return `
-        <div class="sp-head">
-          <div>
-            <div class="lab-kicker">M.B // RIOT GAMES API COMPLIANCE</div>
-            <h1 class="sp-title">${isEs ? "ARQUITECTURA & POLÍTICA RIOT" : "ARCHITECTURE & RIOT POLICY"}</h1>
-            <div class="sp-sub">App ID: 925328 (Approved) // https://projectblank.ca/membrana</div>
-          </div>
-        </div>
+    // MODULE 04 — DISCORD ACCESS & RIOT ID LINKING (SUPABASE AUTH + RPC)
+    function renderModuleDiscord() {
+      const es = state.lang === "es";
 
-        <div class="grid-2">
-          <div class="lab-box">
-            <div class="lab-kicker">01 // SCOPE &amp; PURPOSE</div>
-            <p style="font-size:11.5px; line-height:1.6;">
-              <strong>Membrana</strong> is a private, non-commercial League of Legends coaching and player development dashboard built exclusively for BLANK rosters and academy. A Cloudflare Worker runs every <strong>30 minutes</strong> to evaluate completed SoloQ/Flex matches and assign virtual XP &amp; training quests.
-            </p>
-          </div>
-          <div class="lab-box dark">
-            <div class="lab-kicker">02 // STRICT POST-GAME COMPLIANCE</div>
-            <ul style="font-size:11px; line-height:1.65; padding-left:16px;">
-              <li>100% post-game educational analytics only.</li>
-              <li>No live-game overlays or real-time advantages.</li>
-              <li>No champion-select scouting tools.</li>
-              <li>Zero monetization, wagering, or real-money rewards.</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="grid-3">
-          <div class="lab-box dashed">
-            <div class="lab-kicker">ACCOUNT-V1</div>
-            <p style="font-size:10.5px; line-height:1.5;">Resolves registered Riot IDs to PUUIDs once upon player onboarding.</p>
-          </div>
-          <div class="lab-box dashed">
-            <div class="lab-kicker">MATCH-V5</div>
-            <p style="font-size:10.5px; line-height:1.5;">Reads completed SoloQ/Flex matches to evaluate CS/min, vision, deaths, and champion pool.</p>
-          </div>
-          <div class="lab-box dashed">
-            <div class="lab-kicker">LEAGUE-V4</div>
-            <p style="font-size:10.5px; line-height:1.5;">Displays each player's current ranked tier and LP progression.</p>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderStaff() {
-      const isEs = state.lang === "es";
-      const creds = getActiveCredentials();
-      const activeQCount = state.quests.filter(q => q.status === "ACTIVE").length;
-
-      return `
-        <div class="sp-head">
-          <div>
-            <div class="lab-kicker">///2026 // PROJECT MANAGER: BLANK</div>
-            <h1 class="sp-title">${isEs ? "CONSOLA DE CONEXIÓN & STAFF" : "SYSTEM CONNECTION & STAFF CONSOLE"}</h1>
-            <div class="sp-sub">Worker: ${escapeHtml(MEMBRANA_CONFIG.WORKER_URL)}</div>
-          </div>
-          <span class="tag-chip ${state.mode === "LIVE" ? "filled" : ""}">${state.mode === "LIVE" ? "LIVE SYNC" : "DEMO MODE"}</span>
-        </div>
-
-        <div class="grid-3">
-          <div class="lab-box">
-            <div class="lab-kicker">SUPABASE STATUS</div>
-            <div style="font-weight:700; font-size:14px;">${state.mode}</div>
-            ${state.fetchError ? `<div style="font-size:10px; color:#B91C1C; margin-top:4px;">${escapeHtml(state.fetchError)}</div>` : ""}
-          </div>
-          <div class="lab-box">
-            <div class="lab-kicker">PLAYERS / QUESTS</div>
-            <div style="font-weight:700; font-size:14px;">${state.players.length} / ${activeQCount} ACTIVE</div>
-          </div>
-          <div class="lab-box">
-            <div class="lab-kicker">LAST FETCH</div>
-            <div style="font-weight:700; font-size:14px;">${state.lastFetch ? state.lastFetch.toLocaleTimeString() : "--"}</div>
-          </div>
-        </div>
-
-        <div id="staffBanner" class="status-banner"></div>
-
-        <div class="grid-2">
-          <!-- Browser Test Connection -->
-          <div class="lab-box">
-            <div class="lab-kicker">${isEs ? "CONEXIÓN DE PRUEBA EN NAVEGADOR (LOCALSTORAGE)" : "BROWSER TEST CONNECTION (LOCALSTORAGE)"}</div>
-            <p style="font-size:10.5px; color:var(--ink-muted); line-height:1.5; margin-bottom:10px;">
-              ${isEs
-                ? "Pega tu SUPABASE_URL y llave pública ANON para probar datos reales al instante. Recuerda pegarlos también en MEMBRANA_CONFIG dentro de index.html antes de subir a projectblank.ca/membrana."
-                : "Paste your SUPABASE_URL and public ANON key to test live data immediately. Remember to also paste both into MEMBRANA_CONFIG inside index.html before deploying."}
-            </p>
-            <div style="display:flex; flex-direction:column; gap:8px;">
-              <input type="text" class="lab-input" id="sbUrlInput" placeholder="https://xxxx.supabase.co" value="${escapeHtml(localStorage.getItem("membrana_sb_url") || "")}" />
-              <input type="password" class="lab-input" id="sbKeyInput" placeholder="Supabase anon key (eyJ...)" value="${escapeHtml(localStorage.getItem("membrana_sb_key") || "")}" />
-              <div style="display:flex; gap:8px;">
-                <button type="button" class="btn-brutal" id="saveSbBtn" style="flex:1;">${isEs ? "[ CONECTAR ]" : "[ CONNECT ]"}</button>
-                <button type="button" class="btn-brutal outline" id="resetSbBtn">[ RESET ]</button>
-              </div>
+      // Logged-out view
+      if (!state.session?.user) {
+        return `
+          <div class="dossier-head">
+            <div>
+              <div class="kicker">LINK // DISCORD OAUTH2</div>
+              <h2 class="giant-id">${es ? "ACCESO PARA MIEMBROS BLANK" : "BLANK MEMBER ACCESS"}</h2>
+              <div class="meta-line">${es ? "Autenticación oficial vía Discord + Supabase Auth." : "Official authentication via Discord + Supabase Auth."}</div>
             </div>
           </div>
 
-          <!-- Manual Riot Sync -->
-          <div class="lab-box dark">
-            <div class="lab-kicker">${isEs ? "SINCRONIZACIÓN MANUAL CON RIOT" : "MANUAL RIOT SYNC TRIGGER"}</div>
-            <p style="font-size:10.5px; color:#CCC; line-height:1.5; margin-bottom:10px;">
-              ${isEs
-                ? "Ingresa tu SYNC_SECRET (nunca guardado en el código) para disparar el Worker y refrescar Supabase."
-                : "Enter your SYNC_SECRET (never hardcoded) to trigger the Worker and refresh Supabase."}
+          <div class="lab-card paper">
+            <div class="kicker">${es ? "POR QUÉ USAR DISCORD" : "WHY SIGN IN WITH DISCORD"}</div>
+            <p style="font-size:12px; line-height:1.6;">
+              ${es
+                ? "Al iniciar sesión con Discord vinculas tu identidad de miembro BLANK con Membrana: el motor automático mencionará tu cuenta en el canal de avisos al completar misiones o subir de rango, y podrás administrar tu Riot ID, rol principal y champion pool sin intervención manual."
+                : "Signing in with Discord links your BLANK identity to Membrana: the automated engine will mention your account in Discord notifications when you complete quests or rank up, and lets you manage your Riot ID, role, and champion pool directly."}
             </p>
-            <div style="display:flex; flex-direction:column; gap:8px;">
-              <input type="password" class="lab-input" id="syncSecretInput" placeholder="SYNC_SECRET" />
-              <button type="button" class="btn-brutal outline" id="runSyncBtn" style="background:#FFF; color:#111;">[ RUN SYNC ]</button>
+            ${state.mode === "DEMO" ? `
+              <div class="feedback-box show error">
+                ${es
+                  ? "MODO DEMO ACTIVO: Pega tu SUPABASE_ANON_KEY en MEMBRANA_CONFIG (dentro de index.html) o en la Consola Staff para habilitar el inicio de sesión con Discord."
+                  : "DEMO MODE ACTIVE: Paste your SUPABASE_ANON_KEY in MEMBRANA_CONFIG (inside index.html) or in the Staff Console to enable Discord login."}
+              </div>
+            ` : ""}
+            <div style="margin-top:6px;">
+              <button type="button" class="btn-brutal" id="discordOAuthBtn" ${state.mode === "DEMO" ? "disabled" : ""}>
+                ${es ? "[ INICIAR SESIÓN CON DISCORD ]" : "[ SIGN IN WITH DISCORD ]"}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Logged-in view
+      const user = state.session.user;
+      const meta = user.user_metadata || {};
+      const discordName = meta.full_name || meta.name || meta.custom_claims?.global_name || "Discord User";
+      const avatarUrl = meta.avatar_url || "";
+      const linked = getLinkedPlayer();
+      const poolStr = linked && Array.isArray(linked.champion_pool) ? linked.champion_pool.join(", ") : "";
+
+      return `
+        <div class="dossier-head">
+          <div class="dossier-id-group">
+            ${avatarUrl ? `<img src="${esc(avatarUrl)}" alt="" class="avatar-md" onerror="this.style.display='none'" />` : ""}
+            <div>
+              <div class="kicker">DISCORD SESSION // ACTIVE</div>
+              <h2 class="giant-id">${esc(discordName)}</h2>
+              <div class="meta-line">
+                <span class="xp-pill-on-light">${linked ? (es ? "CUENTA VINCULADA" : "LINKED ACCOUNT") : (es ? "SIN VINCULAR" : "NOT LINKED")}</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            ${linked ? `<button type="button" class="btn-brutal outline" id="goMyDossierBtn">${es ? "[ VER MI DOSSIER ]" : "[ VIEW MY DOSSIER ]"}</button>` : ""}
+            <button type="button" class="btn-brutal outline" id="discordLogoutBtn">${es ? "[ CERRAR SESIÓN ]" : "[ SIGN OUT ]"}</button>
+          </div>
+        </div>
+
+        ${linked ? `
+          <div class="lab-card paper">
+            <div class="kicker">${es ? "DATOS GESTIONADOS POR MEMBRANA (SOLO LECTURA)" : "MEMBRANA-MANAGED STATS (READ-ONLY)"}</div>
+            <div style="display:flex; gap:20px; flex-wrap:wrap; font-size:12px;">
+              <span><strong>${es ? "DIVISIÓN:" : "DIVISION:"}</strong> ${esc(linked.division)}</span>
+              <span><strong>${es ? "RANGO:" : "RANK:"}</strong> ${esc(linked.membrana_rank)}</span>
+              <span><strong>XP:</strong> ${Number(linked.xp) || 0}</span>
+              <span><strong>LOL:</strong> ${esc(linked.lol_rank || "UNRANKED")}</span>
+            </div>
+          </div>
+        ` : ""}
+
+        <form class="lab-card" id="linkPlayerForm">
+          <div class="kicker">${linked ? (es ? "EDITAR PERFIL COMPETITIVO" : "EDIT COMPETITIVE PROFILE") : (es ? "VINCULAR CUENTA DE RIOT A BLANK" : "LINK RIOT ACCOUNT TO BLANK")}</div>
+
+          ${!linked ? `
+            <div class="field-group">
+              <label class="field-label" for="inviteCodeInput">${es ? "CÓDIGO DE INVITACIÓN DE BLANK *" : "BLANK INVITE CODE *"}</label>
+              <input type="text" class="lab-input" id="inviteCodeInput" placeholder="BLANK-KNIGHTS-26" style="text-transform:uppercase;" required />
+              <span class="field-hint">${es ? "El código valida tu acceso y asigna tu división automáticamente." : "Your invite code verifies access and assigns your division automatically."}</span>
+            </div>
+          ` : ""}
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label" for="riotNameInput">RIOT NAME *</label>
+              <input type="text" class="lab-input" id="riotNameInput" placeholder="ƒlugel" value="${esc(linked?.riot_name || "")}" required />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="riotTagInput">RIOT TAG (${es ? "SIN #" : "NO #"}) *</label>
+              <input type="text" class="lab-input" id="riotTagInput" placeholder="BLANK" value="${esc(linked?.riot_tag || "")}" required />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label" for="roleSelect">${es ? "ROL PRINCIPAL *" : "MAIN ROLE *"}</label>
+              <select class="lab-select" id="roleSelect" required>
+                ${["TOP", "JUNGLE", "MID", "ADC", "SUPPORT"].map(r => `
+                  <option value="${r}" ${(linked?.role || "MID") === r ? "selected" : ""}>${r}</option>
+                `).join("")}
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="poolInput">CHAMPION POOL (${es ? "SEPARADO POR COMAS" : "COMMA-SEPARATED"})</label>
+              <input type="text" class="lab-input" id="poolInput" placeholder="Diana, Vex, Aurora, Neeko" value="${esc(poolStr)}" />
+            </div>
+          </div>
+
+          <div id="linkFeedback" class="feedback-box"></div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;">
+            <button type="submit" class="btn-brutal" id="linkSubmitBtn">
+              ${linked ? (es ? "[ GUARDAR CAMBIOS ]" : "[ SAVE CHANGES ]") : (es ? "[ VINCULAR CUENTA A MEMBRANA ]" : "[ LINK ACCOUNT TO MEMBRANA ]")}
+            </button>
+          </div>
+        </form>
+      `;
+    }
+
+    // MODULE 05 — ///2026 (STAFF CONSOLE & SYSTEM RULES)
+    function renderModuleStaff() {
+      const es = state.lang === "es";
+      const cfg = getEffectiveConfig();
+
+      return `
+        <div class="dossier-head">
+          <div>
+            <div class="kicker">///2026 // SYSTEM ENGINE &amp; RULES</div>
+            <h2 class="giant-id">${es ? "CONSOLA DE STAFF" : "STAFF CONSOLE"}</h2>
+            <div class="meta-line">Worker: ${esc(cfg.workerUrl)}</div>
+          </div>
+          <span class="conn-badge ${state.mode === "LIVE" ? "live" : "demo"}">${state.mode === "LIVE" ? "LIVE SYNC" : "DEMO MODE"}</span>
+        </div>
+
+        <div class="grid-2">
+          <!-- Manual Worker Sync -->
+          <div class="lab-card dark">
+            <div class="kicker">${es ? "DISPARADOR MANUAL DE SINCRONIZACIÓN" : "MANUAL SYNC TRIGGER"}</div>
+            <p style="font-size:11px; color:#D4D4D4;">
+              ${es
+                ? "Ingresa tu SYNC_SECRET para ejecutar membrana-engine al instante y refrescar partidas de Riot."
+                : "Enter your SYNC_SECRET to run membrana-engine immediately and refresh Riot matches."}
+            </p>
+            <input type="password" class="lab-input" id="syncSecretInput" placeholder="SYNC_SECRET" />
+            <button type="button" class="btn-brutal inverted" id="runSyncBtn">[ RUN SYNC ]</button>
+            <div id="syncOutputWrap" style="display:none;"></div>
+          </div>
+
+          <!-- LocalStorage Connection Overrides -->
+          <div class="lab-card">
+            <div class="kicker">${es ? "OVERRIDES DE CONEXIÓN (LOCALSTORAGE)" : "CONNECTION OVERRIDES (LOCALSTORAGE)"}</div>
+            <div class="field-group">
+              <label class="field-label" for="ovUrl">SUPABASE_URL</label>
+              <input type="text" class="lab-input" id="ovUrl" value="${esc(localStorage.getItem("membrana_sb_url") || cfg.url)}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="ovKey">SUPABASE_ANON_KEY</label>
+              <input type="password" class="lab-input" id="ovKey" placeholder="eyJ..." value="${esc(localStorage.getItem("membrana_sb_key") || "")}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="ovWorker">WORKER_URL</label>
+              <input type="text" class="lab-input" id="ovWorker" value="${esc(localStorage.getItem("membrana_worker_url") || cfg.workerUrl)}" />
+            </div>
+            <div id="ovFeedback" class="feedback-box"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-brutal" id="saveOvBtn" style="flex:1;">${es ? "[ GUARDAR Y RECONECTAR ]" : "[ SAVE & RECONNECT ]"}</button>
+              <button type="button" class="btn-brutal outline" id="resetOvBtn">${es ? "[ RESETEAR ]" : "[ RESET ]"}</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reference Tables -->
+        <div class="grid-2">
+          <div class="lab-card">
+            <div class="kicker">${es ? "ESCALA DE RANGOS MEMBRANA (E → S)" : "MEMBRANA RANK SCALE (E → S)"}</div>
+            <div class="table-wrap">
+              <table class="lab-table">
+                <thead>
+                  <tr><th>RANK</th><th>XP RANGE</th></tr>
+                </thead>
+                <tbody>
+                  ${RANK_TIERS.map(t => `
+                    <tr>
+                      <td><span class="rank-emblem-sm">${t.rank}</span></td>
+                      <td>${t.range}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="lab-card">
+            <div class="kicker">${es ? "UMBRALES AUTOMÁTICOS POR ROL" : "AUTOMATED ROLE THRESHOLDS"}</div>
+            <div class="table-wrap">
+              <table class="lab-table">
+                <thead>
+                  <tr><th>ROLE</th><th>CS/MIN</th><th>VISION</th><th>DEATHS</th><th>POOL</th></tr>
+                </thead>
+                <tbody>
+                  ${ROLE_RULES.map(r => `
+                    <tr>
+                      <td><strong>${r.role}</strong></td>
+                      <td>${r.cs}</td>
+                      <td>${r.vision}</td>
+                      <td>${r.deaths}</td>
+                      <td>${r.pool}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -1711,83 +1780,65 @@
     }
 
     /* ==========================================================================
-       7. ROUTER & EVENT WIRING
+       7. ROUTER & MODULE EVENT BINDINGS
        ========================================================================== */
-    const ROUTES = {
-      profile: { code: "MODULE 01 // SYSTEM #0653 — PROFILE", render: renderProfile },
-      quests: { code: "MODULE 02 // WARNING — DIRECTIVES", render: renderQuests },
-      roster: { code: "MODULE 03 // M-BLNK-26 — ROSTER", render: renderRoster },
-      compliance: { code: "MODULE 04 // M.B — COMPLIANCE", render: renderCompliance },
-      staff: { code: "MODULE 05 // ///2026 — STAFF CONSOLE", render: renderStaff }
+    const MODULE_MAP = {
+      profile: { code: "MODULE 01 // SYSTEM #0653 — PROFILE", render: renderModuleProfile },
+      quests:  { code: "MODULE 02 // WARNING — ACTIVE QUESTS", render: renderModuleQuests },
+      roster:  { code: "MODULE 03 // M-BLNK-26 — ROSTERS", render: renderModuleRoster },
+      discord: { code: "MODULE 04 // LINK — DISCORD ACCESS", render: renderModuleDiscord },
+      staff:   { code: "MODULE 05 // ///2026 — STAFF CONSOLE", render: renderModuleStaff }
     };
 
-    function applyLanguage() {
-      const dict = i18n[state.lang];
-      document.querySelectorAll("[data-i18n]").forEach(el => {
-        const k = el.getAttribute("data-i18n");
-        if (dict[k]) el.textContent = dict[k];
-      });
-      document.getElementById("backPosterBtn").textContent = dict.backPoster;
-      updatePosterTelemetry();
-      const hash = window.location.hash.replace("#", "");
-      if (ROUTES[hash]) openSubpage(hash);
-    }
-
-    function openSubpage(route) {
-      const cfg = ROUTES[route];
-      if (!cfg) return;
-      document.getElementById("posterView").classList.add("hidden-view");
-      const shell = document.getElementById("subpageView");
-      shell.classList.add("active-view");
-      document.getElementById("subpageCode").textContent = cfg.code;
-      document.getElementById("subpageBody").innerHTML = cfg.render();
-      bindSubpageEvents(route);
+    function navigate(route) {
+      state.currentRoute = MODULE_MAP[route] ? route : "poster";
+      renderCurrentView();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function showPoster() {
-      document.getElementById("subpageView").classList.remove("active-view");
-      document.getElementById("posterView").classList.remove("hidden-view");
-      resizeCanvas();
-      drawHalftone();
+    function renderCurrentView() {
+      updateTopBar();
+      updatePosterCards();
+
+      const posterEl = document.getElementById("posterView");
+      const moduleEl = document.getElementById("moduleView");
+
+      if (state.currentRoute === "poster" || !MODULE_MAP[state.currentRoute]) {
+        posterEl.classList.remove("hidden");
+        moduleEl.classList.remove("active");
+        return;
+      }
+
+      const mod = MODULE_MAP[state.currentRoute];
+      posterEl.classList.add("hidden");
+      moduleEl.classList.add("active");
+      document.getElementById("moduleCode").textContent = mod.code;
+      document.getElementById("moduleBody").innerHTML = mod.render();
+      bindModuleEvents(state.currentRoute);
     }
 
-    function handleRoute() {
-      const hash = window.location.hash.replace("#", "");
-      if (ROUTES[hash]) openSubpage(hash);
-      else showPoster();
-    }
-
-    function showStaffBanner(msg) {
-      const b = document.getElementById("staffBanner");
-      if (!b) return;
-      b.textContent = msg;
-      b.classList.add("show");
-    }
-
-    function bindSubpageEvents(route) {
+    function bindModuleEvents(route) {
       if (route === "profile") {
-        const sel = document.getElementById("playerSelect");
+        const sel = document.getElementById("playerSelector");
         if (sel) {
           sel.addEventListener("change", (e) => {
             state.selectedPlayerId = e.target.value;
-            updatePosterTelemetry();
-            openSubpage("profile");
+            renderCurrentView();
           });
         }
       }
 
       if (route === "quests") {
-        document.querySelectorAll("[data-qtab]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            state.questTab = btn.getAttribute("data-qtab");
-            openSubpage("quests");
-          });
-        });
         document.querySelectorAll("[data-qdiv]").forEach(btn => {
           btn.addEventListener("click", () => {
             state.questDivision = btn.getAttribute("data-qdiv");
-            openSubpage("quests");
+            renderCurrentView();
+          });
+        });
+        document.querySelectorAll("[data-open-player]").forEach(card => {
+          card.addEventListener("click", () => {
+            state.selectedPlayerId = card.getAttribute("data-open-player");
+            navigate("profile");
           });
         });
       }
@@ -1796,74 +1847,173 @@
         document.querySelectorAll("[data-rdiv]").forEach(btn => {
           btn.addEventListener("click", () => {
             state.rosterDivision = btn.getAttribute("data-rdiv");
-            openSubpage("roster");
+            renderCurrentView();
           });
         });
         document.querySelectorAll("[data-open-player]").forEach(row => {
           row.addEventListener("click", () => {
             state.selectedPlayerId = row.getAttribute("data-open-player");
-            window.location.hash = "#profile";
+            navigate("profile");
           });
         });
       }
 
-      if (route === "staff") {
-        const saveBtn = document.getElementById("saveSbBtn");
-        const resetBtn = document.getElementById("resetSbBtn");
-        const runBtn = document.getElementById("runSyncBtn");
+      if (route === "discord") {
+        const loginBtn = document.getElementById("discordOAuthBtn");
+        if (loginBtn && supabaseClient) {
+          loginBtn.addEventListener("click", async () => {
+            loginBtn.disabled = true;
+            await supabaseClient.auth.signInWithOAuth({
+              provider: "discord",
+              options: { redirectTo: window.location.origin + window.location.pathname }
+            });
+          });
+        }
 
-        if (saveBtn) {
-          saveBtn.addEventListener("click", async () => {
-            const url = document.getElementById("sbUrlInput").value.trim().replace(/\/+$/, "");
-            const key = document.getElementById("sbKeyInput").value.trim();
-            if (!url || !key) {
-              showStaffBanner("Ingresa SUPABASE_URL y SUPABASE_ANON_KEY.");
-              return;
+        const logoutBtn = document.getElementById("discordLogoutBtn");
+        if (logoutBtn && supabaseClient) {
+          logoutBtn.addEventListener("click", async () => {
+            await supabaseClient.auth.signOut();
+            state.session = null;
+            state.autoOnboarded = false;
+            renderCurrentView();
+          });
+        }
+
+        const dossierBtn = document.getElementById("goMyDossierBtn");
+        if (dossierBtn) {
+          dossierBtn.addEventListener("click", () => {
+            const linked = getLinkedPlayer();
+            if (linked) state.selectedPlayerId = linked.id;
+            navigate("profile");
+          });
+        }
+
+        const form = document.getElementById("linkPlayerForm");
+        if (form && supabaseClient) {
+          form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const fb = document.getElementById("linkFeedback");
+            const submitBtn = document.getElementById("linkSubmitBtn");
+            const linked = getLinkedPlayer();
+
+            const riotName = document.getElementById("riotNameInput").value.trim();
+            const riotTag = document.getElementById("riotTagInput").value.trim().replace(/^#+/, "");
+            const role = document.getElementById("roleSelect").value;
+            const poolRaw = document.getElementById("poolInput").value;
+            const championPool = poolRaw
+              .split(",")
+              .map(s => s.trim())
+              .filter(Boolean);
+            const inviteInput = document.getElementById("inviteCodeInput");
+            const inviteCode = inviteInput ? inviteInput.value.trim().toUpperCase() : null;
+
+            fb.className = "feedback-box show";
+            fb.textContent = state.lang === "es" ? "Guardando en Supabase..." : "Saving to Supabase...";
+            submitBtn.disabled = true;
+
+            try {
+              const { data, error } = await supabaseClient.rpc("link_discord_player", {
+                p_riot_name: riotName,
+                p_riot_tag: riotTag,
+                p_role: role,
+                p_champion_pool: championPool,
+                p_invite_code: linked ? null : inviteCode
+              });
+
+              if (error) throw error;
+
+              await loadData();
+              if (data?.player_id) state.selectedPlayerId = data.player_id;
+              renderCurrentView();
+
+              const nextFb = document.getElementById("linkFeedback");
+              if (nextFb) {
+                nextFb.className = "feedback-box show success";
+                nextFb.textContent = state.lang === "es"
+                  ? `LISTO (${data?.status || "ok"}) // División: ${data?.division || "BLANK"}. Tu perfil ya está sincronizado.`
+                  : `SUCCESS (${data?.status || "ok"}) // Division: ${data?.division || "BLANK"}. Your profile is synced.`;
+              }
+            } catch (err) {
+              fb.className = "feedback-box show error";
+              fb.textContent = err?.message || "Error al vincular la cuenta.";
+              submitBtn.disabled = false;
             }
-            localStorage.setItem("membrana_sb_url", url);
-            localStorage.setItem("membrana_sb_key", key);
-            await loadMembranaData();
-            openSubpage("staff");
-            showStaffBanner(state.mode === "LIVE"
-              ? `CONECTADO A SUPABASE // ${state.players.length} jugadores cargados.`
-              : `ERROR DE CONEXIÓN // ${state.fetchError || "Verifica URL y llave anon."}`);
           });
         }
+      }
 
-        if (resetBtn) {
-          resetBtn.addEventListener("click", async () => {
-            localStorage.removeItem("membrana_sb_url");
-            localStorage.removeItem("membrana_sb_key");
-            await loadMembranaData();
-            openSubpage("staff");
-            showStaffBanner("LOCALSTORAGE LIMPIADO // Usando configuración de MEMBRANA_CONFIG.");
-          });
-        }
-
+      if (route === "staff") {
+        const runBtn = document.getElementById("runSyncBtn");
         if (runBtn) {
           runBtn.addEventListener("click", async () => {
             const secret = document.getElementById("syncSecretInput").value.trim();
+            const out = document.getElementById("syncOutputWrap");
+            const cfg = getEffectiveConfig();
             if (!secret) {
-              showStaffBanner("Ingresa SYNC_SECRET para disparar la sincronización.");
+              out.style.display = "block";
+              out.innerHTML = `<div class="feedback-box show error">${state.lang === "es" ? "Ingresa SYNC_SECRET." : "Enter SYNC_SECRET."}</div>`;
               return;
             }
-            const syncUrl = `${MEMBRANA_CONFIG.WORKER_URL}/?secret=${encodeURIComponent(secret)}`;
-            showStaffBanner("EJECUTANDO SYNC EN MEMBRANA-ENGINE...");
+
+            const syncUrl = `${cfg.workerUrl}/?secret=${encodeURIComponent(secret)}`;
+            out.style.display = "block";
+            out.innerHTML = `<pre class="json-pre">RUNNING SYNC...</pre>`;
+
             try {
               const res = await fetch(syncUrl);
-              if (!res.ok) throw new Error(`HTTP ${res.status}`);
-              await loadMembranaData();
-              openSubpage("staff");
-              showStaffBanner("SYNC COMPLETADO // Datos de Supabase actualizados.");
-            } catch (e) {
-              // Fallback if Worker doesn't send CORS headers
-              window.open(syncUrl, "_blank", "noopener");
-              setTimeout(async () => {
-                await loadMembranaData();
-                openSubpage("staff");
-                showStaffBanner("SYNC ABIERTO EN NUEVA PESTAÑA (CORS) // Supabase refrescado.");
-              }, 2200);
+              const text = await res.text();
+              let pretty = text;
+              try { pretty = JSON.stringify(JSON.parse(text), null, 2); } catch (_) {}
+              out.innerHTML = `<pre class="json-pre">${esc(pretty)}</pre>`;
+              await loadData();
+            } catch (err) {
+              out.innerHTML = `
+                <div class="feedback-box show error" style="margin-bottom:8px;">
+                  ${state.lang === "es"
+                    ? "El navegador bloqueó la respuesta directa por CORS. Abre el enlace directo para disparar el Worker:"
+                    : "Browser blocked direct response (CORS). Open the direct link to trigger the Worker:"}
+                </div>
+                <a href="${esc(syncUrl)}" target="_blank" rel="noopener noreferrer" class="btn-brutal inverted" style="width:100%;">
+                  [ OPEN WORKER SYNC IN NEW TAB ↗ ]
+                </a>
+              `;
             }
+          });
+        }
+
+        const saveOv = document.getElementById("saveOvBtn");
+        if (saveOv) {
+          saveOv.addEventListener("click", async () => {
+            const u = document.getElementById("ovUrl").value.trim().replace(/\/+$/, "");
+            const k = document.getElementById("ovKey").value.trim();
+            const w = document.getElementById("ovWorker").value.trim().replace(/\/+$/, "");
+            if (u) localStorage.setItem("membrana_sb_url", u);
+            if (k) localStorage.setItem("membrana_sb_key", k);
+            if (w) localStorage.setItem("membrana_worker_url", w);
+
+            initSupabaseClient();
+            await loadData();
+            renderCurrentView();
+            const fb = document.getElementById("ovFeedback");
+            if (fb) {
+              fb.className = `feedback-box show ${state.mode === "LIVE" ? "success" : "error"}`;
+              fb.textContent = state.mode === "LIVE"
+                ? `CONECTADO A SUPABASE // ${state.players.length} jugadores cargados.`
+                : "No se pudo conectar. Verifica SUPABASE_URL y SUPABASE_ANON_KEY.";
+            }
+          });
+        }
+
+        const resetOv = document.getElementById("resetOvBtn");
+        if (resetOv) {
+          resetOv.addEventListener("click", async () => {
+            localStorage.removeItem("membrana_sb_url");
+            localStorage.removeItem("membrana_sb_key");
+            localStorage.removeItem("membrana_worker_url");
+            initSupabaseClient();
+            await loadData();
+            renderCurrentView();
           });
         }
       }
@@ -1872,49 +2022,32 @@
     /* ==========================================================================
        8. GLOBAL LISTENERS & BOOTSTRAP
        ========================================================================== */
-    document.querySelectorAll("[data-route]").forEach(el => {
-      el.addEventListener("click", () => {
-        window.location.hash = "#" + el.getAttribute("data-route");
-      });
+    document.querySelectorAll("[data-route]").forEach(btn => {
+      btn.addEventListener("click", () => navigate(btn.getAttribute("data-route")));
     });
 
-    document.getElementById("backPosterBtn").addEventListener("click", () => {
-      window.location.hash = "";
-    });
+    document.getElementById("brandHomeBtn").addEventListener("click", () => navigate("poster"));
+    document.getElementById("backPosterBtn").addEventListener("click", () => navigate("poster"));
+    document.getElementById("authTopBtn").addEventListener("click", () => navigate("discord"));
 
-    document.getElementById("guideToggleBtn").addEventListener("click", () => {
-      document.getElementById("posterView").classList.toggle("guide-on");
-    });
-
-    const toggleLang = () => {
+    const toggleLanguage = () => {
       state.lang = state.lang === "es" ? "en" : "es";
-      applyLanguage();
+      renderCurrentView();
     };
-    document.getElementById("langBtn").addEventListener("click", toggleLang);
-    document.getElementById("subLangBtn").addEventListener("click", toggleLang);
+    document.getElementById("langTopBtn").addEventListener("click", toggleLanguage);
+    document.getElementById("moduleLangBtn").addEventListener("click", toggleLanguage);
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && window.location.hash) window.location.hash = "";
+      if (e.key === "Escape" && state.currentRoute !== "poster") {
+        navigate("poster");
+      }
     });
-
-    const posterEl = document.getElementById("posterView");
-    posterEl.addEventListener("mousemove", (e) => {
-      const r = posterEl.getBoundingClientRect();
-      pointer.x = (e.clientX - r.left) / r.width;
-      pointer.y = (e.clientY - r.top) / r.height;
-      pointer.active = true;
-    });
-    posterEl.addEventListener("mouseleave", () => { pointer.active = false; });
-
-    window.addEventListener("hashchange", handleRoute);
-    window.addEventListener("resize", () => { resizeCanvas(); drawHalftone(); });
 
     window.onload = async function () {
-      resizeCanvas();
-      await loadMembranaData();
-      applyLanguage();
-      handleRoute();
-      animate();
+      initSupabaseClient();
+      await loadData();
+      checkAutoOnboarding();
+      renderCurrentView();
     };
   </script>
 </body>
