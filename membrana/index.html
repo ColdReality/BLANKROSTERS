@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEMBRANA // BLANK Esports Development System</title>
+  <meta name="description" content="Membrana is a private, non-commercial League of Legends coaching and player development dashboard for BLANK esports rosters and academy." />
+
+  <!-- Google Fonts: Heavy Grotesque, Technical Extended Display, and Lab Monospace -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Michroma&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET (SWISS BRUTALIST / BIO-LAB EDITORIAL)
+       ========================================================================== */
+    :root {
+      --bg-gallery: #F2F2F0;
+      --bg-poster: #FFFFFF;
+      --bg-subpage: #F5F5F3;
+      --ink: #201E20;
+      --ink-muted: #555355;
+      --ink-faint: #8C8A8C;
+      --card-dark: #333234;
+      --card-dossier: #E4E4E2;
+      --viewfinder-bg: rgba(212, 212, 212, 0.68);
+      --viewfinder-bg-hover: rgba(200, 200, 200, 0.80);
+      --border-hairline: 1px solid var(--ink);
+      --border-strong: 1.5px solid var(--ink);
+      --font-grotesque: 'Archivo Black', sans-serif;
+      --font-tech: 'Michroma', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0 !important; /* Razor-sharp brutalist geometry */
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-gallery);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       2. OUTER GALLERY STAGE & UTILITY BAR
+       ========================================================================== */
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 32px;
+      gap: 14px;
+    }
+
+    .poster-meta-strip {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .meta-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .micro-btn {
+      border: 1px solid var(--ink);
+      padding: 4px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      background: var(--bg-poster);
+      color: var(--ink);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .micro-btn:hover,
+    .micro-btn.active {
+      background: var(--ink);
+      color: var(--bg-poster);
+    }
+
+    /* ==========================================================================
+       3. INTERACTIVE POSTER CANVAS (3:4 VERTICAL EDITORIAL SHEET)
+       ========================================================================== */
+    .poster-frame {
+      position: relative;
+      width: 100%;
+      max-width: 820px;
+      aspect-ratio: 3 / 4;
+      background: var(--bg-poster);
+      border: 1px solid rgba(32, 30, 32, 0.18);
+      box-shadow: 0 22px 60px rgba(32, 30, 32, 0.10), 0 2px 8px rgba(32, 30, 32, 0.06);
+      overflow: hidden;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .poster-frame.hidden-view {
+      display: none;
+    }
+
+    /* Procedural Halftone Canvas Layer */
+    #halftoneCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Poster Interactive Grid Overlay */
+    .poster-layer {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      padding: 3.4% 4.2% 3.2%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* --- TOP EDITORIAL STRIP (NO TRADITIONAL HEADER) --- */
+    .poster-top-words {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--font-grotesque);
+      font-size: clamp(16px, 2.5vw, 24px);
+      letter-spacing: -0.02em;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .poster-top-glyphs {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-top: 2.2%;
+    }
+
+    .glyph-trigger {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 4px;
+      margin: -4px;
+      position: relative;
+      transition: opacity 0.15s ease;
+    }
+
+    .glyph-trigger:hover {
+      opacity: 0.7;
+    }
+
+    .glyph-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-right-marks {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    /* --- POSTER MODULES (ABSOLUTE COORDINATE COMPOSITION ON DESKTOP) --- */
+    .poster-field {
+      position: relative;
+      flex: 1;
+      width: 100%;
+    }
+
+    /* Shared Hotspot Tag (visible on hover or when Index Guide is ON) */
+    .hotspot-tag {
+      position: absolute;
+      background: var(--ink);
+      color: var(--bg-poster);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 3px 6px;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(3px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .poster-module {
+      position: absolute;
+      text-align: left;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+
+    .poster-module:hover .hotspot-tag,
+    .poster-frame.guide-active .hotspot-tag {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .poster-module:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 4px;
+    }
+
+    /* MODULE A: Upper-Left Callout ("SYSTEM #0653") */
+    .mod-profile {
+      top: 4%;
+      left: 0;
+      width: 46%;
+      padding: 6px 4px;
+    }
+
+    .mod-profile .hotspot-tag {
+      top: -18px;
+      left: 0;
+    }
+
+    .mod-profile-title {
+      font-family: var(--font-tech);
+      font-size: clamp(13px, 2.2vw, 20px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-left: 16%;
+      margin-bottom: 6px;
+    }
+
+    .callout-line-wrap {
+      width: 100%;
+      height: 28px;
+      overflow: visible;
+    }
+
+    .mod-profile:hover .callout-node {
+      transform: scale(1.25);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .mod-profile-caption {
+      font-size: clamp(8.5px, 1.1vw, 10px);
+      line-height: 1.45;
+      color: var(--ink);
+      margin-left: 16%;
+      margin-top: -10px;
+      max-width: 72%;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 2px 4px;
+    }
+
+    /* MODULE B: Mid-Left Dark Warning Box ("WARNING") */
+    .mod-quests {
+      top: 33%;
+      left: 13.5%;
+      width: 31%;
+      z-index: 6;
+    }
+
+    .mod-quests .hotspot-tag {
+      top: -22px;
+      right: 0;
+    }
+
+    .warning-diamond {
+      margin-bottom: 6px;
+      margin-left: 2px;
+    }
+
+    .warning-box {
+      position: relative;
+      background: var(--card-dark);
+      color: var(--bg-poster);
+      padding: 10px 12px 12px;
+      min-height: 74px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      border: 1px solid var(--ink);
+    }
+
+    .warning-box::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 0%, rgba(255,255,255,0.14) 50%, transparent 100%);
+      transform: translateY(-100%);
+      transition: transform 0.45s ease;
+      pointer-events: none;
+    }
+
+    .mod-quests:hover .warning-box::after {
+      transform: translateY(100%);
+    }
+
+    .warning-dots {
+      display: flex;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+
+    .warning-dots span {
+      width: 6px;
+      height: 6px;
+      background: var(--bg-poster);
+      border-radius: 50% !important;
+      display: block;
+    }
+
+    .warning-content {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .warning-label {
+      font-family: var(--font-tech);
+      font-size: 8px;
+      letter-spacing: 0.14em;
+    }
+
+    /* MODULE C: Upper/Mid-Right Large Translucent Viewfinder Frame */
+    .mod-roster {
+      top: 0.5%;
+      right: 6.5%;
+      width: 44.5%;
+      z-index: 5;
+    }
+
+    .mod-roster .hotspot-tag {
+      top: -20px;
+      right: 0;
+    }
+
+    .viewfinder-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: clamp(8.5px, 1.1vw, 10px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+    }
+
+    .vf-dots {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .vf-dots span {
+      width: 5px;
+      height: 5px;
+      background: var(--ink);
+      border-radius: 50% !important;
+      display: inline-block;
+    }
+
+    .viewfinder-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 0.96;
+      background: var(--viewfinder-bg);
+      border: 1.5px solid var(--ink);
+      backdrop-filter: blur(0.6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, border-width 0.2s ease;
+    }
+
+    .mod-roster:hover .viewfinder-box {
+      background: var(--viewfinder-bg-hover);
+      box-shadow: inset 0 0 0 1px var(--ink);
+    }
+
+    /* Inner Corner L-Brackets */
+    .vf-corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: var(--ink);
+      border-style: solid;
+      transition: transform 0.2s ease;
+    }
+    .vf-tl { top: 14px; left: 14px; border-width: 2px 0 0 2px; }
+    .vf-tr { top: 14px; right: 14px; border-width: 2px 2px 0 0; }
+    .vf-bl { bottom: 14px; left: 14px; border-width: 0 0 2px 2px; }
+    .vf-br { bottom: 14px; right: 14px; border-width: 0 2px 2px 0; }
+
+    .mod-roster:hover .vf-tl { transform: translate(-3px, -3px); }
+    .mod-roster:hover .vf-tr { transform: translate(3px, -3px); }
+    .mod-roster:hover .vf-bl { transform: translate(-3px, 3px); }
+    .mod-roster:hover .vf-br { transform: translate(3px, 3px); }
+
+    .vf-reticle {
+      transition: transform 0.22s ease;
+    }
+
+    .mod-roster:hover .vf-reticle {
+      transform: scale(1.16);
+    }
+
+    /* MODULE D: Lower-Left Dashed Dossier Card ("M.B" / "#201E20") */
+    .mod-compliance {
+      bottom: 4.5%;
+      left: 7%;
+      width: 24.5%;
+      z-index: 6;
+    }
+
+    .mod-compliance .hotspot-tag {
+      top: -22px;
+      left: 0;
+    }
+
+    .dossier-top-dots {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .dossier-top-dots span {
+      width: 6px;
+      height: 6px;
+      background: var(--ink);
+      border-radius: 50% !important;
+    }
+
+    .dossier-body {
+      position: relative;
+      background: var(--card-dossier);
+      border: 1.5px dashed var(--ink);
+      padding: 44% 12px 12px;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-style 0.15s ease, background 0.15s ease;
+    }
+
+    .mod-compliance:hover .dossier-body {
+      border-style: solid;
+      background: #DCDCD8;
+    }
+
+    .dossier-code {
+      font-family: var(--font-tech);
+      font-size: 11px;
+      font-weight: 700;
+      padding-bottom: 4px;
+      border-bottom: 1.5px solid var(--ink);
+      margin-bottom: 8px;
+      display: inline-block;
+      width: 68%;
+    }
+
+    .dossier-text {
+      font-size: clamp(7.5px, 0.95vw, 9px);
+      line-height: 1.45;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .dossier-hex {
+      font-size: 9px;
+      font-weight: 700;
+      text-align: right;
+      letter-spacing: 0.06em;
+    }
+
+    .dossier-xxx {
+      position: absolute;
+      left: -22px;
+      bottom: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .bottom-left-bracket {
+      position: absolute;
+      left: 0;
+      bottom: 2%;
+      pointer-events: none;
+    }
+
+    /* MODULE E: Lower-Right Technical Report & Barcode ("///2026") */
+    .mod-staff {
+      bottom: 2%;
+      right: 0;
+      width: 26%;
+      z-index: 6;
+    }
+
+    .mod-staff .hotspot-tag {
+      top: -22px;
+      right: 0;
+    }
+
+    .staff-year-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      font-family: var(--font-tech);
+      font-size: clamp(11px, 1.5vw, 15px);
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .staff-director {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: clamp(8.5px, 1.05vw, 10px);
+      font-weight: 700;
+      padding-bottom: 4px;
+      border-bottom: 1.5px solid var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .staff-director-sq {
+      width: 11px;
+      height: 11px;
+      background: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .staff-summary {
+      font-size: clamp(7.5px, 0.92vw, 8.8px);
+      line-height: 1.42;
+      text-align: justify;
+      margin-bottom: 12px;
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .telemetry-matrix {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px 6px;
+      margin-bottom: 12px;
+      padding: 4px 0;
+      border-top: 1px dashed rgba(32,30,32,0.35);
+      border-bottom: 1px dashed rgba(32,30,32,0.35);
+    }
+
+    .tm-bar {
+      height: 3px;
+      background: var(--ink);
+      opacity: 0.85;
+    }
+
+    .tm-bar.short { width: 45%; }
+    .tm-bar.mid { width: 75%; }
+    .tm-bar.dots {
+      background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 6px);
+    }
+
+    .barcode-wrap {
+      display: flex;
+      align-items: stretch;
+      height: 38px;
+      gap: 2px;
+      margin-bottom: 8px;
+      transition: transform 0.2s ease;
+    }
+
+    .mod-staff:hover .barcode-wrap {
+      transform: scaleY(1.08);
+    }
+
+    .bc-line {
+      background: var(--ink);
+      height: 100%;
+    }
+
+    .pixel-cluster-br {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* --- BOTTOM POSTER FOOTER ROW --- */
+    .poster-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 8px;
+      z-index: 8;
+    }
+
+    .poster-handle {
+      font-family: var(--font-grotesque);
+      font-size: clamp(13px, 1.9vw, 18px);
+      letter-spacing: -0.02em;
+      position: relative;
+      padding: 2px 4px;
+      margin: -2px -4px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .poster-handle:hover {
+      background: var(--ink);
+      color: var(--bg-poster);
+    }
+
+    .poster-bottom-line {
+      flex: 1;
+      height: 14px;
+    }
+
+    .poster-collab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-grotesque);
+      font-size: clamp(12px, 1.7vw, 17px);
+      letter-spacing: -0.02em;
+      user-select: none;
+    }
+
+    /* ==========================================================================
+       4. SUBPAGE SYSTEM VIEW (SAME SWISS BRUTALIST MONOCHROME IDENTITY)
+       ========================================================================== */
+    .subpage-shell {
+      display: none;
+      width: 100%;
+      max-width: 820px;
+      min-height: 760px;
+      background: var(--bg-poster);
+      border: 1.5px solid var(--ink);
+      box-shadow: 0 22px 60px rgba(32, 30, 32, 0.10);
+      flex-direction: column;
+      animation: subpageIn 0.22s ease forwards;
+    }
+
+    .subpage-shell.active-view {
+      display: flex;
+    }
+
+    @keyframes subpageIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .subpage-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1.5px solid var(--ink);
+      background: var(--bg-subpage);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .subpage-code {
+      font-family: var(--font-tech);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .back-btn {
+      border: 1.5px solid var(--ink);
+      background: var(--ink);
+      color: var(--bg-poster);
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .back-btn:hover {
+      background: var(--bg-poster);
+      color: var(--ink);
+    }
+
+    .subpage-content {
+      padding: 24px 24px 28px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Subpage Typography & Grid Components */
+    .sp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 12px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sp-title {
+      font-family: var(--font-grotesque);
+      font-size: clamp(20px, 3vw, 28px);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    .sp-subtitle {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .sp-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .sp-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .lab-card {
+      border: 1px solid var(--ink);
+      background: var(--bg-subpage);
+      padding: 16px;
+    }
+
+    .lab-card.dark {
+      background: var(--card-dark);
+      color: var(--bg-poster);
+    }
+
+    .lab-card.dashed {
+      border-style: dashed;
+      background: var(--bg-poster);
+    }
+
+    .lab-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .lab-card.dark .lab-label {
+      color: #BDBDBD;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--ink);
+      background: var(--ink);
+      color: var(--bg-poster);
+      font-family: var(--font-tech);
+      font-size: 22px;
+      font-weight: 700;
+      padding: 6px 14px;
+    }
+
+    .xp-track {
+      width: 100%;
+      height: 12px;
+      border: 1px solid var(--ink);
+      background: var(--bg-poster);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      background: var(--ink);
+      transition: width 0.35s ease;
+    }
+
+    .lab-card.dark .xp-track {
+      border-color: var(--bg-poster);
+      background: #1E1D1F;
+    }
+
+    .lab-card.dark .xp-fill {
+      background: var(--bg-poster);
+    }
+
+    .metric-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Controls & Tables */
+    .lab-select,
+    .lab-input {
+      border: 1.5px solid var(--ink);
+      background: var(--bg-poster);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 7px 10px;
+      outline: none;
+    }
+
+    .lab-btn {
+      border: 1.5px solid var(--ink);
+      background: var(--ink);
+      color: var(--bg-poster);
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .lab-btn:hover {
+      background: var(--bg-poster);
+      color: var(--ink);
+    }
+
+    .lab-btn.outline {
+      background: var(--bg-poster);
+      color: var(--ink);
+    }
+
+    .lab-btn.outline:hover,
+    .lab-btn.outline.active {
+      background: var(--ink);
+      color: var(--bg-poster);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--ink);
+    }
+
+    table.lab-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      text-align: left;
+    }
+
+    table.lab-table th {
+      background: var(--ink);
+      color: var(--bg-poster);
+      padding: 9px 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    table.lab-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(32, 30, 32, 0.2);
+      white-space: nowrap;
+    }
+
+    table.lab-table tbody tr {
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    table.lab-table tbody tr:hover {
+      background: #E8E8E5;
+    }
+
+    .pill-status {
+      display: inline-block;
+      border: 1px solid var(--ink);
+      padding: 2px 6px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .pill-status.filled {
+      background: var(--ink);
+      color: var(--bg-poster);
+    }
+
+    .discord-preview {
+      border-left: 4px solid var(--ink);
+      background: var(--bg-poster);
+      border-top: 1px solid var(--ink);
+      border-right: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      padding: 12px 14px;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .toast-banner {
+      display: none;
+      border: 1.5px solid var(--ink);
+      background: var(--ink);
+      color: var(--bg-poster);
+      padding: 9px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .toast-banner.show {
+      display: block;
+    }
+
+    /* ==========================================================================
+       5. MANDATORY RIOT GAMES LEGAL DISCLAIMER (ALWAYS VISIBLE)
+       ========================================================================== */
+    .riot-disclaimer {
+      width: 100%;
+      max-width: 820px;
+      font-size: 10px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      text-align: center;
+      padding: 8px 6px 0;
+      border-top: 1px dashed rgba(32, 30, 32, 0.25);
+    }
+
+    /* ==========================================================================
+       6. RESPONSIVE ADAPTATION (MOBILE & TABLET)
+       ========================================================================== */
+    @media (max-width: 720px) {
+      .stage {
+        padding: 14px 10px 24px;
+      }
+
+      .poster-frame {
+        aspect-ratio: auto;
+        min-height: 820px;
+      }
+
+      .poster-layer {
+        padding: 18px 16px 16px;
+        gap: 14px;
+      }
+
+      .poster-field {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 10px 0;
+      }
+
+      .poster-module {
+        position: relative !important;
+        top: auto !important;
+        left: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        width: 100% !important;
+      }
+
+      .mod-profile-title,
+      .mod-profile-caption {
+        margin-left: 0;
+        max-width: 100%;
+      }
+
+      .dossier-body {
+        padding: 18px 14px 14px;
+        min-height: auto;
+      }
+
+      .dossier-xxx,
+      .bottom-left-bracket {
+        display: none;
+      }
+
+      .hotspot-tag {
+        opacity: 1;
+        position: static;
+        display: inline-block;
+        margin-bottom: 6px;
+        transform: none;
+      }
+
+      .sp-grid-2,
+      .sp-grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .subpage-content {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="stage">
+    <!-- Subtle Top Micro-Controls (Outside Poster, Non-Header) -->
+    <div class="poster-meta-strip">
+      <span id="metaHint">[ CLICK ANY MODULE TO ENTER // PROJECTBLANK.CA/MEMBRANA ]</span>
+      <div class="meta-controls">
+        <button type="button" class="micro-btn" id="guideToggleBtn" aria-pressed="false">[ INDEX ]</button>
+        <button type="button" class="micro-btn" id="langToggleBtn">ES / EN</button>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         VIEW 1: INTERACTIVE EDITORIAL POSTER (LANDING PAGE)
+         ====================================================================== -->
+    <section class="poster-frame" id="posterView" aria-label="Membrana Interactive Poster">
+      <!-- Procedural Halftone Specimen Canvas -->
+      <canvas id="halftoneCanvas" aria-hidden="true"></canvas>
+
+      <div class="poster-layer">
+        <!-- Top Editorial Word Row -->
+        <div>
+          <div class="poster-top-words">
+            <span>blank.</span>
+            <span>membrana.</span>
+            <span>system.</span>
+          </div>
+
+          <div class="poster-top-glyphs">
+            <!-- Clickable Top-Left Technical Glyphs -> Toggles Hotspot Guide -->
+            <button type="button" class="glyph-trigger" id="glyphGuideTrigger" title="Toggle Index Guide">
+              <div class="glyph-row">
+                <!-- Bracketed square -->
+                <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#201E20" stroke-width="1.4">
+                  <path d="M1 7V1H7M19 1H25V7M25 19V25H19M7 25H1V19"/>
+                </svg>
+                <!-- Crosshair -->
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#201E20" stroke-width="1.4">
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M12 4V7M12 17V20M4 12H7M17 12H20"/>
+                </svg>
+                <!-- X-Box -->
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#201E20" stroke-width="1.4">
+                  <rect x="1" y="1" width="22" height="22"/>
+                  <path d="M1 1L23 23M23 1L1 23"/>
+                </svg>
+                <!-- 5 Horizontal Scan Bars -->
+                <svg width="46" height="22" viewBox="0 0 46 22" fill="#201E20">
+                  <rect x="0" y="1" width="26" height="2.2"/>
+                  <rect x="0" y="5.5" width="46" height="2.2"/>
+                  <rect x="0" y="10" width="46" height="2.2"/>
+                  <rect x="0" y="14.5" width="46" height="2.2"/>
+                  <rect x="0" y="19" width="38" height="2.2"/>
+                </svg>
+              </div>
+              <!-- 4-Pixel Cluster -->
+              <svg width="16" height="22" viewBox="0 0 16 22" fill="#201E20">
+                <rect x="0" y="0" width="5" height="5"/>
+                <rect x="5" y="5" width="5" height="5"/>
+                <rect x="0" y="10" width="5" height="5"/>
+                <rect x="5" y="15" width="5" height="5"/>
+              </svg>
+            </button>
+
+            <!-- Top-Right Corner Bracket + 4-Diamond Micro-Cluster -->
+            <div class="top-right-marks">
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#201E20" stroke-width="5">
+                <path d="M0 3H33V36"/>
+              </svg>
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#201E20" stroke-width="1.3">
+                <rect x="6" y="1" width="4" height="4" transform="rotate(45 8 3)"/>
+                <rect x="11" y="6" width="4" height="4" transform="rotate(45 13 8)"/>
+                <rect x="6" y="11" width="4" height="4" transform="rotate(45 8 13)"/>
+                <rect x="1" y="6" width="4" height="4" transform="rotate(45 3 8)"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Central Interactive Poster Field -->
+        <div class="poster-field">
+
+          <!-- MODULE A: Upper-Left Callout -> #profile -->
+          <button type="button" class="poster-module mod-profile" data-route="profile">
+            <span class="hotspot-tag" data-i18n="tagProfile">[ 01 // PERFIL ]</span>
+            <div class="mod-profile-title">SYSTEM #0653</div>
+            <svg class="callout-line-wrap" viewBox="0 0 320 34" fill="none">
+              <circle class="callout-node" cx="8" cy="10" r="6" fill="#201E20"/>
+              <line x1="14" y1="10" x2="230" y2="10" stroke="#201E20" stroke-width="1.8"/>
+              <line x1="230" y1="10" x2="275" y2="28" stroke="#201E20" stroke-width="1.8"/>
+              <circle class="callout-node" cx="278" cy="29" r="5" fill="#201E20"/>
+            </svg>
+            <p class="mod-profile-caption" data-i18n="posterProfileDesc">
+              Sample Description: Automated post-game performance tracking &amp; gamified training protocol for BLANK rosters &amp; academy.
+            </p>
+          </button>
+
+          <!-- MODULE B: Mid-Left Dark Warning Box -> #quests -->
+          <button type="button" class="poster-module mod-quests" data-route="quests">
+            <span class="hotspot-tag" data-i18n="tagQuests">[ 02 // MISIONES ]</span>
+            <svg class="warning-diamond" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#201E20" stroke-width="1.3">
+              <rect x="6" y="1" width="4" height="4" transform="rotate(45 8 3)"/>
+              <rect x="11" y="6" width="4" height="4" transform="rotate(45 13 8)"/>
+              <rect x="6" y="11" width="4" height="4" transform="rotate(45 8 13)"/>
+              <rect x="1" y="6" width="4" height="4" transform="rotate(45 3 8)"/>
+            </svg>
+            <div class="warning-box">
+              <div class="warning-dots">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="warning-content">
+                <svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="#FFFFFF" stroke-width="1.8">
+                  <path d="M13 2L24.5 22H1.5L13 2Z"/>
+                  <line x1="13" y1="9" x2="13" y2="15"/>
+                  <circle cx="13" cy="18.5" r="1" fill="#FFFFFF"/>
+                </svg>
+                <span class="warning-label">WARNING</span>
+              </div>
+            </div>
+          </button>
+
+          <!-- MODULE C: Upper/Mid-Right Translucent Viewfinder -> #roster -->
+          <button type="button" class="poster-module mod-roster" data-route="roster">
+            <span class="hotspot-tag" data-i18n="tagRoster">[ 03 // TELEMETRÍA ROSTER ]</span>
+            <div class="viewfinder-header">
+              <span class="vf-dots"><span></span><span></span><span></span></span>
+              <span>System code: M-BLNK-26</span>
+            </div>
+            <div class="viewfinder-box">
+              <span class="vf-corner vf-tl"></span>
+              <span class="vf-corner vf-tr"></span>
+              <span class="vf-corner vf-bl"></span>
+              <span class="vf-corner vf-br"></span>
+              <!-- Inverted-T Reticle -->
+              <svg class="vf-reticle" width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="#201E20" stroke-width="4">
+                <line x1="22" y1="8" x2="22" y2="34"/>
+                <line x1="6" y1="34" x2="38" y2="34"/>
+              </svg>
+            </div>
+          </button>
+
+          <!-- MODULE D: Lower-Left Dashed Dossier Card -> #compliance -->
+          <button type="button" class="poster-module mod-compliance" data-route="compliance">
+            <span class="hotspot-tag" data-i18n="tagCompliance">[ 04 // API &amp; RIOT POLICY ]</span>
+            <div class="dossier-top-dots">
+              <span></span><span></span><span></span>
+            </div>
+            <div class="dossier-body">
+              <div>
+                <div class="dossier-code">M.B</div>
+                <p class="dossier-text" data-i18n="posterDossierDesc">
+                  Membrana is BLANK's private post-game coaching protocol. Built strictly on Riot's ACCOUNT-V1, MATCH-V5 &amp; LEAGUE-V4 APIs with zero live-game interference.
+                </p>
+              </div>
+              <div class="dossier-hex">#201E20</div>
+              <div class="dossier-xxx" aria-hidden="true">
+                <span>×</span><span>×</span><span>×</span>
+              </div>
+            </div>
+          </button>
+
+          <!-- Decorative Bottom-Left Heavy L-Bracket -->
+          <svg class="bottom-left-bracket" width="38" height="38" viewBox="0 0 38 38" fill="none" stroke="#201E20" stroke-width="5">
+            <path d="M3 0V35H38"/>
+          </svg>
+
+          <!-- MODULE E: Lower-Right Technical Report & Barcode -> #staff -->
+          <button type="button" class="poster-module mod-staff" data-route="staff">
+            <span class="hotspot-tag" data-i18n="tagStaff">[ 05 // CONSOLA STAFF ]</span>
+            <div class="staff-year-row">
+              <svg width="24" height="12" viewBox="0 0 24 12" fill="none" stroke="#201E20" stroke-width="1.8">
+                <path d="M1 11L6 2L11 11M13 2L18 11L23 2"/>
+              </svg>
+              <span>///2026</span>
+            </div>
+
+            <div class="staff-director">
+              <span class="staff-director-sq"></span>
+              <span>System Director: BLANK STAFF</span>
+            </div>
+
+            <p class="staff-summary" data-i18n="posterStaffDesc">
+              Automated coaching pipeline for BLANK rosters and academy. Post-match SoloQ metrics dynamically generate role-specific training quests, XP progression, and Discord alerts.
+            </p>
+
+            <!-- Dot-Dash Telemetry Matrix -->
+            <div class="telemetry-matrix" aria-hidden="true">
+              <div class="tm-bar mid"></div><div class="tm-bar dots"></div><div class="tm-bar short"></div><div class="tm-bar"></div>
+              <div class="tm-bar dots"></div><div class="tm-bar"></div><div class="tm-bar mid"></div><div class="tm-bar short"></div>
+              <div class="tm-bar"></div><div class="tm-bar short"></div><div class="tm-bar dots"></div><div class="tm-bar mid"></div>
+              <div class="tm-bar short"></div><div class="tm-bar mid"></div><div class="tm-bar"></div><div class="tm-bar dots"></div>
+            </div>
+
+            <!-- Sharp Vertical Barcode -->
+            <div class="barcode-wrap" aria-hidden="true">
+              <div class="bc-line" style="width:4px"></div>
+              <div class="bc-line" style="width:2px"></div>
+              <div class="bc-line" style="width:7px"></div>
+              <div class="bc-line" style="width:1.5px"></div>
+              <div class="bc-line" style="width:3px"></div>
+              <div class="bc-line" style="width:6px"></div>
+              <div class="bc-line" style="width:2px"></div>
+              <div class="bc-line" style="width:1.5px"></div>
+              <div class="bc-line" style="width:8px"></div>
+              <div class="bc-line" style="width:2px"></div>
+              <div class="bc-line" style="width:4px"></div>
+              <div class="bc-line" style="width:1.5px"></div>
+              <div class="bc-line" style="width:6px"></div>
+              <div class="bc-line" style="width:3px"></div>
+              <div class="bc-line" style="width:2px"></div>
+              <div class="bc-line" style="width:7px"></div>
+              <div class="bc-line" style="width:2px"></div>
+              <div class="bc-line" style="width:4px"></div>
+              <div class="bc-line" style="width:1.5px"></div>
+              <div class="bc-line" style="width:5px"></div>
+            </div>
+
+            <!-- Bottom-Right Pixel Cluster -->
+            <div class="pixel-cluster-br" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="#201E20">
+                <rect x="0" y="0" width="5" height="5"/>
+                <rect x="11" y="0" width="5" height="5"/>
+                <rect x="5.5" y="5.5" width="5" height="5"/>
+                <rect x="0" y="11" width="5" height="5"/>
+                <rect x="11" y="11" width="5" height="5"/>
+              </svg>
+            </div>
+          </button>
+
+        </div>
+
+        <!-- Bottom Poster Footer Row -->
+        <div class="poster-bottom-row">
+          <button type="button" class="poster-handle" data-route="access" title="Member Access Portal">@projectblank</button>
+          <svg class="poster-bottom-line" viewBox="0 0 340 16" preserveAspectRatio="none" fill="none" stroke="#201E20" stroke-width="1.6">
+            <path d="M0 14V3H85L98 14H242L255 3H340V14"/>
+          </svg>
+          <div class="poster-collab">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#201E20" stroke-width="1.3">
+              <rect x="1" y="1" width="5" height="5"/>
+              <rect x="9" y="1" width="5" height="5"/>
+              <rect x="1" y="9" width="5" height="5"/>
+              <rect x="9" y="9" width="5" height="5"/>
+            </svg>
+            <span>blank x membrana</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 2: DYNAMIC SUBPAGE SHELL (OPENS WHEN CLICKING ANY POSTER MODULE)
+         ====================================================================== -->
+    <section class="subpage-shell" id="subpageView" aria-live="polite">
+      <div class="subpage-bar">
+        <span class="subpage-code" id="subpageCode">MODULE // MEMBRANA</span>
+        <button type="button" class="back-btn" id="backToPosterBtn">[ ← VOLVER AL PÓSTER (ESC) ]</button>
+      </div>
+      <div class="subpage-content" id="subpageContent">
+        <!-- Rendered dynamically by JS router -->
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         MANDATORY RIOT GAMES LEGAL DISCLAIMER (ALWAYS VISIBLE)
+         ====================================================================== -->
+    <footer class="riot-disclaimer">
+      Membrana isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+    </footer>
+  </main>
+
+  <script>
+    /* ==========================================================================
+       1. APPLICATION STATE & MOCK TELEMETRY DATA
+       ========================================================================== */
+    const state = {
+      lang: 'es', // Default Spanish; instant switch to English for Riot reviewers
+      guideActive: false,
+      selectedPlayerId: 'kai',
+      rosterFilter: 'ALL',
+      thresholds: {
+        csMin: 8.2,
+        visionMin: 1.8,
+        earlyDeathsMax: 1
+      },
+      players: [
+        {
+          id: 'kai',
+          name: 'BLNK_KAI',
+          role: 'ADC',
+          squad: 'MAIN ROSTER',
+          riotId: 'BLNK Kai#NA1',
+          soloqTier: 'MASTER 248 LP',
+          systemRank: 'A',
+          level: 24,
+          xp: 1840,
+          xpNext: 2200,
+          weeklyXp: 640,
+          questStatus: '2 / 3 ACTIVE',
+          lastSynced: '14m ago',
+          metrics: { csMin: 8.6, visionMin: 1.1, earlySurvival: 88, objectiveKp: 74, poolDiscipline: 92 }
+        },
+        {
+          id: 'sora',
+          name: 'BLNK_SORA',
+          role: 'SUP',
+          squad: 'MAIN ROSTER',
+          riotId: 'BLNK Sora#NA1',
+          soloqTier: 'GRANDMASTER 512 LP',
+          systemRank: 'S',
+          level: 31,
+          xp: 2910,
+          xpNext: 3000,
+          weeklyXp: 890,
+          questStatus: '3 / 3 CLEARED',
+          lastSynced: '6m ago',
+          metrics: { csMin: 1.4, visionMin: 2.3, earlySurvival: 82, objectiveKp: 86, poolDiscipline: 95 }
+        },
+        {
+          id: 'vex',
+          name: 'BLNK_VEX',
+          role: 'MID',
+          squad: 'ACADEMY',
+          riotId: 'BLNK Vex#LAN',
+          soloqTier: 'DIAMOND I 76 LP',
+          systemRank: 'B',
+          level: 16,
+          xp: 980,
+          xpNext: 1400,
+          weeklyXp: 420,
+          questStatus: '1 / 3 ACTIVE',
+          lastSynced: '29m ago',
+          metrics: { csMin: 7.5, visionMin: 1.3, earlySurvival: 71, objectiveKp: 69, poolDiscipline: 78 }
+        },
+        {
+          id: 'kuro',
+          name: 'BLNK_KURO',
+          role: 'JGL',
+          squad: 'ACADEMY',
+          riotId: 'BLNK Kuro#LAN',
+          soloqTier: 'DIAMOND II 41 LP',
+          systemRank: 'C',
+          level: 12,
+          xp: 610,
+          xpNext: 1000,
+          weeklyXp: 280,
+          questStatus: 'PENALTY RISK',
+          lastSynced: '2h ago',
+          metrics: { csMin: 6.4, visionMin: 1.5, earlySurvival: 64, objectiveKp: 79, poolDiscipline: 68 }
+        }
+      ],
+      quests: [
+        {
+          id: 'q1',
+          code: 'PRECISION PROTOCOL',
+          titleEs: 'Alcanzar 8.2+ CS/min en 3 partidas de SoloQ',
+          titleEn: 'Achieve 8.2+ CS/min across 3 SoloQ matches',
+          source: 'MATCH-V5 // POST-GAME',
+          current: 2,
+          target: 3,
+          xp: 250
+        },
+        {
+          id: 'q2',
+          code: 'MAP CONTROL',
+          titleEs: 'Superar 1.8 Visión/min y 4+ Control Wards',
+          titleEn: 'Exceed 1.8 Vision/min & 4+ Control Wards',
+          source: 'MATCH-V5 // POST-GAME',
+          current: 1,
+          target: 2,
+          xp: 200
+        },
+        {
+          id: 'q3',
+          code: 'DRAFT MASTERY',
+          titleEs: 'Jugar 3 partidas solo con tu Champion Pool asignado',
+          titleEn: 'Play 3 matches strictly within assigned Champion Pool',
+          source: 'MATCH-V5 // CHAMPION POOL',
+          current: 3,
+          target: 3,
+          xp: 180
+        }
+      ],
+      streakDays: 6,
+      lastWebhookMsg: 'SYSTEM // BLNK_KAI completed [DRAFT MASTERY] (+180 XP). Current Rank: A.'
+    };
+
+    /* ==========================================================================
+       2. BILINGUAL DICTIONARY (ES / EN)
+       ========================================================================== */
+    const i18n = {
+      es: {
+        metaHint: '[ HAZ CLIC EN CUALQUIER MÓDULO PARA ENTRAR // PROJECTBLANK.CA/MEMBRANA ]',
+        backBtn: '[ ← VOLVER AL PÓSTER (ESC) ]',
+        tagProfile: '[ 01 // PERFIL ]',
+        tagQuests: '[ 02 // MISIONES ]',
+        tagRoster: '[ 03 // TELEMETRÍA ROSTER ]',
+        tagCompliance: '[ 04 // API & RIOT POLICY ]',
+        tagStaff: '[ 05 // CONSOLA STAFF ]',
+        posterProfileDesc: 'Descripción: Seguimiento post-partida automatizado y protocolo de entrenamiento gamificado para los rosters y academia de BLANK.',
+        posterDossierDesc: 'Membrana es el protocolo privado de coaching post-partida de BLANK. Opera únicamente con ACCOUNT-V1, MATCH-V5 y LEAGUE-V4 sin interferencia en vivo.',
+        posterStaffDesc: 'Pipeline automatizado de coaching para rosters y academia de BLANK. Las métricas post-partida de SoloQ generan misiones por rol, XP y alertas en Discord.'
+      },
+      en: {
+        metaHint: '[ CLICK ANY MODULE TO ENTER // PROJECTBLANK.CA/MEMBRANA ]',
+        backBtn: '[ ← BACK TO POSTER (ESC) ]',
+        tagProfile: '[ 01 // PROFILE ]',
+        tagQuests: '[ 02 // QUESTS ]',
+        tagRoster: '[ 03 // ROSTER TELEMETRY ]',
+        tagCompliance: '[ 04 // API & COMPLIANCE ]',
+        tagStaff: '[ 05 // STAFF CONSOLE ]',
+        posterProfileDesc: 'Sample Description: Automated post-game performance tracking & gamified training protocol for BLANK rosters & academy.',
+        posterDossierDesc: 'Membrana is BLANK\'s private post-game coaching protocol. Built strictly on Riot\'s ACCOUNT-V1, MATCH-V5 & LEAGUE-V4 APIs with zero live-game interference.',
+        posterStaffDesc: 'Automated coaching pipeline for BLANK rosters and academy. Post-match SoloQ metrics dynamically generate role-specific training quests, XP progression, and Discord alerts.'
+      }
+    };
+
+    /* ==========================================================================
+       3. PROCEDURAL HALFTONE SPECIMEN CANVAS ("MEMBRANA" BIO-LAB PRINT)
+       ========================================================================== */
+    const canvas = document.getElementById('halftoneCanvas');
+    const ctx = canvas.getContext('2d');
+    let pointer = { x: 0.5, y: 0.5, active: false };
+    let animTime = 0;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    /**
+     * Evaluates an organic vertical orchid-like neural membrane density field [0..1]
+     * at normalized coordinates (nx, ny) in [0..1].
+     */
+    function sampleSpecimenDensity(nx, ny, t) {
+      // Gentle organic breathing sway
+      const sway = Math.sin(t * 0.8 + ny * 3.2) * 0.008;
+      const cx = 0.50 + sway + (pointer.active ? (pointer.x - 0.5) * 0.015 : 0);
+
+      // Central curved stem
+      const stemCurve = cx + Math.sin(ny * 5.0 - 0.7) * 0.025;
+      const distStem = Math.abs(nx - stemCurve);
+      let density = Math.max(0, 1 - distStem / 0.024) * (ny > 0.12 && ny < 0.98 ? 0.92 : 0);
+
+      // Organic blooming petals & membrane clusters along the vertical axis
+      const lobes = [
+        // Upper crown orchid bloom
+        { x: cx + 0.01, y: 0.18, rx: 0.13, ry: 0.10, rot: -0.25, w: 0.95 },
+        { x: cx - 0.08, y: 0.25, rx: 0.11, ry: 0.08, rot: 0.45, w: 0.88 },
+        { x: cx + 0.09, y: 0.26, rx: 0.12, ry: 0.09, rot: -0.5, w: 0.90 },
+        { x: cx + 0.01, y: 0.34, rx: 0.14, ry: 0.09, rot: 0.1, w: 0.92 },
+        // Mid-left bud branch
+        { x: cx - 0.18, y: 0.38, rx: 0.06, ry: 0.045, rot: 0.3, w: 0.78 },
+        // Mid-right bloom behind viewfinder
+        { x: cx + 0.11, y: 0.41, rx: 0.12, ry: 0.095, rot: -0.3, w: 0.88 },
+        // Lower-mid leaves & neural pods
+        { x: cx + 0.07, y: 0.58, rx: 0.11, ry: 0.11, rot: -0.4, w: 0.94 },
+        { x: cx - 0.05, y: 0.65, rx: 0.09, ry: 0.14, rot: 0.55, w: 0.86 },
+        { x: cx + 0.06, y: 0.76, rx: 0.10, ry: 0.10, rot: -0.35, w: 0.92 },
+        // Sweeping lower leaf blade (left)
+        { x: cx - 0.14, y: 0.70, rx: 0.045, ry: 0.19, rot: 0.62, w: 0.85 },
+        // Base bloom & root membrane
+        { x: cx + 0.04, y: 0.90, rx: 0.13, ry: 0.11, rot: 0.2, w: 0.95 }
+      ];
+
+      for (let i = 0; i < lobes.length; i++) {
+        const l = lobes[i];
+        const dx = nx - l.x;
+        const dy = ny - l.y;
+        const cosR = Math.cos(l.rot);
+        const sinR = Math.sin(l.rot);
+        const rx = (dx * cosR - dy * sinR) / l.rx;
+        const ry = (dx * sinR + dy * cosR) / l.ry;
+        const d2 = rx * rx + ry * ry;
+        if (d2 < 1.15) {
+          // Cellular vein modulation
+          const vein = 0.82 + 0.18 * Math.sin((rx * 6.5) + Math.cos(ry * 5.0));
+          const val = Math.max(0, (1 - Math.sqrt(d2)) * l.w * vein);
+          if (val > density) density = val;
+        }
+      }
+
+      // Subtle cursor ripple
+      if (pointer.active) {
+        const pdx = nx - pointer.x;
+        const pdy = ny - pointer.y;
+        const pdist = Math.sqrt(pdx * pdx + pdy * pdy);
+        if (pdist < 0.16 && density > 0.08) {
+          density += Math.sin(pdist * 45 - t * 4) * 0.08 * (1 - pdist / 0.16);
+        }
+      }
+
+      return Math.min(1, Math.max(0, density));
+    }
+
+    function drawHalftone() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      if (w <= 0 || h <= 0) return;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#201E20';
+
+      // Halftone grid pitch scales cleanly with poster width
+      const step = Math.max(4.6, Math.min(6.4, w / 128));
+      const maxR = step * 0.48;
+
+      for (let y = step * 0.5; y < h; y += step) {
+        const ny = y / h;
+        for (let x = step * 0.5; x < w; x += step) {
+          const nx = x / w;
+          // Quick bounding skip for performance
+          if (nx < 0.16 || nx > 0.84) continue;
+
+          const d = sampleSpecimenDensity(nx, ny, animTime);
+          if (d > 0.11) {
+            const r = Math.pow(d, 0.9) * maxR;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+    }
+
+    function animate() {
+      if (!document.getElementById('posterView').classList.contains('hidden-view')) {
+        animTime += 0.025;
+        drawHalftone();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    /* ==========================================================================
+       4. SUBPAGE RENDERERS (6 INTERACTIVE MODULES)
+       ========================================================================== */
+    function renderProfile() {
+      const isEs = state.lang === 'es';
+      const p = state.players.find(pl => pl.id === state.selectedPlayerId) || state.players[0];
+      const xpPct = Math.min(100, Math.round((p.xp / p.xpNext) * 100));
+
+      return `
+        <div class="sp-header">
+          <div>
+            <div class="lab-label">SYSTEM #0653 // ${isEs ? 'FICHA DE JUGADOR' : 'PLAYER STATUS SHEET'}</div>
+            <h1 class="sp-title">${p.name}</h1>
+            <div class="sp-subtitle">${p.role} // ${p.squad} // RIOT ID: ${p.riotId}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <select class="lab-select" id="playerSwitcher" aria-label="Select Player">
+              ${state.players.map(pl => `<option value="${pl.id}" ${pl.id === p.id ? 'selected' : ''}>${pl.name} (${pl.role} - ${pl.squad})</option>`).join('')}
+            </select>
+            <div class="rank-badge">RANK ${p.systemRank}</div>
+          </div>
+        </div>
+
+        <div class="sp-grid-3">
+          <div class="lab-card">
+            <div class="lab-label">${isEs ? 'NIVEL DEL SISTEMA' : 'SYSTEM LEVEL'}</div>
+            <div style="font-family:var(--font-tech); font-size:22px; font-weight:700;">LVL ${p.level}</div>
+            <div style="font-size:10px; color:var(--ink-muted); margin-top:4px;">${p.xp} / ${p.xpNext} XP (${xpPct}%)</div>
+            <div class="xp-track" style="margin-top:8px;"><div class="xp-fill" style="width:${xpPct}%"></div></div>
+          </div>
+          <div class="lab-card">
+            <div class="lab-label">LEAGUE-V4 // SOLOQ TIER</div>
+            <div style="font-family:var(--font-tech); font-size:15px; font-weight:700; margin-top:4px;">${p.soloqTier}</div>
+            <div style="font-size:10px; color:var(--ink-muted); margin-top:6px;">${isEs ? 'Última sincronización:' : 'Last synced:'} ${p.lastSynced}</div>
+          </div>
+          <div class="lab-card dark">
+            <div class="lab-label">${isEs ? 'XP SEMANAL / ESTADO' : 'WEEKLY XP / STATUS'}</div>
+            <div style="font-family:var(--font-tech); font-size:20px; font-weight:700;">+${p.weeklyXp} XP</div>
+            <div style="font-size:10px; margin-top:6px;">${p.questStatus}</div>
+          </div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-label" style="margin-bottom:14px;">MATCH-V5 // ${isEs ? 'TELEMETRÍA POST-PARTIDA (ÚLTIMAS 10 PARTIDAS)' : 'POST-GAME TELEMETRY (LAST 10 MATCHES)'}</div>
+          ${renderMetricBar('CS / MIN', p.metrics.csMin, 10, p.metrics.csMin.toFixed(1))}
+          ${renderMetricBar('VISION / MIN', p.metrics.visionMin, 3, p.metrics.visionMin.toFixed(1))}
+          ${renderMetricBar(isEs ? 'SUPERVIVENCIA EARLY GAME' : 'EARLY-GAME SURVIVAL', p.metrics.earlySurvival, 100, p.metrics.earlySurvival + '%')}
+          ${renderMetricBar(isEs ? 'PARTICIPACIÓN EN OBJETIVOS' : 'OBJECTIVE KP', p.metrics.objectiveKp, 100, p.metrics.objectiveKp + '%')}
+          ${renderMetricBar(isEs ? 'DISCIPLINA DE CHAMPION POOL' : 'CHAMPION POOL DISCIPLINE', p.metrics.poolDiscipline, 100, p.metrics.poolDiscipline + '%')}
+        </div>
+      `;
+    }
+
+    function renderMetricBar(label, value, max, displayText) {
+      const pct = Math.min(100, Math.round((value / max) * 100));
+      return `
+        <div class="metric-row">
+          <div class="metric-head"><span>${label}</span><span>${displayText}</span></div>
+          <div class="xp-track"><div class="xp-fill" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    }
+
+    function renderQuests() {
+      const isEs = state.lang === 'es';
+      return `
+        <div class="sp-header">
+          <div>
+            <div class="lab-label">WARNING PROTOCOL // MATCH-V5</div>
+            <h1 class="sp-title">${isEs ? 'MISIONES ACTIVAS & PENALIZACIÓN' : 'ACTIVE QUESTS & PENALTY PROTOCOL'}</h1>
+            <div class="sp-subtitle">${isEs ? 'Generadas automáticamente según las métricas más débiles del jugador.' : 'Automatically generated from each player\'s weakest recent post-game metrics.'}</div>
+          </div>
+          <button type="button" class="lab-btn" id="simulateSyncBtn">
+            ${isEs ? '[ + SIMULAR SYNC DE PARTIDA ]' : '[ + SIMULATE MATCH SYNC ]'}
+          </button>
+        </div>
+
+        <div id="questToast" class="toast-banner"></div>
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          ${state.quests.map(q => {
+            const pct = Math.min(100, Math.round((q.current / q.target) * 100));
+            const done = q.current >= q.target;
+            return `
+              <div class="lab-card ${done ? 'dashed' : ''}">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+                  <span style="font-family:var(--font-tech); font-size:12px; font-weight:700;">${q.code}</span>
+                  <span class="pill-status ${done ? 'filled' : ''}">${done ? (isEs ? 'COMPLETADA' : 'CLEARED') : '+' + q.xp + ' XP'}</span>
+                </div>
+                <div style="font-size:12px; margin-bottom:8px;">${isEs ? q.titleEs : q.titleEn}</div>
+                <div class="xp-track"><div class="xp-fill" style="width:${pct}%"></div></div>
+                <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--ink-muted); margin-top:6px;">
+                  <span>${q.source}</span>
+                  <span>${q.current} / ${q.target} (${pct}%)</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="lab-card dark">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <div class="lab-label">${isEs ? 'ZONA DE PENALIZACIÓN // RACHA DIARIA' : 'PENALTY ZONE // DAILY STREAK'}</div>
+              <div style="font-size:12px;">
+                ${isEs
+                  ? `Racha activa: <strong>${state.streakDays} días</strong>. Inactividad de 48h en SoloQ activa alerta de disciplina al staff.`
+                  : `Active streak: <strong>${state.streakDays} days</strong>. 48h SoloQ inactivity triggers an automated staff discipline alert.`}
+              </div>
+            </div>
+            <span class="pill-status" style="border-color:#FFF; color:#FFF;">STREAK: ${state.streakDays}D</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRoster() {
+      const isEs = state.lang === 'es';
+      const filtered = state.rosterFilter === 'ALL'
+        ? state.players
+        : state.players.filter(p => p.squad === state.rosterFilter);
+
+      return `
+        <div class="sp-header">
+          <div>
+            <div class="lab-label">SYSTEM CODE: M-BLNK-26 // ${isEs ? 'DIRECTORIO' : 'DIRECTORY'}</div>
+            <h1 class="sp-title">${isEs ? 'TELEMETRÍA DE ROSTERS & ACADEMIA' : 'ROSTER & ACADEMY TELEMETRY'}</h1>
+            <div class="sp-subtitle">${isEs ? 'Haz clic en cualquier jugador para abrir su ficha completa.' : 'Click any player row to inspect their full System Profile.'}</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${['ALL', 'MAIN ROSTER', 'ACADEMY'].map(f => `
+              <button type="button" class="lab-btn outline ${state.rosterFilter === f ? 'active' : ''}" data-roster-filter="${f}">${f}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="lab-table">
+            <thead>
+              <tr>
+                <th>PLAYER</th>
+                <th>ROLE</th>
+                <th>SQUAD</th>
+                <th>RIOT ID</th>
+                <th>SOLOQ TIER</th>
+                <th>RANK</th>
+                <th>WEEKLY XP</th>
+                <th>QUESTS</th>
+                <th>SYNC</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.map(p => `
+                <tr data-open-player="${p.id}">
+                  <td><strong>${p.name}</strong></td>
+                  <td>${p.role}</td>
+                  <td>${p.squad}</td>
+                  <td>${p.riotId}</td>
+                  <td>${p.soloqTier}</td>
+                  <td><span class="pill-status filled">${p.systemRank}</span></td>
+                  <td>+${p.weeklyXp}</td>
+                  <td>${p.questStatus}</td>
+                  <td>${p.lastSynced}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderCompliance() {
+      const isEs = state.lang === 'es';
+      return `
+        <div class="sp-header">
+          <div>
+            <div class="lab-label">M.B // RIOT GAMES API COMPLIANCE &amp; ARCHITECTURE</div>
+            <h1 class="sp-title">${isEs ? 'ARQUITECTURA & CUMPLIMIENTO RIOT API' : 'RIOT API ARCHITECTURE & COMPLIANCE'}</h1>
+            <div class="sp-subtitle">Hosted at https://projectblank.ca/membrana // Private Organization Tool (~20–40 Players)</div>
+          </div>
+        </div>
+
+        <div class="sp-grid-2">
+          <div class="lab-card">
+            <div class="lab-label">01 // PRODUCT PURPOSE</div>
+            <p style="font-size:11.5px; line-height:1.6;">
+              <strong>Membrana</strong> is a private, non-commercial coaching and player development dashboard built exclusively for the competitive rosters and academy players of <strong>BLANK</strong>. It automates post-game SoloQ/Flex tracking and gamifies daily practice habits with virtual XP and internal training ranks.
+            </p>
+          </div>
+          <div class="lab-card dark">
+            <div class="lab-label">02 // STRICT POST-GAME POLICY</div>
+            <ul style="font-size:11px; line-height:1.65; padding-left:16px;">
+              <li>100% post-game and educational analysis only.</li>
+              <li>No live-game overlays or real-time competitive advantages.</li>
+              <li>No champion-select scouting or automated lobby tools.</li>
+              <li>Zero monetization, wagering, or real-money rewards.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-label" style="margin-bottom:10px;">03 // RIOT APIS UTILIZED</div>
+          <div class="sp-grid-3">
+            <div class="lab-card dashed">
+              <div style="font-family:var(--font-tech); font-size:11px; font-weight:700; margin-bottom:4px;">ACCOUNT-V1</div>
+              <p style="font-size:10.5px; line-height:1.5;">Converts registered BLANK players' Riot IDs into immutable PUUIDs once upon onboarding.</p>
+            </div>
+            <div class="lab-card dashed">
+              <div style="font-family:var(--font-tech); font-size:11px; font-weight:700; margin-bottom:4px;">MATCH-V5</div>
+              <p style="font-size:10.5px; line-height:1.5;">Retrieves completed SoloQ/Flex match histories to evaluate CS/min, vision score, early deaths, and champion pool.</p>
+            </div>
+            <div class="lab-card dashed">
+              <div style="font-family:var(--font-tech); font-size:11px; font-weight:700; margin-bottom:4px;">LEAGUE-V4</div>
+              <p style="font-size:10.5px; line-height:1.5;">Displays players' current ranked tier and LP progression on their internal training profile.</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStaff() {
+      const isEs = state.lang === 'es';
+      return `
+        <div class="sp-header">
+          <div>
+            <div class="lab-label">///2026 // SYSTEM DIRECTOR: BLANK STAFF</div>
+            <h1 class="sp-title">${isEs ? 'CONSOLA DE COACHING & SCRIMS' : 'COACH CONSOLE — SCRIMS & THRESHOLDS'}</h1>
+            <div class="sp-subtitle">${isEs ? 'Aprobación rápida de scrims/VODs y ajuste de umbrales automáticos.' : '1-click Scrim/VOD check-ins and automated role threshold configuration.'}</div>
+          </div>
+        </div>
+
+        <div id="staffToast" class="toast-banner"></div>
+
+        <div class="sp-grid-2">
+          <div class="lab-card">
+            <div class="lab-label">${isEs ? 'CHECK-IN MANUAL (SCRIMS & VODS)' : '1-CLICK CHECK-IN (SCRIMS & VODS)'}</div>
+            <p style="font-size:11px; color:var(--ink-muted); margin-bottom:12px;">
+              ${isEs ? 'Como las partidas personalizadas no aparecen en MATCH-V5, el staff otorga XP en un clic:' : 'Since custom scrims are not exposed by MATCH-V5, staff logs attendance in 1 click:'}
+            </p>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button type="button" class="lab-btn" data-staff-action="scrim">
+                ${isEs ? '[ + APROBAR PUNTUALIDAD SCRIM (+100 XP) ]' : '[ + LOG SCRIM PUNCTUALITY (+100 XP) ]'}
+              </button>
+              <button type="button" class="lab-btn outline" data-staff-action="vod">
+                ${isEs ? '[ + APROBAR VOD REVIEW (+80 XP) ]' : '[ + LOG VOD REVIEW (+80 XP) ]'}
+              </button>
+            </div>
+          </div>
+
+          <div class="lab-card">
+            <div class="lab-label">${isEs ? 'UMBRALES AUTOMÁTICOS DE MISIONES' : 'AUTOMATED QUEST THRESHOLDS'}</div>
+            <div style="display:flex; flex-direction:column; gap:10px; font-size:11px;">
+              <label style="display:flex; justify-content:space-between; align-items:center;">
+                <span>TARGET CS/MIN (CARRY)</span>
+                <input type="number" step="0.1" class="lab-input" style="width:84px;" id="thCs" value="${state.thresholds.csMin}">
+              </label>
+              <label style="display:flex; justify-content:space-between; align-items:center;">
+                <span>TARGET VISION/MIN (SUP)</span>
+                <input type="number" step="0.1" class="lab-input" style="width:84px;" id="thVis" value="${state.thresholds.visionMin}">
+              </label>
+              <button type="button" class="lab-btn outline" id="saveThresholdsBtn">
+                ${isEs ? '[ GUARDAR UMBRALES ]' : '[ SAVE THRESHOLDS ]'}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-card">
+          <div class="lab-label">DISCORD WEBHOOK PREVIEW // #membrana-logs</div>
+          <div class="discord-preview" id="webhookPreview">
+            <strong>[MEMBRANA BOT]</strong><br/>
+            ${state.lastWebhookMsg}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAccess() {
+      const isEs = state.lang === 'es';
+      return `
+        <div class="sp-header">
+          <div>
+            <div class="lab-label">@PROJECTBLANK // MEMBER ACCESS</div>
+            <h1 class="sp-title">${isEs ? 'ACCESO DE JUGADORES BLANK' : 'BLANK MEMBER ACCESS PORTAL'}</h1>
+            <div class="sp-subtitle">${isEs ? 'Vinculación privada de Riot ID para rosters y academia.' : 'Private Riot ID onboarding for BLANK rosters and academy.'}</div>
+          </div>
+        </div>
+        <div class="lab-card" style="max-width:520px;">
+          <div class="lab-label">${isEs ? 'SOLICITAR VINCULACIÓN DE RIOT ID' : 'LINK RIOT ID (INVITE ONLY)'}</div>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+            <input type="text" class="lab-input" id="accessRiotId" placeholder="Riot ID (e.g. BLNK Kai#NA1)" />
+            <input type="text" class="lab-input" id="accessCode" placeholder="${isEs ? 'Código de invitación de BLANK' : 'BLANK Organization Invite Code'}" />
+            <button type="button" class="lab-btn" id="accessSubmitBtn">${isEs ? '[ VALIDAR ACCESO ]' : '[ VERIFY ACCESS ]'}</button>
+            <div id="accessToast" class="toast-banner"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       5. ROUTER & INTERACTION WIRING
+       ========================================================================== */
+    const routeMeta = {
+      profile: { code: 'MODULE 01 // SYSTEM #0653 — PROFILE', render: renderProfile },
+      quests: { code: 'MODULE 02 // WARNING — ACTIVE QUESTS', render: renderQuests },
+      roster: { code: 'MODULE 03 // M-BLNK-26 — ROSTER TELEMETRY', render: renderRoster },
+      compliance: { code: 'MODULE 04 // M.B — RIOT API & COMPLIANCE', render: renderCompliance },
+      staff: { code: 'MODULE 05 // ///2026 — STAFF CONSOLE', render: renderStaff },
+      access: { code: 'MODULE 06 // @PROJECTBLANK — ACCESS', render: renderAccess }
+    };
+
+    function applyLanguage() {
+      const dict = i18n[state.lang];
+      document.getElementById('metaHint').textContent = dict.metaHint;
+      document.getElementById('backToPosterBtn').textContent = dict.backBtn;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      // Re-render current subpage if open
+      const hash = window.location.hash.replace('#', '');
+      if (routeMeta[hash]) renderSubpage(hash);
+    }
+
+    function renderSubpage(route) {
+      const meta = routeMeta[route];
+      if (!meta) return;
+
+      document.getElementById('posterView').classList.add('hidden-view');
+      const shell = document.getElementById('subpageView');
+      shell.classList.add('active-view');
+      document.getElementById('subpageCode').textContent = meta.code;
+      document.getElementById('subpageContent').innerHTML = meta.render();
+
+      bindSubpageEvents(route);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showPoster() {
+      document.getElementById('subpageView').classList.remove('active-view');
+      document.getElementById('posterView').classList.remove('hidden-view');
+      resizeCanvas();
+      drawHalftone();
+    }
+
+    function handleRoute() {
+      const hash = window.location.hash.replace('#', '');
+      if (routeMeta[hash]) {
+        renderSubpage(hash);
+      } else {
+        showPoster();
+      }
+    }
+
+    function bindSubpageEvents(route) {
+      if (route === 'profile') {
+        const sel = document.getElementById('playerSwitcher');
+        if (sel) {
+          sel.addEventListener('change', (e) => {
+            state.selectedPlayerId = e.target.value;
+            renderSubpage('profile');
+          });
+        }
+      }
+
+      if (route === 'quests') {
+        const syncBtn = document.getElementById('simulateSyncBtn');
+        if (syncBtn) {
+          syncBtn.addEventListener('click', () => {
+            const pending = state.quests.find(q => q.current < q.target);
+            const toast = document.getElementById('questToast');
+            if (pending) {
+              pending.current += 1;
+              const p = state.players[0];
+              p.xp += 120;
+              p.weeklyXp += 120;
+              renderSubpage('quests');
+              const newToast = document.getElementById('questToast');
+              newToast.textContent = state.lang === 'es'
+                ? `SYNC MATCH-V5 COMPLETADO // Progreso actualizado en [${pending.code}] (+120 XP).`
+                : `MATCH-V5 SYNC COMPLETE // Updated progress on [${pending.code}] (+120 XP).`;
+              newToast.classList.add('show');
+            } else {
+              toast.textContent = state.lang === 'es'
+                ? 'TODAS LAS MISIONES ACTIVAS ESTÁN COMPLETADAS.'
+                : 'ALL ACTIVE QUESTS ARE ALREADY CLEARED.';
+              toast.classList.add('show');
+            }
+          });
+        }
+      }
+
+      if (route === 'roster') {
+        document.querySelectorAll('[data-roster-filter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.rosterFilter = btn.getAttribute('data-roster-filter');
+            renderSubpage('roster');
+          });
+        });
+        document.querySelectorAll('[data-open-player]').forEach(row => {
+          row.addEventListener('click', () => {
+            state.selectedPlayerId = row.getAttribute('data-open-player');
+            window.location.hash = '#profile';
+          });
+        });
+      }
+
+      if (route === 'staff') {
+        document.querySelectorAll('[data-staff-action]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const type = btn.getAttribute('data-staff-action');
+            const xpAdd = type === 'scrim' ? 100 : 80;
+            state.players[0].xp += xpAdd;
+            state.players[0].weeklyXp += xpAdd;
+            state.lastWebhookMsg = type === 'scrim'
+              ? `SYSTEM // BLANK STAFF logged Scrim Punctuality for BLNK_KAI (+100 XP).`
+              : `SYSTEM // BLANK STAFF approved VOD Review for BLNK_KAI (+80 XP).`;
+            renderSubpage('staff');
+            const toast = document.getElementById('staffToast');
+            toast.textContent = state.lastWebhookMsg;
+            toast.classList.add('show');
+          });
+        });
+        const saveBtn = document.getElementById('saveThresholdsBtn');
+        if (saveBtn) {
+          saveBtn.addEventListener('click', () => {
+            state.thresholds.csMin = parseFloat(document.getElementById('thCs').value) || 8.2;
+            state.thresholds.visionMin = parseFloat(document.getElementById('thVis').value) || 1.8;
+            const toast = document.getElementById('staffToast');
+            toast.textContent = state.lang === 'es'
+              ? `UMBRALES GUARDADOS // CS/min: ${state.thresholds.csMin} | Visión/min: ${state.thresholds.visionMin}`
+              : `THRESHOLDS SAVED // CS/min: ${state.thresholds.csMin} | Vision/min: ${state.thresholds.visionMin}`;
+            toast.classList.add('show');
+          });
+        }
+      }
+
+      if (route === 'access') {
+        const btn = document.getElementById('accessSubmitBtn');
+        if (btn) {
+          btn.addEventListener('click', () => {
+            const toast = document.getElementById('accessToast');
+            toast.textContent = state.lang === 'es'
+              ? 'MODO PREVIEW // La vinculación real de Riot ID se activará tras la aprobación de la API Key.'
+              : 'PREVIEW MODE // Live Riot ID linking will activate once the Personal API Key is approved.';
+            toast.classList.add('show');
+          });
+        }
+      }
+    }
+
+    /* ==========================================================================
+       6. INITIALIZATION & GLOBAL LISTENERS
+       ========================================================================== */
+    function toggleGuide() {
+      state.guideActive = !state.guideActive;
+      document.getElementById('posterView').classList.toggle('guide-active', state.guideActive);
+      const btn = document.getElementById('guideToggleBtn');
+      btn.classList.toggle('active', state.guideActive);
+      btn.setAttribute('aria-pressed', String(state.guideActive));
+    }
+
+    document.querySelectorAll('[data-route]').forEach(el => {
+      el.addEventListener('click', () => {
+        window.location.hash = '#' + el.getAttribute('data-route');
+      });
+    });
+
+    document.getElementById('backToPosterBtn').addEventListener('click', () => {
+      window.location.hash = '';
+    });
+
+    document.getElementById('guideToggleBtn').addEventListener('click', toggleGuide);
+    document.getElementById('glyphGuideTrigger').addEventListener('click', toggleGuide);
+
+    document.getElementById('langToggleBtn').addEventListener('click', () => {
+      state.lang = state.lang === 'es' ? 'en' : 'es';
+      applyLanguage();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && window.location.hash) {
+        window.location.hash = '';
+      }
+    });
+
+    // Pointer parallax & ripple over the poster canvas
+    const posterEl = document.getElementById('posterView');
+    posterEl.addEventListener('mousemove', (e) => {
+      const r = posterEl.getBoundingClientRect();
+      pointer.x = (e.clientX - r.left) / r.width;
+      pointer.y = (e.clientY - r.top) / r.height;
+      pointer.active = true;
+    });
+    posterEl.addEventListener('mouseleave', () => {
+      pointer.active = false;
+    });
+
+    window.addEventListener('hashchange', handleRoute);
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      drawHalftone();
+    });
+
+    window.onload = function () {
+      resizeCanvas();
+      applyLanguage();
+      handleRoute();
+      animate();
+    };
+  </script>
+</body>
+</html>
