@@ -1891,7 +1891,39 @@ System: No tienes el codigo de acceso a la consola.</div>
       { rank: "A", min: 5500, max: 9000, range: "5,500 – 8,999 XP" },
       { rank: "S", min: 9000, max: 9000, range: "9,000+ XP" }
     ];
+const TIER_ORDER = {
+  IRON: 1,
+  BRONZE: 2,
+  SILVER: 3,
+  GOLD: 4,
+  PLATINUM: 5,
+  EMERALD: 6,
+  DIAMOND: 7,
+  MASTER: 8,
+  GRANDMASTER: 9,
+  CHALLENGER: 10,
+};
 
+const DIV_ORDER = { IV: 0, III: 1, II: 2, I: 3 };
+
+function getEloScore(rankStr) {
+  if (!rankStr) return -1;
+  const normalized = String(rankStr)
+    .toUpperCase()
+    .replace("GRAND MASTER", "GRANDMASTER");
+
+  const match = normalized.match(
+    /\b(IRON|BRONZE|SILVER|GOLD|PLATINUM|EMERALD|DIAMOND|MASTER|GRANDMASTER|CHALLENGER)\b(?:\s+(IV|III|II|I)\b)?(?:.*?\((-?\d+)\s*LP\))?/
+  );
+  if (!match) return -1;
+
+  const tier = TIER_ORDER[match[1]] || 0;
+  const isApex = tier >= TIER_ORDER.MASTER;
+  const div = isApex ? 0 : (DIV_ORDER[match[2]] ?? 0);
+  const lp = match[3] ? Number(match[3]) : 0;
+
+  return tier * 100000 + div * 10000 + lp;
+}
     const ROLE_RULES = [
       { role: "TOP", cs: "≥ 7.5 CS/min", vision: "≥ 0.8 vis/min", deaths: "≤ 4", pool: "100% Pool" },
       { role: "JUNGLE", cs: "≥ 6.2 CS/min", vision: "≥ 1.0 vis/min", deaths: "≤ 4", pool: "100% Pool" },
@@ -2649,10 +2681,14 @@ System: No tienes el codigo de acceso a la consola.</div>
     // MODULE 03 — M-BLNK-26 (ROSTERS & LEADERBOARD + DIVISION HOVER TOOLTIP)
     function renderModuleRoster() {
       const es = state.lang === "es";
-      const list = state.rosterDivision === "ALL"
-        ? state.players
-        : state.players.filter(p => p.division === state.rosterDivision);
-
+      const list = (state.rosterDivision === "ALL"
+    ? [...state.players]
+    : state.players.filter(p => p.division === state.rosterDivision)
+  ).sort((a, b) => {
+    const eloDiff = getEloScore(b.lol_rank) - getEloScore(a.lol_rank);
+    if (eloDiff !== 0) return eloDiff;
+    return (b.xp || 0) - (a.xp || 0);
+  });
       return `
         <div class="dossier-head">
           <div>
