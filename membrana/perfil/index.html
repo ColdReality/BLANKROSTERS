@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEMBRANA // Player Profile — Project BLANK</title>
+  <meta name="description" content="Membrana Player Profile Showcase for BLANK League of Legends rosters and academy." />
+
+  <!-- Google Fonts: Syne (700, 800) & JetBrains Mono (400, 500, 700) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Official Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    /* ==========================================================================
+       1. EDITORIAL SHOWCASE DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --white: #FFFFFF;
+      --paper: #F7F7F8;
+      --panel-grey: #EFEFF2;
+      --panel-grey-2: #E6E7EB;
+      --ink: #0A0A0A;
+      --ink-muted: #5C5C62;
+      --ink-soft: #8A8A92;
+      --hairline: rgba(10, 10, 10, 0.14);
+      --border: #0A0A0A;
+      --font-display: 'Syne', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background: var(--white);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, select, input {
+      font-family: var(--font-mono);
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* ==========================================================================
+       2. FULL-WIDTH STAGE & ARCHITECTURAL DIAGONAL BACKDROP
+       ========================================================================== */
+    .profile-shell {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Slanted light-grey geometric panel behind left hero artwork */
+    .editorial-backdrop {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .editorial-backdrop::before {
+      content: "";
+      position: absolute;
+      top: -6%;
+      left: 16%;
+      width: 44vw;
+      height: 112%;
+      background: linear-gradient(155deg, #F3F4F6 0%, #EAECEF 100%);
+      clip-path: polygon(18% 0%, 100% 0%, 76% 100%, 0% 100%);
+    }
+
+    .editorial-backdrop::after {
+      content: "";
+      position: absolute;
+      top: 12%;
+      left: 34%;
+      width: 24vw;
+      height: 76%;
+      border: 1px solid rgba(10, 10, 10, 0.05);
+      transform: skewX(-12deg);
+    }
+
+    /* ==========================================================================
+       3. MINIMAL FLOATING TOP NAVIGATION BAR
+       ========================================================================== */
+    .top-nav {
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px clamp(18px, 3.6vw, 48px) 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .brand-word {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(18px, 2vw, 22px);
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(12px, 1.8vw, 24px);
+      flex-wrap: wrap;
+    }
+
+    .nav-item {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      padding: 4px 2px;
+      position: relative;
+      transition: color 0.14s ease;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .nav-item.active::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -2px;
+      width: 4px;
+      height: 4px;
+      background: var(--ink);
+      transform: translateX(-50%);
+    }
+
+    .nav-select {
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--ink);
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      outline: none;
+      max-width: 195px;
+      cursor: pointer;
+    }
+
+    .nav-lang-btn {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      background: var(--white);
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .nav-lang-btn:hover {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    .nav-home-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      color: var(--ink);
+      transition: transform 0.14s ease;
+    }
+
+    .nav-home-icon:hover {
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       4. MAIN HORIZONTAL SPLIT SHOWCASE (LEFT 52% ARTWORK / RIGHT 48% DATA)
+       ========================================================================== */
+    .showcase-grid {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 52%) minmax(0, 48%);
+      align-items: stretch;
+      padding: 6px clamp(18px, 3.6vw, 48px) 16px;
+      gap: clamp(20px, 3vw, 44px);
+    }
+
+    /* --------------------------------------------------------------------------
+       LEFT HALF: HERO CHAMPION ARTWORK SHOWCASE
+       -------------------------------------------------------------------------- */
+    .hero-col {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 580px;
+      padding: 10px 0 6px;
+    }
+
+    /* Floating Left-Edge Index Counter (04/14 style) */
+    .index-rail {
+      position: absolute;
+      left: 0;
+      top: 46%;
+      transform: translateY(-50%);
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.84);
+      padding: 10px 10px 10px 0;
+    }
+
+    .index-bar {
+      width: 34px;
+      height: 2px;
+      background: var(--ink);
+    }
+
+    .index-counter {
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+      line-height: 1;
+    }
+
+    .index-current {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(26px, 2.8vw, 34px);
+      letter-spacing: -0.04em;
+    }
+
+    .index-total {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .index-arrows {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .arrow-btn {
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .arrow-btn:hover {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    /* Angled Editorial Champion Artwork Frame */
+    .champ-stage {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-left: clamp(46px, 5vw, 76px);
+      padding-right: 10px;
+    }
+
+    .champ-frame {
+      position: relative;
+      width: 100%;
+      height: clamp(420px, 66vh, 660px);
+      background: var(--panel-grey);
+      clip-path: polygon(8% 0%, 100% 0%, 92% 100%, 0% 100%);
+      overflow: hidden;
+      border: 1px solid rgba(10, 10, 10, 0.08);
+    }
+
+    .champ-art {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      display: block;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+
+    .champ-frame:hover .champ-art {
+      transform: scale(1.03);
+    }
+
+    /* Soft editorial edge fade into white on bottom & right */
+    .champ-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to top, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 24%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 18%);
+      pointer-events: none;
+    }
+
+    .champ-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(145deg, #F0F1F4 0%, #E2E4E9 100%);
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .champ-caption-tag {
+      position: absolute;
+      left: clamp(54px, 6vw, 88px);
+      bottom: 22px;
+      z-index: 12;
+      background: var(--ink);
+      color: var(--white);
+      padding: 6px 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .champ-caption-divider {
+      width: 1px;
+      height: 11px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .hero-bottom-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding-top: 8px;
+    }
+
+    .hero-bottom-sub {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      letter-spacing: 0.12em;
+    }
+
+    /* --------------------------------------------------------------------------
+       RIGHT HALF: PLAYER IDENTITY, METRICS & 5-MATCH HISTORY
+       -------------------------------------------------------------------------- */
+    .info-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      padding: 12px 0 8px;
+    }
+
+    /* Top Micro-Row (••• / #Pos DIVISION · ROLE / ★★★★★) */
+    .identity-top {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .three-dots {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .three-dots span {
+      width: 5px;
+      height: 5px;
+      background: var(--ink);
+      display: block;
+    }
+
+    .rank-micro-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .star-tier {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: var(--ink);
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    .star-empty {
+      color: rgba(10, 10, 10, 0.2);
+    }
+
+    .s-class-badge {
+      background: var(--ink);
+      color: var(--white);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 6px;
+      letter-spacing: 0.1em;
+      margin-left: 4px;
+    }
+
+    /* Stacked Giant Display Name */
+    .player-name-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .player-riot-name {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(32px, 4.1vw, 54px);
+      line-height: 0.96;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      word-break: break-word;
+    }
+
+    .player-tag-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .player-riot-tag {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(18px, 2vw, 24px);
+      letter-spacing: 0.02em;
+      color: var(--ink-muted);
+    }
+
+    .discord-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      border-left: 1px solid var(--hairline);
+      padding-left: 10px;
+    }
+
+    .discord-avatar {
+      width: 20px;
+      height: 20px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    /* Action Pill Row (▶ LEAGUEOFGRAPHS | ✓ RANGO | COPY) */
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-solid {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--ink);
+      color: var(--white);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .pill-solid:hover {
+      background: var(--white);
+      color: var(--ink);
+    }
+
+    .pill-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--white);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .icon-square-btn {
+      width: 31px;
+      height: 31px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .icon-square-btn:hover {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    .copy-status {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.06em;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .copy-status.show {
+      opacity: 1;
+    }
+
+    /* Editorial Metrics Grid (Hairline Dividers, Zero Clutter) */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .metric-cell {
+      padding: 12px 12px 12px 0;
+      border-right: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-cell:nth-child(3n) {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .metric-cell:not(:nth-child(3n + 1)) {
+      padding-left: 12px;
+    }
+
+    .metric-cell.span-2 {
+      grid-column: span 2;
+      border-bottom: none;
+      padding-left: 0;
+    }
+
+    .metric-cell.span-1-bottom {
+      border-bottom: none;
+      border-right: none;
+      padding-left: 12px;
+      padding-right: 0;
+    }
+
+    .metric-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+    }
+
+    .metric-value {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 20px;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .metric-sub {
+      font-size: 10px;
+      color: var(--ink-muted);
+    }
+
+    .champ-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .champ-mini-icon {
+      width: 24px;
+      height: 24px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .pool-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .pool-chip {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border: 1px solid var(--hairline);
+      background: var(--white);
+      color: var(--ink-muted);
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .pool-chip:hover,
+    .pool-chip.active {
+      background: var(--ink);
+      color: var(--white);
+      border-color: var(--ink);
+    }
+
+    .membrana-rank-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rank-box {
+      width: 34px;
+      height: 34px;
+      background: var(--ink);
+      color: var(--white);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .xp-bar-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .xp-track {
+      width: 100%;
+      height: 5px;
+      background: var(--panel-grey-2);
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      background: var(--ink);
+      transition: width 0.3s ease;
+    }
+
+    /* Compact Active Quest Strip */
+    .quest-strip {
+      border-left: 3px solid var(--ink);
+      background: var(--paper);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quest-strip-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .quest-strip-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .quest-xp-tag {
+      background: var(--ink);
+      color: var(--white);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      letter-spacing: 0.06em;
+    }
+
+    /* --------------------------------------------------------------------------
+       BOTTOM-RIGHT: 5-MATCH HISTORY GALLERY (MY GALLERY ▼ STYLE)
+       -------------------------------------------------------------------------- */
+    .history-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .gallery-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--ink);
+      padding: 5px 12px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .gallery-pill:hover {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    .history-hint {
+      font-size: 10px;
+      color: var(--ink-soft);
+    }
+
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .match-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 92px;
+      border: 1px solid var(--border);
+      background: #141414;
+      color: var(--white);
+      overflow: hidden;
+      padding: 7px 8px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .match-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .match-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(100%) contrast(1.1) brightness(0.45);
+      transition: filter 0.22s ease, transform 0.3s ease;
+      z-index: 0;
+    }
+
+    .match-card:hover .match-bg {
+      filter: grayscale(15%) contrast(1.05) brightness(0.65);
+      transform: scale(1.06);
+    }
+
+    .match-card-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      gap: 6px;
+    }
+
+    .match-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .match-wl {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      letter-spacing: 0.06em;
+    }
+
+    .match-wl.win {
+      background: var(--white);
+      color: var(--ink);
+    }
+
+    .match-wl.loss {
+      background: transparent;
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
+    .match-kda {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--white);
+    }
+
+    .match-meta {
+      font-size: 9px;
+      color: #D4D4D8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Empty-history sleek telemetry tile */
+    .match-tile-empty {
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .match-tile-empty:hover {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    .match-tile-empty:hover .tile-sub {
+      color: #CCCCCC;
+    }
+
+    .tile-num {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .tile-sub {
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    /* ==========================================================================
+       5. SUBTLE BOTTOM-RIGHT RIOT GAMES LEGAL FOOTER
+       ========================================================================== */
+    .profile-footer {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      padding: 8px clamp(18px, 3.6vw, 48px) 16px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .riot-legal {
+      max-width: 560px;
+      text-align: right;
+      font-size: 9px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+    }
+
+    /* ==========================================================================
+       6. RESPONSIVE ADAPTATION (TABLET & MOBILE)
+       ========================================================================== */
+    @media (max-width: 1020px) {
+      .editorial-backdrop::before {
+        width: 85vw;
+        left: 8%;
+      }
+      .showcase-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      .hero-col {
+        min-height: 380px;
+      }
+      .champ-frame {
+        height: clamp(320px, 46vh, 460px);
+      }
+      .history-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .profile-footer {
+        justify-content: center;
+      }
+      .riot-legal {
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .top-nav {
+        padding: 14px 16px 10px;
+      }
+      .showcase-grid {
+        padding: 6px 16px 16px;
+      }
+      .metrics-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .metric-cell {
+        padding: 10px 8px 10px 0;
+        border-right: 1px solid var(--hairline);
+      }
+      .metric-cell:nth-child(2n) {
+        border-right: none;
+        padding-left: 10px;
+        padding-right: 0;
+      }
+      .metric-cell:nth-child(3n) {
+        border-right: 1px solid var(--hairline);
+      }
+      .metric-cell.span-2 {
+        grid-column: span 2;
+        border-right: none;
+        border-bottom: 1px solid var(--hairline);
+        padding-left: 0;
+      }
+      .metric-cell.span-1-bottom {
+        grid-column: span 2;
+        padding-left: 0;
+      }
+      .history-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .champ-stage {
+        padding-left: 44px;
+        padding-right: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="profile-shell">
+    <!-- Architectural Slanted Grey Backdrop -->
+    <div class="editorial-backdrop" aria-hidden="true"></div>
+
+    <!-- Minimal Floating Top Navigation Bar -->
+    <header class="top-nav">
+      <a href="../" class="brand-mark">
+        <span class="brand-word">MEMBRANA</span>
+        <span class="brand-sub">// BLANK</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="../" class="nav-item" data-i18n="navHome">Inicio</a>
+        <a href="../#quests" class="nav-item" data-i18n="navQuests">Misiones</a>
+        <a href="../#roster" class="nav-item" data-i18n="navRosters">Rosters</a>
+        <span class="nav-item active" data-i18n="navProfile">Perfil</span>
+
+        <select class="nav-select" id="playerSelect" aria-label="Select Player">
+          <option value="">Cargando...</option>
+        </select>
+
+        <button type="button" class="nav-lang-btn" id="langToggleBtn">ES / EN</button>
+
+        <a href="../" class="nav-home-icon" title="Inicio" aria-label="Inicio">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M10 2.2L2 8.8V18h5.5v-5.2h5V18H18V8.8L10 2.2z"/>
+          </svg>
+        </a>
+      </nav>
+    </header>
+
+    <!-- Main Horizontal Split Showcase -->
+    <main class="showcase-grid" id="showcaseGrid">
+      <!-- LEFT HALF: HERO CHAMPION ARTWORK -->
+      <section class="hero-col" aria-label="Champion Showcase">
+        <div class="index-rail">
+          <div class="index-bar"></div>
+          <div class="index-counter">
+            <span class="index-current" id="idxCurrent">01</span>
+            <span class="index-total" id="idxTotal">/01</span>
+          </div>
+          <div class="index-arrows">
+            <button type="button" class="arrow-btn" id="prevPlayerBtn" aria-label="Jugador anterior">←</button>
+            <button type="button" class="arrow-btn" id="nextPlayerBtn" aria-label="Siguiente jugador">→</button>
+          </div>
+        </div>
+
+        <div class="champ-stage">
+          <div class="champ-frame" id="champFrame">
+            <div class="champ-fallback">MEMBRANA // LOADING</div>
+          </div>
+          <div class="champ-caption-tag" id="champCaption">
+            <span id="champCaptionName">—</span>
+            <span class="champ-caption-divider"></span>
+            <span id="champCaptionRole">—</span>
+          </div>
+        </div>
+
+        <div class="hero-bottom-mark">
+          <span>MEMBRANA</span>
+          <span class="hero-bottom-sub">// SYSTEM</span>
+        </div>
+      </section>
+
+      <!-- RIGHT HALF: PLAYER IDENTITY, METRICS & 5-MATCH HISTORY -->
+      <section class="info-col" id="infoCol" aria-live="polite">
+        <!-- Rendered dynamically -->
+      </section>
+    </main>
+
+    <!-- Mandatory Riot Games Legal Disclaimer (Subtle Bottom-Right) -->
+    <footer class="profile-footer">
+      <p class="riot-legal">
+        Membrana isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       0. DATA CONNECTION CONFIG (PRESERVED EXACTLY)
+       ========================================================================== */
+    const MEMBRANA_CONFIG = {
+      SUPABASE_URL: "https://wjelgbvmutdkyfagbgdl.supabase.co",
+      SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndqZWxnYnZtdXRka3lmYWdiZ2RsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NDMwODQsImV4cCI6MjExMzExOTA4NH0.oH06sWyVvXkc1VQok43FqyaKHToMTic9uKifwmb2NKg"
+    };
+
+    /* ==========================================================================
+       1. CONSTANTS, RANK SCALE & DEMO FALLBACK
+       ========================================================================== */
+    const RANK_TIERS = [
+      { rank: "E", min: 0, max: 500, stars: 1 },
+      { rank: "D", min: 500, max: 1500, stars: 2 },
+      { rank: "C", min: 1500, max: 3000, stars: 3 },
+      { rank: "B", min: 3000, max: 5500, stars: 4 },
+      { rank: "A", min: 5500, max: 9000, stars: 5 },
+      { rank: "S", min: 9000, max: 9000, stars: 5 }
+    ];
+
+    const CHAMP_FALLBACK_MAP = {
+      "wukong": "MonkeyKing",
+      "kaisa": "Kaisa",
+      "kai'sa": "Kaisa",
+      "leesin": "LeeSin",
+      "lee sin": "LeeSin",
+      "khazix": "Khazix",
+      "kha'zix": "Khazix",
+      "belveth": "Belveth",
+      "bel'veth": "Belveth",
+      "chogath": "Chogath",
+      "cho'gath": "Chogath",
+      "drmundo": "DrMundo",
+      "dr. mundo": "DrMundo",
+      "dr mundo": "DrMundo",
+      "jarvaniv": "JarvanIV",
+      "jarvan iv": "JarvanIV",
+      "ksante": "KSante",
+      "k'sante": "KSante",
+      "kogmaw": "KogMaw",
+      "kog'maw": "KogMaw",
+      "masteryi": "MasterYi",
+      "master yi": "MasterYi",
+      "missfortune": "MissFortune",
+      "miss fortune": "MissFortune",
+      "nunu": "Nunu",
+      "nunu & willump": "Nunu",
+      "nunu and willump": "Nunu",
+      "reksai": "RekSai",
+      "rek'sai": "RekSai",
+      "renata": "Renata",
+      "renata glasc": "Renata",
+      "tahmkench": "TahmKench",
+      "tahm kench": "TahmKench",
+      "twistedfate": "TwistedFate",
+      "twisted fate": "TwistedFate",
+      "velkoz": "Velkoz",
+      "vel'koz": "Velkoz",
+      "xinzhao": "XinZhao",
+      "xin zhao": "XinZhao",
+      "aurelionsol": "AurelionSol",
+      "aurelion sol": "AurelionSol",
+      "leblanc": "Leblanc"
+    };
+
+    const DEMO_PLAYERS = [
+      {
+        id: "demo-flugel",
+        user_id: null,
+        discord_username: "flugel",
+        avatar_url: null,
+        riot_name: "ƒlugel",
+        riot_tag: "BLANK",
+        division: "BLANK",
+        role: "MID",
+        champion_pool: ["Diana", "Vex", "Aurora", "Neeko"],
+        xp: 0,
+        membrana_rank: "E",
+        lol_rank: "PLATINUM III",
+        winrate: 62,
+        summoner_level: 318,
+        win_streak: 3,
+        active: true,
+        recent_matches: [
+          { champion: "Diana", win: true, kills: 11, deaths: 3, assists: 8, cs_min: 8.1, duration: "29m" },
+          { champion: "Vex", win: true, kills: 8, deaths: 2, assists: 10, cs_min: 7.9, duration: "26m" },
+          { champion: "Aurora", win: true, kills: 9, deaths: 4, assists: 7, cs_min: 7.6, duration: "31m" },
+          { champion: "Neeko", win: false, kills: 4, deaths: 6, assists: 9, cs_min: 7.1, duration: "34m" },
+          { champion: "Diana", win: true, kills: 12, deaths: 2, assists: 5, cs_min: 8.4, duration: "24m" }
+        ]
+      }
+    ];
+
+    const DEMO_QUESTS = [
+      {
+        id: "demo-q1",
+        player_id: "demo-flugel",
+        title: "PRECISIÓN DE FARMEO: Alcanza 7.8+ CS/min en 3 partidas",
+        metric: "cs_min",
+        required_matches: 3,
+        current_progress: 0,
+        xp_reward: 150,
+        status: "ACTIVE"
+      }
+    ];
+
+    const I18N = {
+      es: {
+        navHome: "Inicio",
+        navQuests: "Misiones",
+        navRosters: "Rosters",
+        navProfile: "Perfil",
+        winrate: "WINRATE",
+        level: "NIVEL",
+        champion: "CAMPEÓN",
+        membranaRank: "RANGO MEMBRANA",
+        winStreak: "RACHA DE VICTORIAS",
+        activeQuest: "MISIÓN ACTIVA",
+        historyPill: "HISTORIAL · 5 PARTIDAS ▼",
+        historyHint: "Haz clic para abrir el historial completo en LeagueOfGraphs",
+        viewLog: "VER EN LEAGUEOFGRAPHS ↗",
+        copied: "ENLACE COPIADO",
+        matches: "PARTIDAS",
+        rankLabel: "RANGO"
+      },
+      en: {
+        navHome: "Home",
+        navQuests: "Quests",
+        navRosters: "Rosters",
+        navProfile: "Profile",
+        winrate: "WINRATE",
+        level: "LEVEL",
+        champion: "CHAMPION",
+        membranaRank: "MEMBRANA RANK",
+        winStreak: "WIN STREAK",
+        activeQuest: "ACTIVE QUEST",
+        historyPill: "HISTORY · 5 MATCHES ▼",
+        historyHint: "Click to open full match history on LeagueOfGraphs",
+        viewLog: "VIEW ON LEAGUEOFGRAPHS ↗",
+        copied: "LINK COPIED",
+        matches: "MATCHES",
+        rankLabel: "RANK"
+      }
+    };
+
+    /* ==========================================================================
+       2. APPLICATION STATE & DATA DRAGON RESOLVER
+       ========================================================================== */
+    const state = {
+      lang: "es",
+      isDemo: false,
+      players: [],
+      quests: [],
+      session: null,
+      selectedIndex: 0,
+      previewChampion: null,
+      ddVersion: "15.1.1",
+      ddChampions: {} // normalized name -> official Data Dragon id
+    };
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizeChampKey(name) {
+      return String(name || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]/g, "");
+    }
+
+    async function initDataDragon() {
+      try {
+        const vRes = await fetch("https://ddragon.leagueoflegends.com/api/versions.json");
+        if (vRes.ok) {
+          const versions = await vRes.json();
+          if (Array.isArray(versions) && versions[0]) state.ddVersion = versions[0];
+        }
+        const cRes = await fetch(`https://ddragon.leagueoflegends.com/cdn/${state.ddVersion}/data/en_US/champion.json`);
+        if (cRes.ok) {
+          const json = await cRes.json();
+          const map = {};
+          Object.values(json.data || {}).forEach(c => {
+            map[normalizeChampKey(c.id)] = c.id;
+            map[normalizeChampKey(c.name)] = c.id;
+          });
+          state.ddChampions = map;
+        }
+      } catch (err) {
+        // Fallback dictionary handles resolution cleanly if offline
+      }
+    }
+
+    function resolveChampionId(rawName) {
+      if (!rawName) return "Diana";
+      const trimmed = String(rawName).trim();
+      const lower = trimmed.toLowerCase();
+      const norm = normalizeChampKey(trimmed);
+
+      if (state.ddChampions[norm]) return state.ddChampions[norm];
+      if (CHAMP_FALLBACK_MAP[lower]) return CHAMP_FALLBACK_MAP[lower];
+      if (CHAMP_FALLBACK_MAP[norm]) return CHAMP_FALLBACK_MAP[norm];
+
+      const cleaned = trimmed.replace(/[^a-zA-Z0-9]/g, "");
+      if (!cleaned) return "Diana";
+      return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+    }
+
+    function getSplashUrl(champName) {
+      const id = resolveChampionId(champName);
+      return `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${encodeURIComponent(id)}_0.jpg`;
+    }
+
+    function getLoadingUrl(champName) {
+      const id = resolveChampionId(champName);
+      return `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${encodeURIComponent(id)}_0.jpg`;
+    }
+
+    function getSquareIconUrl(champName) {
+      const id = resolveChampionId(champName);
+      return `https://ddragon.leagueoflegends.com/cdn/${state.ddVersion}/img/champion/${encodeURIComponent(id)}.png`;
+    }
+
+    function getLeagueOfGraphsUrl(player) {
+      const prefix = state.lang === "es" ? "/es" : "";
+      const name = encodeURIComponent(String(player.riot_name || "").trim());
+      const tag = encodeURIComponent(String(player.riot_tag || "").trim());
+      return `https://www.leagueofgraphs.com${prefix}/summoner/lan/${name}-${tag}`;
+    }
+
+    function getRankInfo(xp, explicitRank) {
+      const val = Number(xp) || 0;
+      const idx = RANK_TIERS.findIndex((t, i) => i === RANK_TIERS.length - 1 || val < t.max);
+      const tier = RANK_TIERS[idx >= 0 ? idx : 0];
+      const rank = explicitRank || tier.rank;
+      const matchedTier = RANK_TIERS.find(t => t.rank === rank) || tier;
+
+      if (rank === "S") {
+        return { rank: "S", stars: 5, pct: 100, label: `${val} XP · MAX` };
+      }
+      const next = RANK_TIERS[Math.min(RANK_TIERS.length - 1, idx + 1)];
+      const pct = Math.min(100, Math.max(0, Math.round(((val - tier.min) / (tier.max - tier.min)) * 100)));
+      return { rank, stars: matchedTier.stars, pct, label: `${val} / ${tier.max} XP → ${next.rank}` };
+    }
+
+    /* ==========================================================================
+       3. METRIC EXTRACTORS (NO FAKE DATA FOR LIVE PLAYERS)
+       ========================================================================== */
+    function getRecentMatches(player) {
+      if (Array.isArray(player.recent_matches)) return player.recent_matches.slice(0, 5);
+      return [];
+    }
+
+    function computeWinrate(player) {
+      if (player.winrate !== undefined && player.winrate !== null && player.winrate !== "") {
+        const str = String(player.winrate).trim();
+        return str.endsWith("%") ? str : `${str}%`;
+      }
+      const matches = getRecentMatches(player);
+      if (matches.length > 0) {
+        const wins = matches.filter(m => m.win === true).length;
+        return `${Math.round((wins / matches.length) * 100)}%`;
+      }
+      return "—";
+    }
+
+    function computeLevel(player) {
+      const lvl = player.summoner_level ?? player.level;
+      if (lvl !== undefined && lvl !== null && lvl !== "") return `LV. ${lvl}`;
+      return "—";
+    }
+
+    function computeWinStreak(player) {
+      if (player.win_streak !== undefined && player.win_streak !== null && player.win_streak !== "") {
+        const num = Number(player.win_streak);
+        if (!Number.isNaN(num)) return num > 0 ? `${num}W` : "0";
+        return String(player.win_streak);
+      }
+      const matches = getRecentMatches(player);
+      if (matches.length > 0) {
+        let streak = 0;
+        for (const m of matches) {
+          if (m.win === true) streak++;
+          else break;
+        }
+        return streak > 0 ? `${streak}W` : "0";
+      }
+      return "—";
+    }
+
+    /* ==========================================================================
+       4. DATA LOADING & URL PARAMETER RESOLUTION
+       ========================================================================== */
+    async function loadProfileData() {
+      const lsUrl = (localStorage.getItem("membrana_sb_url") || "").trim();
+      const lsKey = (localStorage.getItem("membrana_sb_key") || "").trim();
+      const url = (lsUrl || MEMBRANA_CONFIG.SUPABASE_URL).replace(/\/+$/, "");
+      const anonKey = lsKey || MEMBRANA_CONFIG.SUPABASE_ANON_KEY;
+
+      try {
+        if (!window.supabase?.createClient) throw new Error("Client unavailable");
+        const client = window.supabase.createClient(url, anonKey, {
+          auth: { persistSession: true, autoRefreshToken: true }
+        });
+
+        const [sessionRes, playersRes, questsRes] = await Promise.all([
+          client.auth.getSession(),
+          client.from("players").select("*").eq("active", true).order("xp", { ascending: false }),
+          client.from("quests").select("*").eq("status", "ACTIVE")
+        ]);
+
+        if (playersRes.error) throw playersRes.error;
+        state.session = sessionRes?.data?.session || null;
+        state.players = Array.isArray(playersRes.data) && playersRes.data.length ? playersRes.data : [];
+        state.quests = Array.isArray(questsRes?.data) ? questsRes.data : [];
+        state.isDemo = false;
+      } catch (err) {
+        console.error("Profile load fallback:", err);
+        state.isDemo = true;
+        state.players = DEMO_PLAYERS;
+        state.quests = DEMO_QUESTS;
+      }
+
+      resolveInitialPlayer();
+    }
+
+    function resolveInitialPlayer() {
+      if (!state.players.length) {
+        state.selectedIndex = 0;
+        return;
+      }
+      const params = new URLSearchParams(window.location.search);
+      const qPlayer = params.get("player");
+      const qRiot = params.get("riot");
+
+      if (qPlayer) {
+        const idx = state.players.findIndex(p => String(p.id) === qPlayer);
+        if (idx >= 0) {
+          state.selectedIndex = idx;
+          return;
+        }
+      }
+
+      if (qRiot) {
+        const target = qRiot.toLowerCase();
+        const idx = state.players.findIndex(p => `${p.riot_name}-${p.riot_tag}`.toLowerCase() === target);
+        if (idx >= 0) {
+          state.selectedIndex = idx;
+          return;
+        }
+      }
+
+      if (state.session?.user) {
+        const idx = state.players.findIndex(p => p.user_id === state.session.user.id);
+        if (idx >= 0) {
+          state.selectedIndex = idx;
+          return;
+        }
+      }
+
+      state.selectedIndex = 0;
+    }
+
+    /* ==========================================================================
+       5. RENDERING
+       ========================================================================== */
+    function renderHeroArtwork(champName, role) {
+      const frame = document.getElementById("champFrame");
+      const splash = getSplashUrl(champName);
+      const loading = getLoadingUrl(champName);
+
+      frame.innerHTML = `
+        <img
+          src="${esc(splash)}"
+          alt="${esc(champName)}"
+          class="champ-art"
+          onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(loading)}';}else{this.parentElement.innerHTML='<div class=\\'champ-fallback\\'>${esc(champName)}</div>';}"
+        />
+      `;
+
+      document.getElementById("champCaptionName").textContent = champName || "—";
+      document.getElementById("champCaptionRole").textContent = role || "—";
+    }
+
+    function renderAll() {
+      const dict = I18N[state.lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (dict[k]) el.textContent = dict[k];
+      });
+
+      const selectEl = document.getElementById("playerSelect");
+      if (!state.players.length) {
+        selectEl.innerHTML = `<option value="">—</option>`;
+        document.getElementById("infoCol").innerHTML = `<div style="padding:20px; border:1px solid var(--border);">No hay jugadores activos registrados.</div>`;
+        return;
+      }
+
+      selectEl.innerHTML = state.players.map((p, i) => `
+        <option value="${i}" ${i === state.selectedIndex ? "selected" : ""}>
+          ${esc(p.riot_name)}#${esc(p.riot_tag)}
+        </option>
+      `).join("");
+
+      const player = state.players[state.selectedIndex] || state.players[0];
+      const total = state.players.length;
+      const posStr = String(state.selectedIndex + 1).padStart(2, "0");
+      const totStr = String(total).padStart(2, "0");
+
+      document.getElementById("idxCurrent").textContent = posStr;
+      document.getElementById("idxTotal").textContent = `/${totStr}`;
+
+      const pool = Array.isArray(player.champion_pool) ? player.champion_pool.filter(Boolean) : [];
+      const primaryChamp = pool[0] || "Diana";
+      const activeChamp = state.previewChampion && pool.includes(state.previewChampion)
+        ? state.previewChampion
+        : primaryChamp;
+
+      renderHeroArtwork(activeChamp, player.role);
+
+      const rankInfo = getRankInfo(player.xp, player.membrana_rank);
+      const logUrl = getLeagueOfGraphsUrl(player);
+      const winrate = computeWinrate(player);
+      const level = computeLevel(player);
+      const streak = computeWinStreak(player);
+      const activeQuest = state.quests.find(q => q.player_id === player.id && q.status === "ACTIVE");
+      const matches = getRecentMatches(player);
+
+      const starsHtml = Array.from({ length: 5 }, (_, i) =>
+        `<span class="${i < rankInfo.stars ? "" : "star-empty"}">★</span>`
+      ).join("") + (rankInfo.rank === "S" ? `<span class="s-class-badge">S-CLASS</span>` : "");
+
+      const historyCardsHtml = matches.length
+        ? matches.map(m => {
+            const cName = m.champion || primaryChamp;
+            const bg = getSplashUrl(cName);
+            const kda = `${m.kills ?? 0}/${m.deaths ?? 0}/${m.assists ?? 0}`;
+            const cs = m.cs_min !== undefined && m.cs_min !== null ? `${m.cs_min} CS/m` : "";
+            return `
+              <a href="${esc(logUrl)}" target="_blank" rel="noopener noreferrer" class="match-card" title="${esc(cName)} · ${esc(kda)}">
+                <img src="${esc(bg)}" alt="" class="match-bg" onerror="this.style.display='none'" />
+                <div class="match-card-inner">
+                  <div class="match-top">
+                    <span class="match-wl ${m.win ? "win" : "loss"}">${m.win ? "W" : "L"}</span>
+                    <span style="font-size:9px; color:#D4D4D8;">↗</span>
+                  </div>
+                  <div>
+                    <div class="match-kda">${esc(kda)}</div>
+                    <div class="match-meta">${esc(cName)}${cs ? ` · ${esc(cs)}` : ""}</div>
+                  </div>
+                </div>
+              </a>
+            `;
+          }).join("")
+        : Array.from({ length: 5 }, (_, i) => `
+            <a href="${esc(logUrl)}" target="_blank" rel="noopener noreferrer" class="match-card match-tile-empty">
+              <div class="match-card-inner">
+                <div class="match-top">
+                  <span class="tile-num">0${i + 1}</span>
+                  <span style="font-size:10px; font-weight:700;">↗</span>
+                </div>
+                <div class="tile-sub">${esc(dict.viewLog)}</div>
+              </div>
+            </a>
+          `).join("");
+
+      document.getElementById("infoCol").innerHTML = `
+        <!-- Top Micro-Row & Stacked Name -->
+        <div class="identity-top">
+          <div class="three-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="rank-micro-row">
+            <span>#${posStr} ${esc(player.division || "BLANK")} · ${esc(player.role || "FLEX")}</span>
+            <span class="star-tier" aria-label="Rank ${esc(rankInfo.rank)}">${starsHtml}</span>
+          </div>
+
+          <div class="player-name-stack">
+            <h1 class="player-riot-name">${esc(player.riot_name)}</h1>
+            <div class="player-tag-row">
+              <span class="player-riot-tag">#${esc(player.riot_tag)}</span>
+              ${player.discord_username ? `
+                <span class="discord-pill">
+                  ${player.avatar_url ? `<img src="${esc(player.avatar_url)}" alt="" class="discord-avatar" onerror="this.style.display='none'" />` : ""}
+                  <span>@${esc(player.discord_username)}</span>
+                </span>
+              ` : ""}
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Pill Row -->
+        <div class="action-row">
+          <a href="${esc(logUrl)}" target="_blank" rel="noopener noreferrer" class="pill-solid">
+            <span>▶</span>
+            <span>LEAGUEOFGRAPHS</span>
+          </a>
+          <span class="pill-outline">✓ ${esc(dict.rankLabel)} ${esc(rankInfo.rank)} · ${Number(player.xp) || 0} XP</span>
+          <button type="button" class="icon-square-btn" id="copyProfileBtn" title="Copiar enlace de perfil" aria-label="Copiar enlace de perfil">
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="7" y="7" width="10" height="10"/>
+              <path d="M13 7V3H3v10h4"/>
+            </svg>
+          </button>
+          <span class="copy-status" id="copyStatus">${esc(dict.copied)}</span>
+        </div>
+
+        <!-- Editorial Metrics Grid -->
+        <div class="metrics-grid">
+          <div class="metric-cell">
+            <span class="metric-label">${esc(dict.winrate)}</span>
+            <span class="metric-value">${esc(winrate)}</span>
+            <span class="metric-sub">${esc(player.lol_rank || "UNRANKED")}</span>
+          </div>
+
+          <div class="metric-cell">
+            <span class="metric-label">${esc(dict.level)}</span>
+            <span class="metric-value">${esc(level)}</span>
+            <span class="metric-sub">LAN</span>
+          </div>
+
+          <div class="metric-cell">
+            <span class="metric-label">${esc(dict.champion)}</span>
+            <div class="champ-inline">
+              <img src="${esc(getSquareIconUrl(activeChamp))}" alt="" class="champ-mini-icon" onerror="this.style.display='none'" />
+              <span class="metric-value" style="font-size:17px;">${esc(activeChamp)}</span>
+            </div>
+            ${pool.length > 1 ? `
+              <div class="pool-chips">
+                ${pool.map(c => `
+                  <button type="button" class="pool-chip ${c === activeChamp ? "active" : ""}" data-preview-champ="${esc(c)}">${esc(c)}</button>
+                `).join("")}
+              </div>
+            ` : ""}
+          </div>
+
+          <div class="metric-cell span-2">
+            <span class="metric-label">${esc(dict.membranaRank)}</span>
+            <div class="membrana-rank-row">
+              <span class="rank-box">${esc(rankInfo.rank)}</span>
+              <div class="xp-bar-wrap">
+                <div style="display:flex; justify-content:space-between; font-size:10px; font-weight:700;">
+                  <span>${esc(rankInfo.label)}</span>
+                  <span>${rankInfo.pct}%</span>
+                </div>
+                <div class="xp-track"><div class="xp-fill" style="width:${rankInfo.pct}%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric-cell span-1-bottom">
+            <span class="metric-label">${esc(dict.winStreak)}</span>
+            <span class="metric-value">${esc(streak)}</span>
+            <span class="metric-sub">${esc(player.division || "BLANK")}</span>
+          </div>
+        </div>
+
+        <!-- Compact Active Quest Strip -->
+        ${activeQuest ? `
+          <div class="quest-strip">
+            <div class="quest-strip-top">
+              <span class="metric-label" style="margin:0;">${esc(dict.activeQuest)} · ${activeQuest.current_progress}/${activeQuest.required_matches} ${esc(dict.matches)}</span>
+              <span class="quest-xp-tag">+${Number(activeQuest.xp_reward) || 0} XP</span>
+            </div>
+            <div class="quest-strip-title">${esc(activeQuest.title)}</div>
+            <div class="xp-track">
+              <div class="xp-fill" style="width:${Math.min(100, Math.round((activeQuest.current_progress / Math.max(1, activeQuest.required_matches)) * 100))}%"></div>
+            </div>
+          </div>
+        ` : ""}
+
+        <!-- 5-Match History Showcase (MY GALLERY ▼ style) -->
+        <div class="history-section">
+          <div class="history-header-row">
+            <a href="${esc(logUrl)}" target="_blank" rel="noopener noreferrer" class="gallery-pill">
+              ${esc(dict.historyPill)}
+            </a>
+            <span class="history-hint">${esc(dict.historyHint)}</span>
+          </div>
+
+          <div class="history-grid">
+            ${historyCardsHtml}
+          </div>
+        </div>
+      `;
+
+      // Bind Champion Pool Preview Chips
+      document.querySelectorAll("[data-preview-champ]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.previewChampion = btn.getAttribute("data-preview-champ");
+          renderAll();
+        });
+      });
+
+      // Bind Copy Profile URL Button
+      const copyBtn = document.getElementById("copyProfileBtn");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", () => {
+          const shareUrl = `${window.location.origin}${window.location.pathname}?player=${encodeURIComponent(player.id)}`;
+          const ta = document.createElement("textarea");
+          ta.value = shareUrl;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (_) {}
+          document.body.removeChild(ta);
+
+          const st = document.getElementById("copyStatus");
+          if (st) {
+            st.classList.add("show");
+            setTimeout(() => st.classList.remove("show"), 1800);
+          }
+        });
+      }
+    }
+
+    /* ==========================================================================
+       6. GLOBAL CONTROLS & BOOTSTRAP
+       ========================================================================== */
+    function selectPlayerByIndex(newIndex) {
+      if (!state.players.length) return;
+      const len = state.players.length;
+      state.selectedIndex = ((newIndex % len) + len) % len;
+      state.previewChampion = null;
+      renderAll();
+    }
+
+    document.getElementById("prevPlayerBtn").addEventListener("click", () => {
+      selectPlayerByIndex(state.selectedIndex - 1);
+    });
+
+    document.getElementById("nextPlayerBtn").addEventListener("click", () => {
+      selectPlayerByIndex(state.selectedIndex + 1);
+    });
+
+    document.getElementById("playerSelect").addEventListener("change", (e) => {
+      const idx = Number(e.target.value);
+      if (!Number.isNaN(idx)) selectPlayerByIndex(idx);
+    });
+
+    document.getElementById("langToggleBtn").addEventListener("click", () => {
+      state.lang = state.lang === "es" ? "en" : "es";
+      renderAll();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") selectPlayerByIndex(state.selectedIndex - 1);
+      if (e.key === "ArrowRight") selectPlayerByIndex(state.selectedIndex + 1);
+    });
+
+    window.onload = async function () {
+      await Promise.all([initDataDragon(), loadProfileData()]);
+      renderAll();
+    };
+  </script>
+</body>
+</html>
