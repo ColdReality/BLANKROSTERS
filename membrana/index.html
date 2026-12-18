@@ -1520,11 +1520,34 @@
       .bottom-left-group {
         padding-left: 48px;
       }
+      /* Transición de barrido hacia ./perfil/ */
+.page-sweep {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #0A0A0A;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transform: translateX(-100%);
+  pointer-events: none;
+  transition: transform 0.32s cubic-bezier(0.77, 0, 0.175, 1);
+}
+.page-sweep.active {
+  transform: translateX(0);
+  pointer-events: all;
+}
     }
   </style>
 </head>
 <body>
-
+<div id="pageSweep" class="page-sweep" aria-hidden="true">MEMBRANA // CARGANDO PERFIL...</div>
   <!-- ========================================================================
        HORIZONTAL FULL-WIDTH INTERACTIVE POSTER (HOME / INICIO)
        ======================================================================== -->
@@ -2928,15 +2951,36 @@ System: No tienes el codigo de acceso a la consola.</div>
       staff:   { code: "MODULE 05 // ///2026 — STAFF CONSOLE", render: renderModuleStaff }
     };
 
-    function navigate(route) {
-      hideDivisionTooltip();
-      if (route === "staff" && !state.staffUnlocked) {
-        return;
-      }
-      state.currentRoute = MODULE_MAP[route] ? route : "poster";
-      renderCurrentView();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    function openProfilePage(playerId) {
+  const targetId = playerId || state.selectedPlayerId || getLinkedPlayer()?.id || state.players[0]?.id || "";
+  const url = targetId ? `./perfil/?player=${encodeURIComponent(targetId)}` : "./perfil/";
+  const sweep = document.getElementById("pageSweep");
+  if (sweep) {
+    sweep.classList.add("active");
+    setTimeout(() => { window.location.href = url; }, 320);
+  } else {
+    window.location.href = url;
+  }
+}
+
+function navigate(route) {
+  hideDivisionTooltip();
+  if (route === "profile") {
+    openProfilePage(state.selectedPlayerId);
+    return;
+  }
+  if (route === "staff" && !state.staffUnlocked) {
+    return;
+  }
+  state.currentRoute = MODULE_MAP[route] ? route : "poster";
+  renderCurrentView();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+window.addEventListener("pageshow", () => {
+  const sweep = document.getElementById("pageSweep");
+  if (sweep) sweep.classList.remove("active");
+});
 
     function renderCurrentView() {
       updateTopBar();
@@ -3222,11 +3266,15 @@ System: No tienes el codigo de acceso a la consola.</div>
     });
 
     window.onload = async function () {
-      initSupabaseClient();
-      await loadData();
-      checkAutoOnboarding();
-      renderCurrentView();
-    };
+  initSupabaseClient();
+  await loadData();
+  checkAutoOnboarding();
+  const hashRoute = window.location.hash.replace("#", "").trim();
+  if (hashRoute && MODULE_MAP[hashRoute] && hashRoute !== "profile" && hashRoute !== "staff") {
+    state.currentRoute = hashRoute;
+  }
+  renderCurrentView();
+};
   </script>
 </body>
 </html>
