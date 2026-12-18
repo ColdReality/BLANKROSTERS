@@ -1032,10 +1032,33 @@
         padding-right: 0;
       }
     }
+    /* Cortina de llegada en Perfil (continúa el barrido de izquierda a derecha) */
+.page-sweep {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #0A0A0A;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transform: translateX(0);
+  pointer-events: all;
+  transition: transform 0.36s cubic-bezier(0.77, 0, 0.175, 1);
+}
+.page-sweep.done {
+  transform: translateX(100%);
+  pointer-events: none;
+}
   </style>
 </head>
 <body>
-
+<div id="pageSweep" class="page-sweep" aria-hidden="true">MEMBRANA // PERFIL DE JUGADOR</div>
   <div class="profile-shell">
     <!-- Architectural Slanted Grey Backdrop -->
     <div class="editorial-backdrop" aria-hidden="true"></div>
@@ -1774,6 +1797,25 @@
       await Promise.all([initDataDragon(), loadProfileData()]);
       renderAll();
     };
-  </script>
+    
+  <script>
+  (function () {
+    let released = false;
+    function releaseSweep() {
+      if (released) return;
+      released = true;
+      const sweep = document.getElementById("pageSweep");
+      if (!sweep) return;
+      requestAnimationFrame(() => {
+        setTimeout(() => sweep.classList.add("done"), 180);
+      });
+    }
+
+    window.addEventListener("load", releaseSweep);
+    window.addEventListener("pageshow", releaseSweep);
+    // Respaldo de seguridad por si alguna imagen externa tarda de más
+    setTimeout(releaseSweep, 900);
+  })();
+</script>
 </body>
 </html>
