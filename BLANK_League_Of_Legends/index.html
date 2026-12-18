@@ -2734,8 +2734,8 @@
             </div>
         </div>
 
-        <!-- ========================================================= -->
-        <!-- TAB 6: RANKING (LIVE RIOT API + GITHUB ACTIONS + SYNC)    -->
+       <!-- ========================================================= -->
+        <!-- TAB 6: RANKING (MEMBRANA ENGINE // SUPABASE LIVE SYNC)    -->
         <!-- ========================================================= -->
         <div id="tab-ranking-content" class="hidden py-8">
             <div class="max-w-6xl mx-auto px-4 sm:px-8">
@@ -2744,7 +2744,7 @@
                     <div>
                         <div class="flex flex-wrap items-center gap-2 mb-2">
                             <span class="grimoire-tag">[RIOT GAMES API v5 // TELEMETRÍA]</span>
-                            <span class="crimson-tag">[AUTO-PUSH GITHUB CADA 6 HORAS]</span>
+                            <span class="crimson-tag">[MEMBRANA SYNC // CADA 5 MIN]</span>
                         </div>
                         <h1 class="silent-authority-title text-4xl sm:text-6xl font-bold uppercase tracking-tight">
                             RANKING &amp; LEADERBOARD
@@ -2755,9 +2755,9 @@
                             <i id="syncSpinnerIcon" class="fa-solid fa-rotate"></i>
                             <span>SYNC AHORA // TIEMPO REAL</span>
                         </button>
-                        <button onclick="toggleGithubSetupModal(true)" class="px-4 py-2.5 bg-grimoire-crimson text-grimoire-parchment border border-white/50 hover:bg-white hover:text-black transition-all font-bold uppercase flex items-center space-x-2">
-                            <i class="fa-brands fa-github text-sm"></i>
-                            <span>[ARCHIVOS GITHUB // API SETUP]</span>
+                        <button onclick="window.location.href = MEMBRANA_URL" class="px-4 py-2.5 bg-grimoire-crimson text-grimoire-parchment border border-white/50 hover:bg-white hover:text-black transition-all font-bold uppercase flex items-center space-x-2">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                            <span>ABRIR MEMBRANA</span>
                         </button>
                     </div>
                 </div>
@@ -2770,53 +2770,38 @@
                             </div>
                             <div>
                                 <div class="flex items-center justify-center sm:justify-start space-x-2">
-                                    <span class="obsidian-tag">[RIOT ID LINK]</span>
-                                    <span class="text-xs font-bold text-grimoire-gold">// SOLOQ &amp; MATCH-V5</span>
+                                    <span class="obsidian-tag">[MEMBRANA // RIOT ID]</span>
+                                    <span class="text-xs font-bold text-grimoire-gold">// SOLOQ &amp; MISIONES</span>
                                 </div>
                                 <h3 class="font-serifDisplay text-xl font-bold uppercase mt-1">
-                                    VINCULA TU RIOT ID AL SISTEMA DE TRACKING
+                                    VINCULA TU RIOT ID EN MEMBRANA
                                 </h3>
                                 <p class="text-[11px] opacity-75 uppercase">
-                                    Registra tu cuenta para consultar tu ELO, LP, racha activa y campeones recientes en tiempo real.
+                                    Regístrate con Discord en Membrana para aparecer automáticamente aquí con tu ELO, LP y pool actualizados.
                                 </p>
                             </div>
                         </div>
 
-                        <div id="linkedState" class="hidden flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-5 text-center sm:text-left w-full">
-                            <img id="linkedAvatar" src="https://ddragon.leagueoflegends.com/cdn/14.21.1/img/profileicon/588.png" alt="Riot Avatar" class="w-14 h-14 border border-white object-cover">
-                            <div class="flex-grow">
-                                <div class="flex items-center justify-center sm:justify-start space-x-2">
-                                    <span class="grimoire-tag">[RIOT ID ACTIVO]</span>
-                                    <span id="linkedTag" class="text-xs font-bold text-grimoire-gold">#LAS</span>
-                                </div>
-                                <h3 id="linkedName" class="font-serifDisplay text-2xl font-bold uppercase mt-1">PLAYER_NAME</h3>
-                                <div class="flex flex-wrap gap-4 text-xs mt-1">
-                                    <span>TIER: <strong id="linkedTier" class="text-white">CHALLENGER 950 LP</strong></span>
-                                    <span>WINRATE: <strong id="linkedWinrate" class="text-green-400">64.5%</strong></span>
-                                </div>
-                            </div>
-                        </div>
-
                         <div class="shrink-0">
-                            <button id="riotConnectBtn" onclick="openRiotAuthModal()" class="py-3 px-5 bg-grimoire-crimson text-grimoire-parchment border border-white/50 hover:bg-white hover:text-black transition-all font-bold text-xs uppercase flex items-center space-x-2">
+                            <button id="riotConnectBtn" onclick="window.location.href = MEMBRANA_URL" class="py-3 px-5 bg-grimoire-crimson text-grimoire-parchment border border-white/50 hover:bg-white hover:text-black transition-all font-bold text-xs uppercase flex items-center space-x-2">
                                 <i class="fa-solid fa-link"></i>
-                                <span>VINCULAR RIOT ID ↗</span>
+                                <span>IR A MEMBRANA ↗</span>
                             </button>
                         </div>
                     </div>
 
                     <div class="lg:col-span-4 tarot-card-crimson p-6 flex flex-col justify-between text-xs">
                         <div class="flex justify-between items-center border-b border-white/20 pb-2">
-                            <span class="text-white font-bold">✦ ESTADO DE LA API</span>
-                            <span id="apiSourceBadge" class="obsidian-tag">LIVE CACHE + JSON</span>
+                            <span class="text-white font-bold">✦ ESTADO DEL MOTOR</span>
+                            <span id="apiSourceBadge" class="obsidian-tag">CONECTANDO...</span>
                         </div>
                         <div class="my-3 space-y-1.5 text-[11px]">
-                            <div class="flex justify-between"><span class="opacity-75">ÚLTIMO PUSH (6H):</span><span id="lastSyncTimestamp" class="font-bold text-white">HOY, 18:00 UTC</span></div>
-                            <div class="flex justify-between"><span class="opacity-75">PRÓXIMO AUTO-PUSH:</span><span class="font-bold">00:00 UTC (CRON)</span></div>
-                            <div class="flex justify-between"><span class="opacity-75">ENDPOINT:</span><span class="underline cursor-pointer text-grimoire-gold" onclick="toggleGithubSetupModal(true)">../data/ranking.json</span></div>
+                            <div class="flex justify-between"><span class="opacity-75">ÚLTIMO PULSO:</span><span id="lastSyncTimestamp" class="font-bold text-white">--:--</span></div>
+                            <div class="flex justify-between"><span class="opacity-75">ROTACIÓN WORKER:</span><span class="font-bold">CADA 5 MIN (AUTO)</span></div>
+                            <div class="flex justify-between"><span class="opacity-75">FUENTE:</span><span class="underline cursor-pointer text-grimoire-gold" onclick="window.location.href = MEMBRANA_URL">MEMBRANA // SUPABASE</span></div>
                         </div>
                         <div class="text-[10px] opacity-75 border-t border-white/20 pt-2 flex items-center justify-between">
-                            <span>DATA DRAGON CDN v14.21.1</span>
+                            <span>DATA DRAGON CDN</span>
                             <span class="text-green-400 font-bold">● ONLINE</span>
                         </div>
                     </div>
@@ -2824,10 +2809,13 @@
 
                 <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4 mb-6 font-mono">
                     <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="filterLeaderboard('All')" class="lb-filter-btn tab-nav-btn active px-3.5 py-1.5 text-xs font-bold uppercase">TODOS</button>
-                        <button onclick="filterLeaderboard('Eclipsed')" class="lb-filter-btn tab-nav-btn px-3.5 py-1.5 text-xs font-bold uppercase">ECLIPSED</button>
-                        <button onclick="filterLeaderboard('Kore')" class="lb-filter-btn tab-nav-btn px-3.5 py-1.5 text-xs font-bold uppercase">KORE</button>
-                        <button onclick="filterLeaderboard('Last Knights')" class="lb-filter-btn tab-nav-btn px-3.5 py-1.5 text-xs font-bold uppercase">LAST KNIGHTS</button>
+                        <button data-div="All" onclick="filterLeaderboard('All')" class="lb-filter-btn tab-nav-btn active px-3.5 py-1.5 text-xs font-bold uppercase">TODOS</button>
+                        <button data-div="BLANK" onclick="filterLeaderboard('BLANK')" class="lb-filter-btn tab-nav-btn px-3.5 py-1.5 text-xs font-bold uppercase">BLANK</button>
+                        <button data-div="Divine Sorrow" onclick="filterLeaderboard('Divine Sorrow')" class="lb-filter-btn tab-nav-btn px-3.5 py-1.5 text-xs font-bold uppercase">DIVINE SORROW</button>
+                        <button data-div="Kore" onclick="filterLeaderboard('Kore')" class="lb-filter-btn tab-nav-btn px-3.5 py-1.5 text-xs font-bold uppercase">KORE</button>
+                        <button data-div="Eclipsed" onclick="filterLeaderboard('Eclipsed')" class="lb-filter-btn tab-nav-btn px-3.5 py-1.5 text-xs font-bold uppercase">ECLIPSED</button>
+                        <button data-div="Last Knights" onclick="filterLeaderboard('Last Knights')" class="lb-filter-btn tab-nav-btn px-3.5 py-1.5 text-xs font-bold uppercase">LAST KNIGHTS</button>
+                        <button data-div="Lilium Protocol" onclick="filterLeaderboard('Lilium Protocol')" class="lb-filter-btn tab-nav-btn px-3.5 py-1.5 text-xs font-bold uppercase">LILIUM PROTOCOL</button>
                     </div>
 
                     <div class="relative min-w-[260px]">
@@ -2845,14 +2833,14 @@
                                 <th class="p-3.5">ESCUADRA</th>
                                 <th class="p-3.5">ROL</th>
                                 <th class="p-3.5">ELO ACTUAL / LP</th>
-                                <th class="p-3.5">WINRATE (W/L)</th>
-                                <th class="p-3.5">CAMPEONES RECIENTES (TOP 3)</th>
-                                <th class="p-3.5 text-center">RACHA / ÚLT. 5</th>
+                                <th class="p-3.5">MEMBRANA / XP</th>
+                                <th class="p-3.5">CHAMPION POOL</th>
+                                <th class="p-3.5 text-center">ÚLT. SYNC</th>
                                 <th class="p-3.5 text-center">LIVE</th>
                             </tr>
                         </thead>
                         <tbody id="leaderboardTbody" class="divide-y divide-white/15">
-                            <!-- Populated dynamically via JS -->
+                            <!-- Populated dynamically via Supabase -->
                         </tbody>
                     </table>
                 </div>
@@ -4208,21 +4196,115 @@
         }
 
         // =========================================================
-        // 5. RANKING / RIOT API LIVE SYNC (100% UNCHANGED LOGIC)
+        // 5. RANKING / MEMBRANA SUPABASE LIVE SYNC
         // =========================================================
-        function getTierWeight(tier) {
-            const weights = { 'Challenger': 4000, 'GrandMaster': 3000, 'Master': 2000, 'Diamante': 1000 };
-            return weights[tier] || 500;
+        const MEMBRANA_URL = 'https://projectblank.ca/membrana/'; // Ajusta si tu ruta es distinta
+        const MEMBRANA_SUPABASE_URL = 'https://wjelgbvmutdkyfagbgdl.supabase.co/rest/v1/';
+        const MEMBRANA_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndqZWxnYnZtdXRka3lmYWdiZ2RsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NDMwODQsImV4cCI6MjExMzExOTA4NH0.oH06sWyVvXkc1VQok43FqyaKHToMTic9uKifwmb2NKg';
+
+        const LB_TIER_ORDER = {
+            IRON: 1,
+            BRONZE: 2,
+            SILVER: 3,
+            GOLD: 4,
+            PLATINUM: 5,
+            EMERALD: 6,
+            DIAMOND: 7,
+            MASTER: 8,
+            GRANDMASTER: 9,
+            CHALLENGER: 10
+        };
+        const LB_DIV_ORDER = { IV: 0, III: 1, II: 2, I: 3 };
+
+        const LB_MEMBRANA_TIERS = [
+            { rank: 'E', min: 0, max: 500 },
+            { rank: 'D', min: 500, max: 1500 },
+            { rank: 'C', min: 1500, max: 3000 },
+            { rank: 'B', min: 3000, max: 5500 },
+            { rank: 'A', min: 5500, max: 9000 },
+            { rank: 'S', min: 9000, max: 9000 }
+        ];
+
+        function escLb(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function parseLolRank(rankStr) {
+            if (!rankStr) return { score: -1, tier: 'UNRANKED', label: 'UNRANKED', lp: null };
+            const normalized = String(rankStr)
+                .toUpperCase()
+                .replace('GRAND MASTER', 'GRANDMASTER');
+
+            const match = normalized.match(
+                /\b(IRON|BRONZE|SILVER|GOLD|PLATINUM|EMERALD|DIAMOND|MASTER|GRANDMASTER|CHALLENGER)\b(?:\s+(IV|III|II|I)\b)?(?:.*?\((-?\d+)\s*LP\))?/
+            );
+            if (!match) return { score: -1, tier: 'UNRANKED', label: 'UNRANKED', lp: null };
+
+            const tier = match[1];
+            const tierVal = LB_TIER_ORDER[tier] || 0;
+            const isApex = tierVal >= LB_TIER_ORDER.MASTER;
+            const divStr = isApex ? '' : (match[2] || '');
+            const divVal = isApex ? 0 : (LB_DIV_ORDER[divStr] ?? 0);
+            const lp = match[3] !== undefined ? Number(match[3]) : 0;
+
+            return {
+                score: tierVal * 100000 + divVal * 10000 + lp,
+                tier,
+                label: divStr ? `${tier} ${divStr}` : tier,
+                lp
+            };
+        }
+
+        function formatChampKey(name) {
+            const raw = String(name || '').trim();
+            const exceptions = {
+                'wukong': 'MonkeyKing',
+                'renata glasc': 'Renata',
+                'nunu & willump': 'Nunu',
+                'nunu': 'Nunu',
+                'bel\'veth': 'Belveth',
+                'cho\'gath': 'Chogath',
+                'kai\'sa': 'Kaisa',
+                'kha\'zix': 'Khazix',
+                'kog\'maw': 'KogMaw',
+                'rek\'sai': 'RekSai',
+                'vel\'koz': 'Velkoz',
+                'k\'sante': 'KSante',
+                'leblanc': 'Leblanc',
+                'dr. mundo': 'DrMundo',
+                'mundo': 'DrMundo'
+            };
+            const key = exceptions[raw.toLowerCase()];
+            if (key) return key;
+            return raw.replace(/[^a-zA-Z0-9]/g, '');
+        }
+
+        function getMembranaProgress(xp) {
+            const val = Number(xp) || 0;
+            const current = [...LB_MEMBRANA_TIERS].reverse().find(t => val >= t.min) || LB_MEMBRANA_TIERS[0];
+            if (current.rank === 'S') return { rank: 'S', pct: 100 };
+            const pct = Math.min(100, Math.max(0, Math.round(((val - current.min) / (current.max - current.min)) * 100)));
+            return { rank: current.rank, pct };
+        }
+
+        function formatSyncAgo(isoStr) {
+            if (!isoStr) return 'PENDIENTE';
+            const diffMin = Math.max(0, Math.floor((Date.now() - new Date(isoStr).getTime()) / 60000));
+            if (diffMin < 1) return 'AHORA';
+            if (diffMin < 60) return `HACE ${diffMin}M`;
+            const diffHrs = Math.floor(diffMin / 60);
+            if (diffHrs < 24) return `HACE ${diffHrs}H`;
+            return `HACE ${Math.floor(diffHrs / 24)}D`;
         }
 
         function filterLeaderboard(div) {
             currentFilterLb = div;
             document.querySelectorAll('.lb-filter-btn').forEach(btn => {
-                if (btn.innerText.includes(div.toUpperCase()) || (div === 'All' && btn.innerText.includes('TODOS'))) {
-                    btn.classList.add('active');
-                } else {
-                    btn.classList.remove('active');
-                }
+                btn.classList.toggle('active', btn.dataset.div === div);
             });
             renderLeaderboard();
         }
@@ -4232,78 +4314,96 @@
             if (!tbody) return;
             tbody.innerHTML = '';
 
-            const searchTerm = (document.getElementById('lbSearch')?.value || '').toLowerCase();
+            const searchTerm = (document.getElementById('lbSearch')?.value || '').toLowerCase().trim();
 
-            let players = leaderboardPlayers.filter(p => {
+            const players = leaderboardPlayers.filter(p => {
                 const matchDiv = currentFilterLb === 'All' || p.division === currentFilterLb;
                 const champNames = (p.recentChamps || []).map(c => c.name.toLowerCase()).join(' ');
-                const matchSearch = p.name.toLowerCase().includes(searchTerm) ||
-                                    p.role.toLowerCase().includes(searchTerm) ||
-                                    champNames.includes(searchTerm);
+                const matchSearch = !searchTerm ||
+                    p.name.toLowerCase().includes(searchTerm) ||
+                    p.tag.toLowerCase().includes(searchTerm) ||
+                    p.role.toLowerCase().includes(searchTerm) ||
+                    p.division.toLowerCase().includes(searchTerm) ||
+                    champNames.includes(searchTerm);
                 return matchDiv && matchSearch;
             });
 
-            players.sort((a, b) => (getTierWeight(b.tier) + b.lp) - (getTierWeight(a.tier) + a.lp));
+            players.sort((a, b) => {
+                const eloDiff = b.eloScore - a.eloScore;
+                if (eloDiff !== 0) return eloDiff;
+                return (b.xp || 0) - (a.xp || 0);
+            });
+
+            if (players.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="p-8 text-center opacity-60 uppercase text-xs">
+                            No se encontraron jugadores en esta división o búsqueda.
+                        </td>
+                    </tr>`;
+                return;
+            }
 
             players.forEach((p, index) => {
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-white/10 transition-colors font-mono';
 
                 let tierBadgeClass = 'obsidian-tag';
-                if (p.tier === 'Challenger') tierBadgeClass = 'grimoire-tag';
-                else if (p.tier === 'GrandMaster') tierBadgeClass = 'crimson-tag';
-                else if (p.tier === 'Master') tierBadgeClass = 'crimson-tag';
+                if (p.tier === 'CHALLENGER') tierBadgeClass = 'grimoire-tag';
+                else if (p.tier === 'GRANDMASTER' || p.tier === 'MASTER') tierBadgeClass = 'crimson-tag';
 
                 let squadLogo = 'https://i.imgur.com/xQMgAgw.png';
                 if (p.division === 'Eclipsed') squadLogo = 'https://i.imgur.com/BHjyLQa.png';
                 else if (p.division === 'Kore') squadLogo = 'https://i.imgur.com/7ZxtGQQ.png';
                 else if (p.division === 'Last Knights') squadLogo = 'https://i.imgur.com/l9h2yP0.png';
 
-                const champsHtml = (p.recentChamps || []).map(ch => `
-                    <div class="relative group/champ inline-block" title="${ch.name} (${ch.kda})">
-                        <img src="https://ddragon.leagueoflegends.com/cdn/14.21.1/img/champion/${ch.name}.png"
-                             onerror="this.src='https://placehold.co/32x32/120e0d/c8b28e?text=${ch.name.substring(0,2)}'"
-                             alt="${ch.name}"
-                             class="w-7 h-7 rounded-full border border-white/60 object-cover hover:scale-110 transition-transform">
-                    </div>
-                `).join('');
+                const champsHtml = (p.recentChamps || []).slice(0, 4).map(ch => {
+                    const key = formatChampKey(ch.name);
+                    return `
+                        <div class="relative group/champ inline-block" title="${escLb(ch.name)}">
+                            <img src="https://ddragon.leagueoflegends.com/cdn/14.21.1/img/champion/${encodeURIComponent(key)}.png"
+                                 onerror="this.src='https://placehold.co/32x32/120e0d/c8b28e?text=${encodeURIComponent(ch.name.substring(0, 2).toUpperCase())}'"
+                                 alt="${escLb(ch.name)}"
+                                 class="w-7 h-7 rounded-full border border-white/60 object-cover hover:scale-110 transition-transform">
+                        </div>`;
+                }).join('') || '<span class="opacity-40 text-[10px]">—</span>';
 
-                const recentPills = (p.recentMatches || ['W', 'W', 'L', 'W', 'W']).map(m => `
-                    <span class="w-4 h-4 inline-flex items-center justify-center text-[9px] font-bold ${m === 'W' ? 'bg-green-900/80 text-green-300 border border-green-500/40' : 'bg-red-950/80 text-red-300 border border-red-500/40'}">${m}</span>
-                `).join('');
+                const prog = getMembranaProgress(p.xp);
+                const mRank = p.membranaRank || prog.rank;
+                const lpText = p.lp !== null ? `${p.lp} LP` : '—';
 
                 tr.innerHTML = `
                     <td class="p-3.5 text-center font-bold text-sm text-white">#${index + 1}</td>
                     <td class="p-3.5">
                         <div class="flex items-center space-x-3">
-                            <img src="${p.avatar}" alt="${p.name}" class="w-9 h-9 border border-white/50 object-cover">
+                            <img src="${escLb(p.avatar)}" onerror="this.src='https://ddragon.leagueoflegends.com/cdn/14.21.1/img/profileicon/588.png'" alt="${escLb(p.name)}" class="w-9 h-9 border border-white/50 object-cover">
                             <div>
-                                <div class="font-bold uppercase">${p.name} <span class="opacity-60 text-[10px]">${p.tag}</span></div>
-                                <div class="text-[10px] opacity-60">${p.region || 'LAS'} • SOLOQ</div>
+                                <div class="font-bold uppercase">${escLb(p.name)} <span class="opacity-60 text-[10px]">${escLb(p.tag)}</span></div>
+                                <div class="text-[10px] opacity-60">${p.discord ? '@' + escLb(p.discord) : 'LAN • SOLOQ'}</div>
                             </div>
                         </div>
                     </td>
                     <td class="p-3.5">
                         <div class="flex items-center space-x-2">
-                            <img src="${squadLogo}" alt="${p.division}" class="w-5 h-5 object-contain">
-                            <span class="text-[11px] font-bold uppercase">${p.division}</span>
+                            <img src="${squadLogo}" alt="${escLb(p.division)}" class="w-5 h-5 object-contain">
+                            <span class="text-[11px] font-bold uppercase">${escLb(p.division)}</span>
                         </div>
                     </td>
-                    <td class="p-3.5 font-bold text-grimoire-gold">${p.role}</td>
+                    <td class="p-3.5 font-bold text-grimoire-gold">${escLb(p.role)}</td>
                     <td class="p-3.5">
                         <div class="flex items-center space-x-2">
-                            <span class="${tierBadgeClass}">${p.tier}</span>
-                            <span class="font-bold">${p.lp} LP</span>
+                            <span class="${tierBadgeClass}">${escLb(p.tierLabel)}</span>
+                            <span class="font-bold">${lpText}</span>
                         </div>
                     </td>
                     <td class="p-3.5">
                         <div class="w-28">
                             <div class="flex justify-between text-[10px] mb-1">
-                                <span class="font-bold text-white">${p.winrate}%</span>
-                                <span class="opacity-70">${p.wins || 90}W / ${p.losses || 65}L</span>
+                                <span class="font-bold text-white">RANGO ${escLb(mRank)}</span>
+                                <span class="opacity-70">${p.xp} XP</span>
                             </div>
                             <div class="w-full h-1.5 bg-black/60 border border-white/25 overflow-hidden">
-                                <div class="h-full bg-white" style="width: ${Math.min(100, p.winrate)}%"></div>
+                                <div class="h-full bg-white" style="width: ${prog.pct}%"></div>
                             </div>
                         </div>
                     </td>
@@ -4313,14 +4413,11 @@
                         </div>
                     </td>
                     <td class="p-3.5 text-center">
-                        <div class="flex flex-col items-center space-y-1">
-                            <span class="obsidian-tag text-white font-bold">${p.streak}</span>
-                            <div class="flex space-x-0.5">${recentPills}</div>
-                        </div>
+                        <span class="obsidian-tag text-[10px]">${formatSyncAgo(p.lastSyncedAt)}</span>
                     </td>
                     <td class="p-3.5 text-center">
-                        <button onclick="refreshSinglePlayer('${p.id}')" title="Actualizar progreso de ${p.name} en tiempo real" class="w-8 h-8 border border-white/40 hover:bg-white hover:text-black transition-all inline-flex items-center justify-center">
-                            <i id="refresh-icon-${p.id}" class="fa-solid fa-rotate text-xs"></i>
+                        <button onclick="refreshSinglePlayer('${escLb(p.id)}')" title="Refrescar datos de ${escLb(p.name)}" class="w-8 h-8 border border-white/40 hover:bg-white hover:text-black transition-all inline-flex items-center justify-center">
+                            <i id="refresh-icon-${escLb(p.id)}" class="fa-solid fa-rotate text-xs"></i>
                         </button>
                     </td>
                 `;
@@ -4328,368 +4425,100 @@
             });
         }
 
-        async function loadGithubRankingData() {
+        async function loadMembranaRankingData() {
+            const badge = document.getElementById('apiSourceBadge');
             try {
-                const res = await fetch('../data/ranking.json?t=' + Date.now(), { cache: 'no-store' });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (Array.isArray(data.players) && data.players.length > 0) {
-                        leaderboardPlayers = data.players.map(p => ({
-                            id: p.id || (p.name || p.displayName || '').toLowerCase().replace(/\s+/g, '-'),
-                            name: p.name || p.displayName,
-                            tag: p.tag ? (p.tag.startsWith('#') ? p.tag : '#' + p.tag) : '#LAN',
-                            region: p.region || 'LAN',
-                            division: p.division || 'Last Knights',
-                            role: p.role || 'TOP',
-                            tier: p.tier || 'UNRANKED',
-                            lp: p.lp !== undefined ? p.lp : 0,
-                            wins: p.wins || 0,
-                            losses: p.losses || 0,
-                            winrate: p.winrate !== undefined ? p.winrate : 0,
-                            streak: p.streak || '0',
-                            recentMatches: p.recentMatches || ['W', 'W', 'W'],
-                            recentChamps: p.recentChamps || (p.topChampions ? p.topChampions.map(c => ({ name: c, kda: '' })) : []),
-                            avatar: p.avatar || 'https://ddragon.leagueoflegends.com/cdn/14.21.1/img/profileicon/588.png'
-                        }));
+                const res = await fetch(`${MEMBRANA_SUPABASE_URL}/rest/v1/players?select=*`, {
+                    headers: {
+                        apikey: MEMBRANA_SUPABASE_ANON_KEY,
+                        Authorization: `Bearer ${MEMBRANA_SUPABASE_ANON_KEY}`
+                    },
+                    cache: 'no-store'
+                });
 
-                        const badge = document.getElementById('apiSourceBadge');
-                        if (badge) badge.innerText = 'DATOS REALES (GITHUB SYNC)';
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const rows = await res.json();
 
-                        if (data.updatedAt) {
-                            const dateObj = new Date(data.updatedAt);
-                            document.getElementById('lastSyncTimestamp').innerText = dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' UTC';
-                        }
+                if (Array.isArray(rows)) {
+                    leaderboardPlayers = rows.map(p => {
+                        const parsed = parseLolRank(p.lol_rank);
+                        const pool = Array.isArray(p.champion_pool) ? p.champion_pool : [];
+                        const tag = p.riot_tag
+                            ? (String(p.riot_tag).startsWith('#') ? p.riot_tag : '#' + p.riot_tag)
+                            : '';
 
-                        renderLeaderboard();
-                        return;
+                        return {
+                            id: String(p.id),
+                            name: p.riot_name || 'SIN NOMBRE',
+                            tag,
+                            discord: p.discord_username || '',
+                            division: p.division || 'BLANK',
+                            role: (p.role || 'FILL').toUpperCase(),
+                            tier: parsed.tier,
+                            tierLabel: parsed.label,
+                            lp: parsed.lp,
+                            eloScore: parsed.score,
+                            xp: Number(p.xp) || 0,
+                            membranaRank: p.membrana_rank || null,
+                            recentChamps: pool.map(c => typeof c === 'string' ? { name: c } : { name: c?.name || '' }).filter(c => c.name),
+                            avatar: p.avatar_url || 'https://ddragon.leagueoflegends.com/cdn/14.21.1/img/profileicon/588.png',
+                            lastSyncedAt: p.last_synced_at || null
+                        };
+                    });
+
+                    if (badge) badge.innerText = 'MEMBRANA LIVE (SUPABASE)';
+
+                    const latestSync = rows
+                        .map(r => r.last_synced_at)
+                        .filter(Boolean)
+                        .sort()
+                        .pop();
+
+                    const tsEl = document.getElementById('lastSyncTimestamp');
+                    if (tsEl && latestSync) {
+                        const d = new Date(latestSync);
+                        tsEl.innerText = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                     }
                 }
             } catch (err) {
-                console.warn('No se pudo cargar data/ranking.json aún, usando datos locales:', err);
+                console.warn('Error cargando jugadores desde Membrana:', err);
+                if (badge) badge.innerText = 'ERROR DE CONEXIÓN';
             }
+
             renderLeaderboard();
+        }
+
+        // Alias para mantener compatibilidad con la inicialización previa de tu página
+        async function loadGithubRankingData() {
+            return loadMembranaRankingData();
         }
 
         async function syncRankingLive() {
             const spinner = document.getElementById('syncSpinnerIcon');
             if (spinner) spinner.classList.add('fa-spin');
 
-            await loadGithubRankingData();
+            await loadMembranaRankingData();
 
             setTimeout(() => {
                 if (spinner) spinner.classList.remove('fa-spin');
-                showToast('RANKING ACTUALIZADO');
-            }, 400);
+                if (typeof showToast === 'function') showToast('LEADERBOARD SINCRONIZADO CON MEMBRANA');
+            }, 350);
         }
 
         async function refreshSinglePlayer(playerId) {
             const icon = document.getElementById(`refresh-icon-${playerId}`);
             if (icon) icon.classList.add('fa-spin');
 
-            await loadGithubRankingData();
+            await loadMembranaRankingData();
 
             setTimeout(() => {
                 if (icon) icon.classList.remove('fa-spin');
-                const p = leaderboardPlayers.find(item => item.id === playerId);
-                if (p) {
-                    showToast(`${p.name}: SINCRONIZADO (${p.tier} ${p.lp} LP)`);
+                const p = leaderboardPlayers.find(item => item.id === String(playerId));
+                if (p && typeof showToast === 'function') {
+                    const lpStr = p.lp !== null ? ` ${p.lp} LP` : '';
+                    showToast(`${p.name}: ${p.tierLabel}${lpStr}`);
                 }
             }, 300);
-        }
-
-        function openRiotAuthModal() {
-            document.getElementById('riotAuthModal').classList.remove('hidden');
-        }
-
-        function closeRiotAuthModal() {
-            document.getElementById('riotAuthModal').classList.add('hidden');
-        }
-
-        function handleRiotLogin(e) {
-            e.preventDefault();
-            const rName = document.getElementById('riotFormName').value;
-            const rTag = document.getElementById('riotFormTag').value;
-            const rDivision = document.getElementById('riotFormDivision').value;
-            const rRole = document.getElementById('riotFormRole').value;
-            const rTier = document.getElementById('riotFormTier').value;
-            const rLp = parseInt(document.getElementById('riotFormLp').value || '420', 10);
-
-            const defaultChampsByRole = {
-                'TOP': [{ name: 'Camille', kda: '4.1 KDA' }, { name: 'Aatrox', kda: '3.9 KDA' }, { name: 'Gnar', kda: '3.8 KDA' }],
-                'JGL': [{ name: 'Viego', kda: '4.9 KDA' }, { name: 'LeeSin', kda: '4.3 KDA' }, { name: 'Qiyana', kda: '5.1 KDA' }],
-                'MID': [{ name: 'Azir', kda: '4.8 KDA' }, { name: 'Ahri', kda: '5.0 KDA' }, { name: 'Sylas', kda: '4.2 KDA' }],
-                'ADC': [{ name: 'Kaisa', kda: '5.2 KDA' }, { name: 'Ezreal', kda: '4.4 KDA' }, { name: 'Jinx', kda: '4.7 KDA' }],
-                'SUPP': [{ name: 'Rakan', kda: '5.6 KDA' }, { name: 'Nami', kda: '5.8 KDA' }, { name: 'Thresh', kda: '4.6 KDA' }]
-            };
-
-            linkedRiotUser = {
-                id: 'user-' + Date.now(),
-                name: rName,
-                tag: rTag.startsWith('#') ? rTag : '#' + rTag,
-                region: 'LAS',
-                division: rDivision,
-                tier: rTier,
-                lp: rLp,
-                wins: 92,
-                losses: 58,
-                winrate: 61.3,
-                role: rRole,
-                streak: '🔥 W3',
-                recentMatches: ['W', 'L', 'W', 'W', 'W'],
-                recentChamps: defaultChampsByRole[rRole] || defaultChampsByRole['MID'],
-                avatar: 'https://ddragon.leagueoflegends.com/cdn/14.21.1/img/profileicon/588.png'
-            };
-
-            leaderboardPlayers.unshift(linkedRiotUser);
-
-            document.getElementById('unlinkedState').classList.add('hidden');
-            const linkedBox = document.getElementById('linkedState');
-            linkedBox.classList.remove('hidden');
-            linkedBox.classList.add('flex');
-
-            document.getElementById('linkedName').innerText = rName;
-            document.getElementById('linkedTag').innerText = linkedRiotUser.tag;
-            document.getElementById('linkedTier').innerText = `${rTier.toUpperCase()} ${rLp} LP`;
-
-            const btn = document.getElementById('riotConnectBtn');
-            btn.className = 'py-3 px-5 bg-grimoire-parchment text-black font-bold text-xs uppercase cursor-default';
-            btn.innerHTML = `<span>✦ VERIFICADO ✦</span>`;
-            btn.onclick = null;
-
-            closeRiotAuthModal();
-            renderLeaderboard();
-            showToast(`CUENTA VINCULADA: ${rName} ${linkedRiotUser.tag}`);
-        }
-
-        // =========================================================
-        // 6. GITHUB REPOSITORY FILES GENERATOR (ESCAPED FOR JEKYLL)
-        // =========================================================
-        const repoFilesData = {
-            workflow: {
-                filename: '.github/workflows/update-ranking.yml',
-                downloadName: 'update-ranking.yml',
-                content: `name: Update BLANK LoL Ranking (Every 6 Hours)
-
-on:
-  schedule:
-    - cron: '0 */6 * * *'
-  workflow_dispatch:
-
-permissions:
-  contents: write
-
-jobs:
-  update-leaderboard:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Fetch Riot Games API v5 Telemetry
-        env:
-          RIOT_API_KEY: $` + `{{ secrets.RIOT_API_KEY }}
-        run: node scripts/fetch-riot-ranking.js
-
-      - name: Commit and Push updated ranking.json
-        run: |
-          git config --global user.name "BLANK Grimoire Bot"
-          git config --global user.email "bot@blank-esports.com"
-          git add data/ranking.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore(ranking): auto-sync Riot API leaderboard [skip ci]" && git push)`
-            },
-            script: {
-                filename: 'scripts/fetch-riot-ranking.js',
-                downloadName: 'fetch-riot-ranking.js',
-                content: `const fs = require('fs');
-const path = require('path');
-
-const API_KEY = process.env.RIOT_API_KEY;
-if (!API_KEY) {
-  console.error('Error: Falta la variable RIOT_API_KEY en GitHub Secrets.');
-  process.exit(1);
-}
-
-const ROUTING = {
-  LAS: { platform: 'la2.api.riotgames.com', regional: 'americas.api.riotgames.com' },
-  LAN: { platform: 'la1.api.riotgames.com', regional: 'americas.api.riotgames.com' },
-  BR:  { platform: 'br1.api.riotgames.com', regional: 'americas.api.riotgames.com' }
-};
-
-async function riotFetch(url) {
-  const res = await fetch(url, { headers: { 'X-Riot-Token': API_KEY } });
-  if (!res.ok) throw new Error(\`HTTP \${res.status}: \${url}\`);
-  return res.json();
-}
-
-async function processPlayer(p) {
-  const route = ROUTING[p.region] || ROUTING.LAS;
-  const account = await riotFetch(\`https://\${route.regional}/riot/account/v1/accounts/by-riot-id/\${encodeURIComponent(p.gameName)}/\${encodeURIComponent(p.tagLine)}\`);
-  const summoner = await riotFetch(\`https://\${route.platform}/lol/summoner/v4/summoners/by-puuid/\${account.puuid}\`);
-  const leagues = await riotFetch(\`https://\${route.platform}/lol/league/v4/entries/by-summoner/\${summoner.id}\`);
-  const soloq = leagues.find(e => e.queueType === 'RANKED_SOLO_5x5') || { tier: p.fallbackTier, leaguePoints: p.fallbackLp, wins: 50, losses: 40 };
-
-  const matchIds = await riotFetch(\`https://\${route.regional}/lol/match/v5/matches/by-puuid/\${account.puuid}/ids?queue=420&count=8\`);
-  const recentMatches = [];
-  const champStats = {};
-
-  for (const mId of matchIds.slice(0, 5)) {
-    const match = await riotFetch(\`https://\${route.regional}/lol/match/v5/matches/\${mId}\`);
-    const part = match.info.participants.find(x => x.puuid === account.puuid);
-    if (part) {
-      recentMatches.unshift(part.win ? 'W' : 'L');
-      const cName = part.championName;
-      if (!champStats[cName]) champStats[cName] = { count: 0, kills: 0, deaths: 0, assists: 0 };
-      champStats[cName].count++;
-      champStats[cName].kills += part.kills;
-      champStats[cName].deaths += part.deaths;
-      champStats[cName].assists += part.assists;
-    }
-  }
-
-  let streakType = recentMatches[recentMatches.length - 1] || 'W';
-  let streakCount = 0;
-  for (let i = recentMatches.length - 1; i >= 0; i--) {
-    if (recentMatches[i] === streakType) streakCount++;
-    else break;
-  }
-  const streakLabel = (streakType === 'W' && streakCount >= 3 ? '🔥 W' : streakType) + streakCount;
-
-  const recentChamps = Object.entries(champStats)
-    .sort((a, b) => b[1].count - a[1].count)
-    .slice(0, 3)
-    .map(([name, st]) => ({
-      name,
-      kda: (((st.kills + st.assists) / Math.max(1, st.deaths)).toFixed(1)) + ' KDA'
-    }));
-
-  const totalGames = soloq.wins + soloq.losses;
-  return {
-    id: p.id,
-    name: p.displayName,
-    tag: '#' + p.tagLine,
-    region: p.region,
-    division: p.division,
-    role: p.role,
-    tier: soloq.tier,
-    lp: soloq.leaguePoints,
-    wins: soloq.wins,
-    losses: soloq.losses,
-    winrate: Number(((soloq.wins / Math.max(1, totalGames)) * 100).toFixed(1)),
-    streak: streakLabel,
-    recentMatches,
-    recentChamps,
-    avatar: \`https://ddragon.leagueoflegends.com/cdn/14.21.1/img/profileicon/\${summoner.profileIconId}.png\`
-  };
-}
-
-(async () => {
-  const roster = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/players.json'), 'utf8'));
-  const results = [];
-  for (const p of roster) {
-    try {
-      results.push(await processPlayer(p));
-    } catch (e) {
-      console.warn('Fallback para', p.displayName, e.message);
-    }
-  }
-  fs.writeFileSync(path.join(__dirname, '../data/ranking.json'), JSON.stringify({ updatedAt: new Date().toISOString(), players: results }, null, 2));
-})();`
-            },
-            players: {
-                filename: 'data/players.json',
-                downloadName: 'players.json',
-                content: `[
-  { "id": "uchiha", "displayName": "LK Uchiha", "gameName": "Uchiha", "tagLine": "LAS", "region": "LAS", "division": "Last Knights", "role": "TOP", "fallbackTier": "Diamante", "fallbackLp": 84 },
-  { "id": "mifulafu", "displayName": "LK Mifulafu", "gameName": "Mifulafu", "tagLine": "LAS", "region": "LAS", "division": "Last Knights", "role": "JGL", "fallbackTier": "Diamante", "fallbackLp": 92 }
-]`
-            },
-            worker: {
-                filename: 'cloudflare-worker-proxy.js',
-                downloadName: 'cloudflare-worker-proxy.js',
-                content: `export default {
-  async fetch(request, env) {
-    const corsHeaders = {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type'
-    };
-    if (request.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
-
-    const url = new URL(request.url);
-    const gameName = url.searchParams.get('name') || 'Mifulafu';
-    const tagLine = url.searchParams.get('tag') || 'LAS';
-
-    const accRes = await fetch(\`https://americas.api.riotgames.com/riot/account/v1/accounts/by-riot-id/\${encodeURIComponent(gameName)}/\${encodeURIComponent(tagLine)}\`, {
-      headers: { 'X-Riot-Token': env.RIOT_API_KEY }
-    });
-    const account = await accRes.json();
-
-    return new Response(JSON.stringify({ status: 'ok', account }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-    });
-  }
-};`
-            }
-        };
-
-        let currentSelectedRepoKey = 'workflow';
-
-        function toggleGithubSetupModal(show) {
-            const modal = document.getElementById('githubSetupModal');
-            if (show) {
-                modal.classList.remove('hidden');
-                selectRepoFile(currentSelectedRepoKey);
-            } else {
-                modal.classList.add('hidden');
-            }
-        }
-
-        function selectRepoFile(key) {
-            currentSelectedRepoKey = key;
-            document.querySelectorAll('.repo-file-btn').forEach(btn => btn.classList.remove('active'));
-            const activeBtn = document.getElementById(`repo-tab-${key}`);
-            if (activeBtn) activeBtn.classList.add('active');
-
-            const fileObj = repoFilesData[key];
-            document.getElementById('currentRepoFilename').innerText = fileObj.filename;
-            document.getElementById('repoCodeDisplay').textContent = fileObj.content;
-        }
-
-        function copyCurrentRepoFile() {
-            const fileObj = repoFilesData[currentSelectedRepoKey];
-            const textarea = document.createElement('textarea');
-            textarea.value = fileObj.content;
-            document.body.appendChild(textarea);
-            textarea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textarea);
-            showToast(`COPIADO AL PORTAPAPELES: ${fileObj.filename}`);
-        }
-
-        function downloadCurrentRepoFile() {
-            const fileObj = repoFilesData[currentSelectedRepoKey];
-            const blob = new Blob([fileObj.content], { type: 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = fileObj.downloadName;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast(`DESCARGADO: ${fileObj.downloadName}`);
-        }
-
-        function saveWorkerProxyUrl() {
-            const val = document.getElementById('workerProxyUrlInput').value.trim();
-            customWorkerUrl = val;
-            document.getElementById('apiSourceBadge').innerText = val ? 'CLOUDFLARE WORKER LIVE' : 'LIVE CACHE + JSON';
-            showToast(val ? 'ENDPOINT LIVE GUARDADO CORRECTAMENTE' : 'USANDO MODO LOCAL / GITHUB JSON');
         }
 
         // --- INICIALIZACIÓN AUTOMÁTICA AL ABRIR LA WEB ---
