@@ -1109,7 +1109,7 @@ function openSystemQuestModal() {
     `;
     document.getElementById("acceptBountyBtn")?.addEventListener("click", async (e) => {
       e.target.disabled = true;
-      const { data, error } = await client.rpc("assign_weekly_bounty", { p_player_id: p.id });
+      const { data, error } = await client.rpc("claim_weekly_bounty", { p_player_id: p.id });
       if (error || data?.ok === false) {
         const fb = document.getElementById("sysFeedback");
         if (fb) fb.textContent = data?.error || error?.message || "No se pudo generar el contrato.";
@@ -1157,7 +1157,10 @@ function openSystemQuestModal() {
       void card.offsetWidth;
       card.classList.add("is-revealing");
 
-      const { data, error } = await client.rpc("claim_weekly_bounty", { p_bounty_id: b.id });
+      const { data, error } = await client.rpc("open_bounty_box", {
+        p_bounty_id: b.id,
+        p_player_id: p.id
+      });
       if (error || data?.ok === false) {
         const fb = document.getElementById("sysFeedback");
         if (fb) fb.textContent = data?.error || error?.message || "No se pudo abrir la caja.";
@@ -1171,7 +1174,7 @@ function openSystemQuestModal() {
 
     document.getElementById("rerollBountyBtn")?.addEventListener("click", async (e) => {
       e.target.disabled = true;
-      const { data, error } = await client.rpc("reroll_weekly_bounty", { p_bounty_id: b.id });
+      const { data, error } = await client.rpc("reroll_weekly_bounty", { p_player_id: p.id });
       if (error || data?.ok === false) {
         const fb = document.getElementById("sysFeedback");
         if (fb) fb.textContent = data?.error || error?.message || "No se pudo cambiar el contrato.";
