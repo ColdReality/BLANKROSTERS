@@ -15,7 +15,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <!-- Estilos externos -->
-  <link rel="stylesheet" href="./styles.css?v=3" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body>
   <div id="pageSweep" class="page-sweep" aria-hidden="true">MEMBRANA // PERFIL DE JUGADOR</div>
@@ -87,16 +87,45 @@
       </section>
     </main>
 
-    <!-- Minimal Floating Profile Music Player (Visible only when approved track exists) -->
+    <!-- Minimal Floating Profile Music Player (Marquee Title + Volume Control) -->
     <div class="music-player-bar" id="musicPlayerBar" aria-label="Música del perfil">
       <button type="button" class="music-play-btn" id="musicToggleBtn" aria-label="Reproducir o pausar música">▶</button>
+
       <div class="music-meta">
         <span class="music-kicker">AUDIO // PROFILE THEME</span>
-        <span class="music-title" id="musicTrackTitle">—</span>
+        <div class="music-title-viewport" id="musicTitleViewport">
+          <div class="music-title-track" id="musicTitleTrack">
+            <span class="music-title" id="musicTrackTitle">—</span>
+            <span class="music-title music-title-clone" id="musicTrackTitleClone" aria-hidden="true">—</span>
+          </div>
+        </div>
       </div>
+
+      <div class="music-vol-wrap">
+        <button type="button" class="music-mute-btn" id="musicMuteBtn" title="Silenciar / Activar sonido" aria-label="Silenciar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path class="vol-wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path class="vol-wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            <line class="vol-mute-x" x1="22" y1="9" x2="16" y2="15"></line>
+            <line class="vol-mute-x" x1="16" y1="9" x2="22" y2="15"></line>
+          </svg>
+        </button>
+        <input
+          type="range"
+          id="musicVolumeSlider"
+          class="music-vol-slider"
+          min="0"
+          max="100"
+          value="35"
+          aria-label="Volumen"
+        />
+      </div>
+
       <div class="music-wave" id="musicWave" aria-hidden="true">
         <span></span><span></span><span></span><span></span>
       </div>
+
       <audio id="musicAudio" preload="none" loop></audio>
     </div>
 
@@ -273,7 +302,56 @@
     </div>
   </div>
 
+  <!-- ========================================================================
+       OVERLAY 4: CHAMPION POOL // TIER LIST (VISITANTES Y EDICIÓN DEL DUEÑO)
+       ======================================================================== -->
+  <div id="poolTierOverlay" class="loot-overlay" role="dialog" aria-modal="true" aria-label="Champion Pool Tier List">
+    <div class="loot-modal pool-modal">
+      <div class="loot-head">
+        <div>
+          <div class="loot-sub" id="poolModalSub">PERFIL // CHAMPION POOL</div>
+          <h2 class="loot-title">TIER LIST DE CAMPEONES</h2>
+        </div>
+        <div class="loot-head-right">
+          <button type="button" class="pill-outline pill-outline-btn" id="poolEditToggleBtn" style="display:none;">
+            ✎ EDITAR POOL
+          </button>
+          <button type="button" class="icon-square-btn" id="closePoolBtn" aria-label="Cerrar Champion Pool">✕</button>
+        </div>
+      </div>
+
+      <!-- Filas de Tier List (S · MAIN, A · COMFORT, B · SITUACIONAL, C · POCKET) -->
+      <div class="tier-list-board" id="poolTierRows"></div>
+
+      <!-- Panel de Buscador de Campeones (visible solo en modo edición para el dueño) -->
+      <div class="pool-editor-panel" id="poolEditorPanel" style="display:none;">
+        <div class="pool-editor-bar">
+          <input
+            type="text"
+            id="champSearchInput"
+            class="custom-input"
+            placeholder="Buscar campeón de LoL (ej. Rakan, Diana, Thresh...)"
+            autocomplete="off"
+            aria-label="Buscar campeón"
+          />
+          <select id="champTargetTierSelect" class="custom-select" aria-label="Tier destino">
+            <option value="S">Agregar a S · MAIN</option>
+            <option value="A">Agregar a A · COMFORT</option>
+            <option value="B">Agregar a B · SITUACIONAL</option>
+            <option value="C">Agregar a C · POCKET</option>
+          </select>
+        </div>
+        <div class="champ-picker-grid" id="champSearchResults"></div>
+      </div>
+
+      <div class="custom-footer" id="poolModalFooter">
+        <div class="loot-status" id="poolStatusMsg" style="margin-top:0;"></div>
+        <div class="pool-footer-actions" id="poolFooterActions"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Lógica externa -->
-  <script src="./app.js?v=3"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>
