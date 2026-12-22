@@ -922,6 +922,24 @@ a {
   border-color: var(--border);
 }
 
+.pool-view-btn {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px dashed var(--border);
+  background: var(--paper);
+  color: var(--ink);
+  transition: background 0.12s ease, color 0.12s ease, border-style 0.12s ease;
+}
+
+.pool-view-btn:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-style: solid;
+}
+
 .membrana-rank-row {
   display: flex;
   align-items: center;
@@ -1159,7 +1177,7 @@ a {
 }
 
 /* ==========================================================================
-   5. MINIMAL FLOATING PROFILE MUSIC PLAYER
+   5. MINIMAL FLOATING PROFILE MUSIC PLAYER (MARQUEE + VOLUME)
    ========================================================================== */
 .music-player-bar {
   position: fixed;
@@ -1173,7 +1191,7 @@ a {
   color: var(--ink);
   border: 1.5px solid var(--border);
   padding: 8px 12px;
-  max-width: min(330px, calc(100vw - 32px));
+  max-width: min(460px, calc(100vw - 32px));
   box-shadow: 4px 4px 0 var(--accent-glow);
 }
 
@@ -1202,6 +1220,8 @@ a {
 
 .music-meta {
   min-width: 0;
+  width: 190px;
+  max-width: 190px;
   display: flex;
   flex-direction: column;
   gap: 1px;
@@ -1215,12 +1235,118 @@ a {
   text-transform: uppercase;
 }
 
+.music-title-viewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.music-title-viewport.is-overflowing {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 92%, transparent 100%);
+}
+
+.music-title-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 32px;
+  will-change: transform;
+}
+
 .music-title {
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+
+.music-title-clone {
+  display: none;
+}
+
+.music-title-viewport.is-overflowing .music-title-clone {
+  display: inline-block;
+}
+
+.music-player-bar.is-playing .music-title-viewport.is-overflowing .music-title-track {
+  animation: musicMarquee var(--marquee-dur, 12s) linear infinite;
+}
+
+.music-player-bar:hover .music-title-track {
+  animation-play-state: paused !important;
+}
+
+@keyframes musicMarquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(calc(-50% - 16px)); }
+}
+
+/* Volume Controls */
+.music-vol-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 8px;
+  border-left: 1px solid var(--hairline);
+  flex-shrink: 0;
+}
+
+.music-mute-btn {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-muted);
+  transition: color 0.12s ease;
+}
+
+.music-mute-btn:hover {
+  color: var(--accent);
+}
+
+.music-mute-btn .vol-mute-x {
+  display: none;
+}
+
+.music-mute-btn.is-muted .vol-wave-1,
+.music-mute-btn.is-muted .vol-wave-2 {
+  display: none;
+}
+
+.music-mute-btn.is-muted .vol-mute-x {
+  display: inline;
+  stroke: var(--accent);
+}
+
+.music-vol-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 62px;
+  height: 4px;
+  background: var(--panel-grey-2);
+  outline: none;
+  cursor: pointer;
+}
+
+.music-vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 12px;
+  background: var(--accent);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.music-vol-slider::-moz-range-thumb {
+  width: 10px;
+  height: 12px;
+  background: var(--accent);
+  border: 1px solid var(--border);
+  border-radius: 0;
+  cursor: pointer;
 }
 
 .music-wave {
@@ -1228,7 +1354,8 @@ a {
   align-items: flex-end;
   gap: 2px;
   height: 14px;
-  margin-left: 4px;
+  margin-left: 2px;
+  flex-shrink: 0;
 }
 
 .music-wave span {
@@ -1623,7 +1750,7 @@ a {
 }
 
 /* ==========================================================================
-   8. SALA DE BOTÍN & MODAL DE PERSONALIZACIÓN (ADAPTABLES AL TEMA)
+   8. SALA DE BOTÍN, PERSONALIZACIÓN & TIER LIST MODALS (BASE)
    ========================================================================== */
 .loot-overlay {
   position: fixed;
@@ -1661,6 +1788,10 @@ a {
 
 .customize-modal {
   max-width: 780px;
+}
+
+.pool-modal {
+  max-width: 840px;
 }
 
 .loot-overlay.is-open .loot-modal {
@@ -2065,7 +2196,242 @@ a {
 }
 
 /* ==========================================================================
-   10. RESPONSIVE ADAPTATION (TABLET & MOBILE)
+   10. CHAMPION POOL TIER LIST (S · MAIN -> C · POCKET) & EDITOR
+   ========================================================================== */
+.tier-list-board {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tier-row {
+  display: grid;
+  grid-template-columns: 148px 1fr;
+  border: 1.5px solid var(--border);
+  background: var(--paper);
+  min-height: 70px;
+}
+
+.tier-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 8px;
+  border-right: 1.5px solid var(--border);
+  text-align: center;
+  user-select: none;
+}
+
+.tier-letter {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.tier-tag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tier-badge[data-tier="S"] { background: #F5C542; color: #0A0A0A; }
+.tier-badge[data-tier="A"] { background: #A855F7; color: #FFFFFF; }
+.tier-badge[data-tier="B"] { background: #38BDF8; color: #05111F; }
+.tier-badge[data-tier="C"] { background: #64748B; color: #FFFFFF; }
+
+.tier-champs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.tier-empty-hint {
+  font-size: 10px;
+  color: var(--ink-soft);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tier-champ-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg-page);
+  color: var(--ink);
+  padding: 4px 8px 4px 4px;
+  transition: border-color 0.12s ease, transform 0.12s ease;
+}
+
+.tier-champ-card.is-clickable {
+  cursor: pointer;
+}
+
+.tier-champ-card.is-clickable:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+  box-shadow: 2px 2px 0 var(--accent-glow);
+}
+
+.tier-champ-card.is-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.tier-champ-icon {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  border: 1px solid var(--hairline);
+  display: block;
+  flex-shrink: 0;
+  background: var(--panel-grey-2);
+}
+
+.tier-champ-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tier-champ-name {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.tier-champ-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.tier-mini-btn {
+  font-size: 8.5px;
+  font-weight: 700;
+  padding: 1px 4px;
+  border: 1px solid var(--hairline);
+  background: var(--paper);
+  color: var(--ink-muted);
+  line-height: 1.2;
+  transition: background 0.1s ease, color 0.1s ease, border-color 0.1s ease;
+}
+
+.tier-mini-btn:hover,
+.tier-mini-btn.current {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--border);
+}
+
+.tier-remove-btn {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border: 1px solid rgba(225, 29, 72, 0.55);
+  color: #E11D48;
+  line-height: 1.2;
+  margin-left: 2px;
+}
+
+.tier-remove-btn:hover {
+  background: #E11D48;
+  color: #FFFFFF;
+}
+
+/* Buscador de campeones (modo edición) */
+.pool-editor-panel {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pool-editor-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.champ-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+  max-height: 215px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.champ-pick-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--hairline);
+  background: var(--paper);
+  padding: 5px 7px;
+  text-align: left;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.champ-pick-item:hover {
+  border-color: var(--accent);
+  background: var(--panel-grey);
+}
+
+.champ-pick-item.in-pool {
+  border-color: var(--accent);
+  opacity: 0.72;
+}
+
+.champ-pick-icon {
+  width: 26px;
+  height: 26px;
+  object-fit: cover;
+  border: 1px solid var(--hairline);
+  flex-shrink: 0;
+  background: var(--panel-grey-2);
+}
+
+.champ-pick-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.champ-pick-name {
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.champ-pick-badge {
+  font-size: 8.5px;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.pool-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   11. RESPONSIVE ADAPTATION (TABLET & MOBILE)
    ========================================================================== */
 @media (max-width: 1020px) {
   .editorial-backdrop::before {
@@ -2087,10 +2453,16 @@ a {
   }
   .profile-footer {
     justify-content: center;
-    padding-bottom: 68px;
+    padding-bottom: 72px;
   }
   .riot-legal {
     text-align: center;
+  }
+}
+
+@media (max-width: 720px) {
+  .champ-picker-grid {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
@@ -2102,11 +2474,29 @@ a {
   .bg-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  .music-form-row {
+  .music-form-row,
+  .pool-editor-bar {
     grid-template-columns: 1fr;
   }
   .loot-grid {
     grid-template-columns: 1fr;
+  }
+  .tier-row {
+    grid-template-columns: 1fr;
+  }
+  .tier-badge {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 7px 12px;
+    border-right: none;
+    border-bottom: 1.5px solid var(--border);
+  }
+  .music-meta {
+    width: 120px;
+    max-width: 120px;
+  }
+  .music-vol-slider {
+    width: 48px;
   }
 }
 
@@ -2148,5 +2538,8 @@ a {
   .champ-stage {
     padding-left: 44px;
     padding-right: 0;
+  }
+  .champ-picker-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
