@@ -1,5 +1,5 @@
 /* ==========================================================================
-   0. CONFIGURACIÓN, TEMAS POR ELO Y CATÁLOGO DE FONDOS CURADOS
+   0. CONFIGURACIÓN, TEMAS POR ELO, TIERS Y CATÁLOGO DE FONDOS
    ========================================================================== */
 const MEMBRANA_CONFIG = {
   SUPABASE_URL: "https://wjelgbvmutdkyfagbgdl.supabase.co",
@@ -15,13 +15,15 @@ const ELO_THEMES = [
   { id: "challenger",  name: "Challenger",  reqLabel: "Challenger",    minLevel: 6, colors: ["#090A0E", "#181B26", "#F5C542"] }
 ];
 
-/* Agrega tus imágenes aprobadas dentro de membrana/assets/bg/ y regístralas aquí
-   (o sube un archivo membrana/assets/bg/catalog.json con el mismo formato [{ id, name, url }]) */
+const POOL_TIERS = [
+  { key: "S", tagEs: "MAIN",        tagEn: "MAIN" },
+  { key: "A", tagEs: "COMFORT",     tagEn: "COMFORT" },
+  { key: "B", tagEs: "SITUACIONAL", tagEn: "SITUATIONAL" },
+  { key: "C", tagEs: "POCKET",      tagEn: "POCKET" }
+];
+
 const CURATED_BACKGROUNDS = [
   { id: "none", name: "Sin fondo", url: "" }
-  // Ejemplo cuando subas imágenes a membrana/assets/bg/:
-  // { id: "void", name: "Vacío Monocromo", url: "../assets/bg/void.jpg" },
-  // { id: "grid", name: "Grilla Táctica",  url: "../assets/bg/grid.jpg" }
 ];
 
 const RANK_TIERS = [
@@ -34,12 +36,14 @@ const RANK_TIERS = [
 ];
 
 const CHAMP_FALLBACK = {
+  bardo: "Bard",
   wukong: "MonkeyKing",
   xinzhao: "XinZhao",
   jarvaniv: "JarvanIV",
   leesin: "LeeSin",
   aurelionsol: "AurelionSol",
   masteryi: "MasterYi",
+  maestroyi: "MasterYi",
   missfortune: "MissFortune",
   tahmkench: "TahmKench",
   twistedfate: "TwistedFate",
@@ -92,6 +96,7 @@ const state = {
   selectedChamp: null,
   ddVersion: "15.24.1",
   ddChampions: {},
+  ddChampList: [],
   skinCache: {},
   backgrounds: [...CURATED_BACKGROUNDS],
   // Extras exclusivos del dueño del perfil
@@ -105,6 +110,12 @@ const state = {
     bgUrl: "",
     championSkins: {},
     activeSkinChamp: ""
+  },
+  // Estado del modal de Tier List de Champion Pool
+  poolModal: {
+    editing: false,
+    tiers: { S: [], A: [], B: [], C: [] },
+    search: ""
   }
 };
 
@@ -123,7 +134,7 @@ function initSupabase() {
 }
 
 /* ==========================================================================
-   2. UTILIDADES (XSS, ELO, RANGOS, DATA DRAGON)
+   2. UTILIDADES (XSS, ELO, RANGOS, TIERS, DATA DRAGON)
    ========================================================================== */
 function esc(str) {
   return String(str ?? "")
@@ -135,7 +146,11 @@ function esc(str) {
 }
 
 function normalizeChampKey(name) {
-  return String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  return String(name || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
 }
 
 function resolveChampId(name) {
@@ -161,6 +176,60 @@ function getSavedSkinNum(player, champName, skinsMapOverride = null) {
   if (champId && map[champId] !== undefined) return Number(map[champId]) || 0;
   if (champName && map[champName] !== undefined) return Number(map[champName]) || 0;
   return 0;
+}
+
+function buildPlayerTierMap(player) {
+  const tiers = { S: [], A: [], B: [], C: [] };
+  const seen = new Set();
+  const rawTiers = player?.champion_tiers && typeof player.champion_tiers === "object" ? player.champion_tiers : {};
+  let hasExplicitTiers = false;
+
+  for (const t of POOL_TIERS) {
+    const arr = Array.isArray(rawTiers[t.key]) ? rawTiers[t.key] : [];
+    for (const rawName of arr) {
+      const clean = String(rawName || "").trim();
+      const key = normalizeChampKey(resolveChampId(clean) || clean);
+      if (!clean || !key || seen.has(key)) continue;
+      seen.add(key);
+      tiers[t.key].push(clean);
+      hasExplicitTiers = true;
+    }
+  }
+
+  const legacyPool = Array.isArray(player?.champion_pool) ? player.champion_pool : [];
+  for (const rawName of legacyPool) {
+    const clean = String(rawName || "").trim();
+    const key = normalizeChampKey(resolveChampId(clean) || clean);
+    if (!clean || !key || seen.has(key)) continue;
+    seen.add(key);
+    if (!hasExplicitTiers) {
+      if (tiers.S.length < 4) tiers.S.push(clean);
+      else tiers.A.push(clean);
+    } else {
+      tiers.C.push(clean);
+    }
+  }
+
+  return tiers;
+}
+
+function flattenTierMap(tiers) {
+  const out = [];
+  const seen = new Set();
+  for (const t of POOL_TIERS) {
+    for (const name of (tiers[t.key] || [])) {
+      const clean = String(name || "").trim();
+      const key = normalizeChampKey(resolveChampId(clean) || clean);
+      if (!clean || !key || seen.has(key)) continue;
+      seen.add(key);
+      out.push(clean);
+    }
+  }
+  return out;
+}
+
+function getOrderedPool(player) {
+  return flattenTierMap(buildPlayerTierMap(player));
 }
 
 function isStaffPlayer(player) {
@@ -291,11 +360,15 @@ async function initDataDragon() {
     if (cRes.ok) {
       const json = await cRes.json();
       const map = {};
+      const list = [];
       Object.values(json.data || {}).forEach(c => {
         map[normalizeChampKey(c.id)] = c.id;
         map[normalizeChampKey(c.name)] = c.id;
+        list.push({ id: c.id, name: c.name });
       });
+      list.sort((a, b) => a.name.localeCompare(b.name));
       state.ddChampions = map;
+      state.ddChampList = list;
     }
   } catch (_) {
     // Fallback dictionary handles resolution cleanly if offline
@@ -452,10 +525,9 @@ async function loadProfileData() {
     }
 
     state.player = targetPlayer;
-    const pool = Array.isArray(targetPlayer.champion_pool) ? targetPlayer.champion_pool : [];
-    state.selectedChamp = pool[0] || targetPlayer.main_champion || null;
+    const orderedPool = getOrderedPool(targetPlayer);
+    state.selectedChamp = orderedPool[0] || targetPlayer.main_champion || null;
 
-    // Consulta ligera: posición real en ranking por Elo (sin Staff) + misión activa
     const [rankingRes, questRes] = await Promise.all([
       client
         .from("players")
@@ -493,7 +565,7 @@ async function loadProfileData() {
 }
 
 /* ==========================================================================
-   5. IDENTIDAD VISUAL (TEMAS, FONDOS, MARCOS) Y REPRODUCTOR DE MÚSICA
+   5. IDENTIDAD VISUAL (TEMAS, FONDOS, MARCOS) & MINIREPRODUCTOR (MARQUEE + VOL)
    ========================================================================== */
 function applyVisualIdentity(player, preview = null) {
   const shell = document.getElementById("profileShell");
@@ -522,10 +594,45 @@ function applyVisualIdentity(player, preview = null) {
   }
 }
 
+function updateMusicMarquee() {
+  const viewport = document.getElementById("musicTitleViewport");
+  const titleEl = document.getElementById("musicTrackTitle");
+  const track = document.getElementById("musicTitleTrack");
+  if (!viewport || !titleEl || !track) return;
+
+  requestAnimationFrame(() => {
+    const overflows = titleEl.scrollWidth > viewport.clientWidth + 2;
+    viewport.classList.toggle("is-overflowing", overflows);
+    if (overflows) {
+      const duration = Math.max(9, Math.round(titleEl.scrollWidth / 24));
+      track.style.setProperty("--marquee-dur", `${duration}s`);
+    }
+  });
+}
+
+function applyStoredVolume() {
+  const audio = document.getElementById("musicAudio");
+  const slider = document.getElementById("musicVolumeSlider");
+  const muteBtn = document.getElementById("musicMuteBtn");
+  if (!audio || !slider || !muteBtn) return;
+
+  const savedVol = Number(localStorage.getItem("membrana_music_vol"));
+  const volPct = Number.isFinite(savedVol) && localStorage.getItem("membrana_music_vol") !== null
+    ? Math.min(100, Math.max(0, savedVol))
+    : 35;
+  const muted = localStorage.getItem("membrana_music_muted") === "1" || volPct === 0;
+
+  audio.volume = volPct / 100;
+  audio.muted = muted;
+  slider.value = String(muted ? 0 : volPct);
+  muteBtn.classList.toggle("is-muted", muted);
+}
+
 function setupMusicPlayer(player) {
   const bar = document.getElementById("musicPlayerBar");
   const audio = document.getElementById("musicAudio");
   const titleEl = document.getElementById("musicTrackTitle");
+  const cloneEl = document.getElementById("musicTrackTitleClone");
   const toggleBtn = document.getElementById("musicToggleBtn");
 
   if (!bar || !audio || !toggleBtn) return;
@@ -542,21 +649,30 @@ function setupMusicPlayer(player) {
   if (audio.getAttribute("data-loaded-src") !== musicUrl) {
     audio.pause();
     audio.src = musicUrl;
-    audio.volume = 0.35;
     audio.setAttribute("data-loaded-src", musicUrl);
     bar.classList.remove("is-playing");
     toggleBtn.textContent = "▶";
   }
 
-  titleEl.textContent = player.profile_music_title || "Tema de Perfil";
+  applyStoredVolume();
+
+  const trackLabel = player.profile_music_title || "Tema de Perfil";
+  titleEl.textContent = trackLabel;
+  if (cloneEl) cloneEl.textContent = trackLabel;
+
   bar.classList.add("is-visible");
+  updateMusicMarquee();
 }
 
 function bindMusicPlayerControls() {
   const bar = document.getElementById("musicPlayerBar");
   const audio = document.getElementById("musicAudio");
   const toggleBtn = document.getElementById("musicToggleBtn");
+  const slider = document.getElementById("musicVolumeSlider");
+  const muteBtn = document.getElementById("musicMuteBtn");
   if (!bar || !audio || !toggleBtn) return;
+
+  applyStoredVolume();
 
   toggleBtn.addEventListener("click", async () => {
     if (!audio.src) return;
@@ -565,6 +681,7 @@ function bindMusicPlayerControls() {
         await audio.play();
         bar.classList.add("is-playing");
         toggleBtn.textContent = "❚❚";
+        updateMusicMarquee();
       } catch (_) {
         bar.classList.remove("is-playing");
         toggleBtn.textContent = "▶";
@@ -575,6 +692,39 @@ function bindMusicPlayerControls() {
       toggleBtn.textContent = "▶";
     }
   });
+
+  if (slider && muteBtn) {
+    slider.addEventListener("input", () => {
+      const val = Math.min(100, Math.max(0, Number(slider.value) || 0));
+      audio.volume = val / 100;
+      const isMuted = val === 0;
+      audio.muted = isMuted;
+      muteBtn.classList.toggle("is-muted", isMuted);
+      if (val > 0) localStorage.setItem("membrana_music_vol", String(val));
+      localStorage.setItem("membrana_music_muted", isMuted ? "1" : "0");
+    });
+
+    muteBtn.addEventListener("click", () => {
+      const willMute = !audio.muted;
+      if (willMute) {
+        audio.muted = true;
+        slider.value = "0";
+        muteBtn.classList.add("is-muted");
+        localStorage.setItem("membrana_music_muted", "1");
+      } else {
+        const saved = Number(localStorage.getItem("membrana_music_vol")) || 35;
+        const restore = saved > 0 ? saved : 35;
+        audio.volume = restore / 100;
+        audio.muted = false;
+        slider.value = String(restore);
+        muteBtn.classList.remove("is-muted");
+        localStorage.setItem("membrana_music_vol", String(restore));
+        localStorage.setItem("membrana_music_muted", "0");
+      }
+    });
+  }
+
+  window.addEventListener("resize", updateMusicMarquee);
 }
 
 /* ==========================================================================
@@ -693,7 +843,6 @@ function renderProfile() {
   const infoCol = document.getElementById("infoCol");
   const myBtn = document.getElementById("myProfileNavBtn");
 
-  // Idioma en navegación superior
   const dict = I18N[state.lang];
   document.querySelectorAll("[data-i18n]").forEach(el => {
     const k = el.getAttribute("data-i18n");
@@ -749,10 +898,20 @@ function renderProfile() {
   const staff = isStaffPlayer(p);
   const prog = getRankProgress(p.xp, p.membrana_rank);
   const logUrl = buildLeagueOfGraphsUrl(p);
-  const pool = Array.isArray(p.champion_pool) ? p.champion_pool : [];
-  const activeChamp = state.selectedChamp || pool[0] || "Diana";
+  const orderedPool = getOrderedPool(p);
+  const activeChamp = state.selectedChamp || orderedPool[0] || "Diana";
   const activeChampId = resolveChampId(activeChamp);
   const eloGate = getEloGateNotice(p);
+
+  // Vista compacta: hasta 4 campeones principales + botón para abrir la Tier List completa
+  let previewChamps = orderedPool.slice(0, 4);
+  if (orderedPool.includes(activeChamp) && !previewChamps.includes(activeChamp)) {
+    previewChamps = [...orderedPool.slice(0, 3), activeChamp];
+  }
+
+  const poolBtnLabel = orderedPool.length > 0
+    ? `${es ? "VER POOL" : "VIEW POOL"} (${orderedPool.length})`
+    : (owner ? (es ? "+ ARMAR POOL" : "+ BUILD POOL") : (es ? "VER POOL (0)" : "VIEW POOL (0)"));
 
   const winrate = p.winrate ?? p.win_rate ?? null;
   const level = p.summoner_level ?? p.level ?? "—";
@@ -838,13 +997,12 @@ function renderProfile() {
           ${activeChampId ? `<img src="${esc(getChampIconUrl(activeChampId))}" alt="" class="champ-mini-icon" onerror="this.style.display='none'" />` : ""}
           <span class="metric-value" style="font-size:17px;">${esc(activeChamp)}</span>
         </div>
-        ${pool.length ? `
-          <div class="pool-chips">
-            ${pool.map(c => `
-              <button type="button" class="pool-chip ${c === activeChamp ? "active" : ""}" data-pick-champ="${esc(c)}">${esc(c)}</button>
-            `).join("")}
-          </div>
-        ` : ""}
+        <div class="pool-chips">
+          ${previewChamps.map(c => `
+            <button type="button" class="pool-chip ${c === activeChamp ? "active" : ""}" data-pick-champ="${esc(c)}">${esc(c)}</button>
+          `).join("")}
+          <button type="button" class="pool-view-btn" id="openPoolTierBtn">${esc(poolBtnLabel)}</button>
+        </div>
       </div>
 
       <div class="metric-cell span-2">
@@ -919,14 +1077,10 @@ function bindProfileActions() {
     });
   });
 
-  const contractBtn = document.getElementById("openContractBtn");
-  if (contractBtn) contractBtn.addEventListener("click", openSystemQuestModal);
-
-  const lootBtn = document.getElementById("openLootBtn");
-  if (lootBtn) lootBtn.addEventListener("click", openLootRoomModal);
-
-  const customBtn = document.getElementById("openCustomizeBtn");
-  if (customBtn) customBtn.addEventListener("click", openCustomizeModal);
+  document.getElementById("openPoolTierBtn")?.addEventListener("click", () => openPoolTierModal(false));
+  document.getElementById("openContractBtn")?.addEventListener("click", openSystemQuestModal);
+  document.getElementById("openLootBtn")?.addEventListener("click", openLootRoomModal);
+  document.getElementById("openCustomizeBtn")?.addEventListener("click", openCustomizeModal);
 }
 
 /* ==========================================================================
@@ -1084,7 +1238,8 @@ async function openCustomizeModal() {
   const p = state.player;
   if (!ov || !p || !isOwner(p)) return;
 
-  const pool = Array.isArray(p.champion_pool) && p.champion_pool.length ? p.champion_pool : [state.selectedChamp || "Diana"];
+  const orderedPool = getOrderedPool(p);
+  const pool = orderedPool.length ? orderedPool : [state.selectedChamp || "Diana"];
   const savedSkins = p.champion_skins && typeof p.champion_skins === "object" ? { ...p.champion_skins } : {};
 
   state.draft = {
@@ -1103,7 +1258,6 @@ async function openCustomizeModal() {
   renderBgGrid();
   renderMusicStatus();
 
-  // Selector de campeón para skins
   const champSelect = document.getElementById("skinChampSelect");
   champSelect.innerHTML = pool.map(c => `
     <option value="${esc(c)}" ${c === state.draft.activeSkinChamp ? "selected" : ""}>${esc(c)}</option>
@@ -1249,6 +1403,296 @@ function renderMusicStatus() {
   box.innerHTML = `<span>Sin canción configurada. Pega un enlace de YouTube para solicitar tu tema de perfil.</span>`;
 }
 
+/* ==========================================================================
+   10. OVERLAY 4: CHAMPION POOL // TIER LIST (VISITANTES Y EDICIÓN DEL DUEÑO)
+   ========================================================================== */
+function openPoolTierModal(startEditing = false) {
+  const ov = document.getElementById("poolTierOverlay");
+  const p = state.player;
+  if (!ov || !p) return;
+
+  const owner = isOwner(p);
+  const tiers = buildPlayerTierMap(p);
+  const totalCount = flattenTierMap(tiers).length;
+
+  state.poolModal = {
+    editing: Boolean(owner && (startEditing || totalCount === 0)),
+    tiers,
+    search: ""
+  };
+
+  const searchInput = document.getElementById("champSearchInput");
+  if (searchInput) searchInput.value = "";
+
+  document.getElementById("poolStatusMsg").textContent = "";
+  renderPoolTierModal();
+  ov.classList.add("is-open");
+}
+
+function closePoolTierModal() {
+  document.getElementById("poolTierOverlay")?.classList.remove("is-open");
+}
+
+function findChampTier(tiers, champName) {
+  const targetKey = normalizeChampKey(resolveChampId(champName) || champName);
+  for (const t of POOL_TIERS) {
+    if ((tiers[t.key] || []).some(c => normalizeChampKey(resolveChampId(c) || c) === targetKey)) {
+      return t.key;
+    }
+  }
+  return null;
+}
+
+function moveOrAddChampInDraft(champName, targetTier) {
+  const targetKey = normalizeChampKey(resolveChampId(champName) || champName);
+  for (const t of POOL_TIERS) {
+    state.poolModal.tiers[t.key] = (state.poolModal.tiers[t.key] || []).filter(
+      c => normalizeChampKey(resolveChampId(c) || c) !== targetKey
+    );
+  }
+  state.poolModal.tiers[targetTier].push(champName);
+}
+
+function removeChampFromDraft(champName) {
+  const targetKey = normalizeChampKey(resolveChampId(champName) || champName);
+  for (const t of POOL_TIERS) {
+    state.poolModal.tiers[t.key] = (state.poolModal.tiers[t.key] || []).filter(
+      c => normalizeChampKey(resolveChampId(c) || c) !== targetKey
+    );
+  }
+}
+
+function renderPoolTierModal() {
+  const p = state.player;
+  if (!p) return;
+
+  const es = state.lang === "es";
+  const owner = isOwner(p);
+  const editing = Boolean(owner && state.poolModal.editing);
+  const tiers = state.poolModal.tiers;
+  const totalCount = flattenTierMap(tiers).length;
+
+  const subEl = document.getElementById("poolModalSub");
+  const editToggleBtn = document.getElementById("poolEditToggleBtn");
+  const rowsEl = document.getElementById("poolTierRows");
+  const editorPanel = document.getElementById("poolEditorPanel");
+  const footerActions = document.getElementById("poolFooterActions");
+  const statusEl = document.getElementById("poolStatusMsg");
+
+  subEl.textContent = `${p.riot_name}#${p.riot_tag} // ${totalCount} ${es ? "CAMPEONES" : "CHAMPIONS"}`;
+
+  if (owner) {
+    editToggleBtn.style.display = "inline-flex";
+    editToggleBtn.textContent = editing
+      ? (es ? "✕ CANCELAR EDICIÓN" : "✕ CANCEL EDIT")
+      : (es ? "✎ EDITAR POOL" : "✎ EDIT POOL");
+  } else {
+    editToggleBtn.style.display = "none";
+  }
+
+  rowsEl.innerHTML = POOL_TIERS.map(t => {
+    const champs = tiers[t.key] || [];
+    const tag = es ? t.tagEs : t.tagEn;
+
+    const cardsHtml = champs.length
+      ? champs.map(name => {
+          const champId = resolveChampId(name);
+          const icon = champId ? getChampIconUrl(champId) : "";
+          const isSelected = state.selectedChamp && normalizeChampKey(state.selectedChamp) === normalizeChampKey(name);
+
+          if (editing) {
+            return `
+              <div class="tier-champ-card">
+                ${icon ? `<img src="${esc(icon)}" alt="${esc(name)}" class="tier-champ-icon" loading="lazy" />` : ""}
+                <div class="tier-champ-info">
+                  <span class="tier-champ-name">${esc(name)}</span>
+                  <div class="tier-champ-controls">
+                    ${POOL_TIERS.map(dest => `
+                      <button
+                        type="button"
+                        class="tier-mini-btn ${dest.key === t.key ? "current" : ""}"
+                        data-move-champ="${esc(name)}"
+                        data-move-to="${dest.key}"
+                        title="Mover a ${dest.key}"
+                      >${dest.key}</button>
+                    `).join("")}
+                    <button type="button" class="tier-remove-btn" data-remove-champ="${esc(name)}" title="${es ? "Quitar" : "Remove"}">✕</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <button
+              type="button"
+              class="tier-champ-card is-clickable ${isSelected ? "is-selected" : ""}"
+              data-tier-preview-champ="${esc(name)}"
+              title="${es ? "Ver skin en el perfil" : "Preview skin on profile"}"
+            >
+              ${icon ? `<img src="${esc(icon)}" alt="${esc(name)}" class="tier-champ-icon" loading="lazy" />` : ""}
+              <div class="tier-champ-info">
+                <span class="tier-champ-name">${esc(name)}</span>
+              </div>
+            </button>
+          `;
+        }).join("")
+      : `<span class="tier-empty-hint">${es ? "Sin campeones en este tier" : "No champions in this tier"}</span>`;
+
+    return `
+      <div class="tier-row">
+        <div class="tier-badge" data-tier="${t.key}">
+          <span class="tier-letter">${t.key}</span>
+          <span class="tier-tag">${esc(tag)}</span>
+        </div>
+        <div class="tier-champs">${cardsHtml}</div>
+      </div>
+    `;
+  }).join("");
+
+  editorPanel.style.display = editing ? "flex" : "none";
+
+  if (editing) {
+    renderChampSearchResults();
+    footerActions.innerHTML = `
+      <button type="button" class="pill-solid" id="savePoolTierBtn">
+        ${es ? "GUARDAR TIER LIST" : "SAVE TIER LIST"}
+      </button>
+    `;
+    document.getElementById("savePoolTierBtn")?.addEventListener("click", savePoolTierChanges);
+  } else {
+    footerActions.innerHTML = "";
+    if (!statusEl.textContent) {
+      statusEl.textContent = es
+        ? "Haz clic en cualquier campeón para ver su splash art equipado."
+        : "Click any champion to preview their equipped splash art.";
+    }
+  }
+
+  // Bind eventos de tarjetas
+  if (editing) {
+    rowsEl.querySelectorAll("[data-move-champ]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const champ = btn.getAttribute("data-move-champ");
+        const dest = btn.getAttribute("data-move-to");
+        moveOrAddChampInDraft(champ, dest);
+        document.getElementById("poolStatusMsg").textContent = "";
+        renderPoolTierModal();
+      });
+    });
+
+    rowsEl.querySelectorAll("[data-remove-champ]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        removeChampFromDraft(btn.getAttribute("data-remove-champ"));
+        document.getElementById("poolStatusMsg").textContent = "";
+        renderPoolTierModal();
+      });
+    });
+  } else {
+    rowsEl.querySelectorAll("[data-tier-preview-champ]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.selectedChamp = btn.getAttribute("data-tier-preview-champ");
+        renderProfile();
+        closePoolTierModal();
+      });
+    });
+  }
+}
+
+function renderChampSearchResults() {
+  const grid = document.getElementById("champSearchResults");
+  if (!grid) return;
+
+  const es = state.lang === "es";
+  const q = normalizeChampKey(state.poolModal.search);
+  const all = state.ddChampList;
+
+  if (!all.length) {
+    grid.innerHTML = `<span class="metric-sub" style="grid-column:1/-1;">${es ? "Cargando catálogo de campeones..." : "Loading champion catalog..."}</span>`;
+    return;
+  }
+
+  const filtered = q
+    ? all.filter(c => normalizeChampKey(c.name).includes(q) || normalizeChampKey(c.id).includes(q)).slice(0, 40)
+    : all.slice(0, 30);
+
+  if (!filtered.length) {
+    grid.innerHTML = `<span class="metric-sub" style="grid-column:1/-1;">${es ? "No se encontraron campeones." : "No champions found."}</span>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(c => {
+    const existingTier = findChampTier(state.poolModal.tiers, c.name);
+    return `
+      <button
+        type="button"
+        class="champ-pick-item ${existingTier ? "in-pool" : ""}"
+        data-add-champ="${esc(c.name)}"
+        title="${esc(c.name)}"
+      >
+        <img src="${esc(getChampIconUrl(c.id))}" alt="${esc(c.name)}" class="champ-pick-icon" loading="lazy" />
+        <div class="champ-pick-meta">
+          <span class="champ-pick-name">${esc(c.name)}</span>
+          <span class="champ-pick-badge">${existingTier ? `TIER ${existingTier}` : "+ AGREGAR"}</span>
+        </div>
+      </button>
+    `;
+  }).join("");
+
+  grid.querySelectorAll("[data-add-champ]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const champName = btn.getAttribute("data-add-champ");
+      const targetTier = document.getElementById("champTargetTierSelect")?.value || "S";
+      moveOrAddChampInDraft(champName, targetTier);
+      document.getElementById("poolStatusMsg").textContent = "";
+      renderPoolTierModal();
+    });
+  });
+}
+
+async function savePoolTierChanges(e) {
+  if (!client || !state.player) return;
+  const btn = e.currentTarget;
+  const statusEl = document.getElementById("poolStatusMsg");
+  const tiers = state.poolModal.tiers;
+  const flatPool = flattenTierMap(tiers);
+
+  btn.disabled = true;
+  statusEl.textContent = "Guardando Champion Pool...";
+
+  const { data, error } = await client.rpc("update_my_champion_pool", {
+    p_player_id: String(state.player.id),
+    p_champion_tiers: tiers,
+    p_champion_pool: flatPool
+  });
+
+  btn.disabled = false;
+  if (error || !data?.ok) {
+    statusEl.textContent = data?.error || error?.message || "No se pudo guardar el Champion Pool.";
+    return;
+  }
+
+  state.player.champion_tiers = {
+    S: [...tiers.S],
+    A: [...tiers.A],
+    B: [...tiers.B],
+    C: [...tiers.C]
+  };
+  state.player.champion_pool = flatPool;
+
+  if (flatPool.length && !flatPool.includes(state.selectedChamp)) {
+    state.selectedChamp = flatPool[0];
+  }
+
+  state.poolModal.editing = false;
+  statusEl.textContent = "✓ Champion Pool guardado correctamente.";
+  renderProfile();
+  renderPoolTierModal();
+}
+
+/* ==========================================================================
+   11. CONTROLES ESTÁTICOS DE MODALES Y ATALHOS
+   ========================================================================== */
 function bindStaticModalControls() {
   // Cierre de overlays
   document.getElementById("closeLootBtn")?.addEventListener("click", closeLootRoomModal);
@@ -1263,6 +1707,30 @@ function bindStaticModalControls() {
   document.getElementById("closeCustomizeBtn")?.addEventListener("click", () => closeCustomizeModal(true));
   document.getElementById("customizeOverlay")?.addEventListener("click", (e) => {
     if (e.target.id === "customizeOverlay") closeCustomizeModal(true);
+  });
+
+  document.getElementById("closePoolBtn")?.addEventListener("click", closePoolTierModal);
+  document.getElementById("poolTierOverlay")?.addEventListener("click", (e) => {
+    if (e.target.id === "poolTierOverlay") closePoolTierModal();
+  });
+
+  // Alternar edición dentro de la Tier List
+  document.getElementById("poolEditToggleBtn")?.addEventListener("click", () => {
+    if (!state.player || !isOwner(state.player)) return;
+    if (state.poolModal.editing) {
+      state.poolModal.tiers = buildPlayerTierMap(state.player);
+      state.poolModal.editing = false;
+    } else {
+      state.poolModal.editing = true;
+    }
+    document.getElementById("poolStatusMsg").textContent = "";
+    renderPoolTierModal();
+  });
+
+  // Buscador de campeones en vivo
+  document.getElementById("champSearchInput")?.addEventListener("input", (e) => {
+    state.poolModal.search = e.target.value;
+    renderChampSearchResults();
   });
 
   // Cambio de campeón en selector de skins
@@ -1372,12 +1840,13 @@ function bindStaticModalControls() {
       closeSystemQuestModal();
       closeLootRoomModal();
       closeCustomizeModal(true);
+      closePoolTierModal();
     }
   });
 }
 
 /* ==========================================================================
-   10. ARRANQUE
+   12. ARRANQUE
    ========================================================================== */
 window.addEventListener("DOMContentLoaded", async () => {
   client = initSupabase();
