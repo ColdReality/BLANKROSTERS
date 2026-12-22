@@ -1998,6 +1998,50 @@
       if (xp >= 3000 && !["B", "A", "S"].includes(rank)) return "ASCENSO A B EN ESPERA · REQUIERE DIAMANTE IV";
       return null;
     }
+    
+    function getLolRankScore(lolRank) {
+      const str = String(lolRank || "").toUpperCase();
+      const tiers = [
+        ["CHALLENGER", 10000000],
+        ["GRANDMASTER", 9000000],
+        ["GRAND MASTER", 9000000],
+        ["MASTER", 8000000],
+        ["DIAMOND", 7000000],
+        ["DIAMANTE", 7000000],
+        ["EMERALD", 6000000],
+        ["ESMERALDA", 6000000],
+        ["PLATINUM", 5000000],
+        ["PLATINO", 5000000],
+        ["GOLD", 4000000],
+        ["ORO", 4000000],
+        ["SILVER", 3000000],
+        ["PLATA", 3000000],
+        ["BRONZE", 2000000],
+        ["BRONCE", 2000000],
+        ["IRON", 1000000],
+        ["HIERRO", 1000000]
+      ];
+
+      let tierScore = 0;
+      for (const [name, score] of tiers) {
+        if (str.includes(name)) {
+          tierScore = score;
+          break;
+        }
+      }
+      if (!tierScore) return 0;
+
+      let divScore = 0;
+      if (/\bIV\b/.test(str)) divScore = 10000;
+      else if (/\bIII\b/.test(str)) divScore = 20000;
+      else if (/\bII\b/.test(str)) divScore = 30000;
+      else if (/\bI\b/.test(str)) divScore = 40000;
+
+      const lpMatch = str.match(/(\d+)\s*LP/);
+      const lp = lpMatch ? Number(lpMatch[1]) : 0;
+
+      return tierScore + divScore + lp;
+    }
 
     async function initDataDragon() {
       try {
@@ -2193,9 +2237,8 @@
         const [rankingRes, questRes] = await Promise.all([
           client
             .from("players")
-            .select("id, division")
-            .eq("active", true)
-            .order("xp", { ascending: false }),
+            .select("id, division, lol_rank, xp")
+            .eq("active", true),
           client
             .from("quests")
             .select("*")
@@ -2204,9 +2247,14 @@
             .limit(1)
         ]);
 
-        const competitiveRows = (rankingRes?.data || []).filter(
-          r => String(r.division || "").trim().toUpperCase() !== "STAFF"
-        );
+        const competitiveRows = (rankingRes?.data || [])
+          .filter(r => String(r.division || "").trim().toUpperCase() !== "STAFF")
+          .sort((a, b) => {
+            const eloDiff = getLolRankScore(b.lol_rank) - getLolRankScore(a.lol_rank);
+            if (eloDiff !== 0) return eloDiff;
+            return (Number(b.xp) || 0) - (Number(a.xp) || 0);
+          });
+
         state.rankTotal = competitiveRows.length;
         state.rankPos = isStaffPlayer(targetPlayer)
           ? 0
