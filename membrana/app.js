@@ -128,6 +128,7 @@ const state = {
   staffRoles: [...DEFAULT_STAFF_ROLES],
   pendingClaims: [],
   hybridBounties: [],
+  musicRequests: [],
   hasPendingBounty: false,
   selectedPlayerId: null,
   questDivision: "ALL",
@@ -496,10 +497,11 @@ async function loadStaffConsoleData() {
   if (!supabaseClient || state.mode !== "LIVE") {
     state.pendingClaims = [];
     state.hybridBounties = [];
+    state.musicRequests = [];
     return;
   }
   try {
-    const [claimsRes, bountiesRes] = await Promise.all([
+    const [claimsRes, bountiesRes, musicRes] = await Promise.all([
       supabaseClient
         .from("reward_claims")
         .select("*, players(riot_name, riot_tag, discord_username)")
@@ -509,7 +511,12 @@ async function loadStaffConsoleData() {
         .from("player_bounties")
         .select("*, players(riot_name, riot_tag, division), bounty_templates(title, validation_mode)")
         .eq("status", "ACTIVE")
-        .order("assigned_at", { ascending: true })
+        .order("assigned_at", { ascending: true }),
+      supabaseClient
+        .from("music_requests")
+        .select("*, players(riot_name, riot_tag, discord_username)")
+        .eq("status", "PROCESSING")
+        .order("created_at", { ascending: true })
     ]);
 
     state.pendingClaims = !claimsRes.error && Array.isArray(claimsRes.data) ? claimsRes.data : [];
@@ -517,6 +524,7 @@ async function loadStaffConsoleData() {
     state.hybridBounties = activeBounties.filter(
       b => b.bounty_templates?.validation_mode === "STAFF_HYBRID"
     );
+    state.musicRequests = !musicRes.error && Array.isArray(musicRes.data) ? musicRes.data : [];
   } catch (err) {
     console.error("Staff console load error:", err);
   }
@@ -1097,7 +1105,7 @@ function renderModuleDiscord() {
   `;
 }
 
-// MODULE 05 — ///2026 (LOCKED STAFF CONSOLE: ROLES, REWARDS QUEUE, HYBRID BOUNTIES & ENGINE)
+// MODULE 05 — ///2026 (LOCKED STAFF CONSOLE: ROLES, REWARDS QUEUE, HYBRID BOUNTIES, MUSIC & ENGINE)
 function renderModuleStaff() {
   const es = state.lang === "es";
   const cfg = getEffectiveConfig();
@@ -1258,6 +1266,70 @@ function renderModuleStaff() {
         `}
         <div id="bountyApproveFeedback" class="feedback-box"></div>
       </div>
+    </div>
+
+    <!-- PROFILE MUSIC REQUESTS QUEUE -->
+    <div class="lab-card paper">
+      <div class="kicker">${es ? "SOLICITUDES DE MÚSICA DE PERFIL (YOUTUBE → AUDIO)" : "PROFILE MUSIC REQUESTS (YOUTUBE → AUDIO)"} (${state.musicRequests.length})</div>
+      <p class="field-hint">
+        ${es
+          ? "Sube el .mp3 a membrana/assets/music/ y pega la ruta relativa al perfil (ej. ../assets/music/tema.mp3) antes de aprobar."
+          : "Upload the .mp3 to membrana/assets/music/ and paste the path relative to the profile (e.g. ../assets/music/track.mp3) before approving."}
+      </p>
+      ${state.musicRequests.length ? `
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          ${state.musicRequests.map(req => {
+            const pl = req.players || {};
+            const dateStr = req.created_at ? new Date(req.created_at).toLocaleDateString() : "";
+            return `
+              <div class="staff-assign-row" style="flex-direction:column; align-items:stretch; gap:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                  <div>
+                    <strong style="font-size:11.5px;">
+                      ${esc(pl.riot_name || "Jugador")}${pl.riot_tag ? `#${esc(pl.riot_tag)}` : ""}
+                      ${pl.discord_username ? ` · @${esc(pl.discord_username)}` : ""}
+                    </strong>
+                    <div style="font-size:10px; color:var(--ink-muted);">
+                      ${req.requested_title ? `${esc(req.requested_title)} · ` : ""}${esc(dateStr)}
+                    </div>
+                  </div>
+                  <a href="${esc(req.youtube_url)}" target="_blank" rel="noopener noreferrer" class="btn-brutal outline sm">
+                    [ ABRIR YOUTUBE ↗ ]
+                  </a>
+                </div>
+                <div style="display:grid; grid-template-columns:1.3fr 1fr auto auto; gap:6px; align-items:center;">
+                  <input
+                    type="text"
+                    class="lab-input"
+                    data-music-url="${esc(req.id)}"
+                    placeholder="../assets/music/archivo.mp3"
+                    style="padding:6px 8px; font-size:11px;"
+                  />
+                  <input
+                    type="text"
+                    class="lab-input"
+                    data-music-title="${esc(req.id)}"
+                    value="${esc(req.requested_title || "")}"
+                    placeholder="${es ? "Título final" : "Final title"}"
+                    style="padding:6px 8px; font-size:11px;"
+                  />
+                  <button type="button" class="btn-brutal sm" data-approve-music="${esc(req.id)}">
+                    ${es ? "[ APROBAR ]" : "[ APPROVE ]"}
+                  </button>
+                  <button type="button" class="btn-brutal outline sm" data-reject-music="${esc(req.id)}">
+                    ${es ? "[ RECHAZAR ]" : "[ REJECT ]"}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      ` : `
+        <div style="font-size:11.5px; color:var(--ink-muted);">
+          ${es ? "No hay solicitudes de música pendientes." : "No pending music requests."}
+        </div>
+      `}
+      <div id="musicRequestsFeedback" class="feedback-box"></div>
     </div>
 
     <!-- SYNC TRIGGER & CONNECTION OVERRIDES -->
@@ -1639,6 +1711,77 @@ function bindModuleEvents(route) {
           btn.disabled = false;
           fb.className = "feedback-box show error";
           fb.textContent = data?.error || error?.message || "No se pudo aprobar el contrato.";
+          return;
+        }
+
+        await loadStaffConsoleData();
+        renderCurrentView();
+      });
+    });
+
+    // Aprobar solicitud de música de perfil
+    document.querySelectorAll("[data-approve-music]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!supabaseClient) return;
+        const reqId = btn.getAttribute("data-approve-music");
+        const fb = document.getElementById("musicRequestsFeedback");
+        const urlInput = document.querySelector(`[data-music-url="${CSS.escape(reqId)}"]`);
+        const titleInput = document.querySelector(`[data-music-title="${CSS.escape(reqId)}"]`);
+
+        const audioUrl = (urlInput?.value || "").trim();
+        const title = (titleInput?.value || "").trim();
+
+        if (!audioUrl) {
+          fb.className = "feedback-box show error";
+          fb.textContent = "Pega la ruta del archivo de audio (ej. ../assets/music/tema.mp3) antes de aprobar.";
+          urlInput?.focus();
+          return;
+        }
+
+        btn.disabled = true;
+        fb.className = "feedback-box show";
+        fb.textContent = "Aprobando canción...";
+
+        const { data, error } = await supabaseClient.rpc("staff_resolve_music_request", {
+          p_request_id: reqId,
+          p_approve: true,
+          p_audio_url: audioUrl,
+          p_title: title || null
+        });
+
+        if (error || !data?.ok) {
+          btn.disabled = false;
+          fb.className = "feedback-box show error";
+          fb.textContent = data?.error || error?.message || "No se pudo aprobar la canción.";
+          return;
+        }
+
+        await loadData();
+        await loadStaffConsoleData();
+        renderCurrentView();
+      });
+    });
+
+    // Rechazar solicitud de música de perfil
+    document.querySelectorAll("[data-reject-music]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!supabaseClient) return;
+        if (!confirm("¿Rechazar esta solicitud de música?")) return;
+        const reqId = btn.getAttribute("data-reject-music");
+        const fb = document.getElementById("musicRequestsFeedback");
+        btn.disabled = true;
+
+        const { data, error } = await supabaseClient.rpc("staff_resolve_music_request", {
+          p_request_id: reqId,
+          p_approve: false,
+          p_audio_url: null,
+          p_title: null
+        });
+
+        if (error || !data?.ok) {
+          btn.disabled = false;
+          fb.className = "feedback-box show error";
+          fb.textContent = data?.error || error?.message || "No se pudo rechazar la solicitud.";
           return;
         }
 
