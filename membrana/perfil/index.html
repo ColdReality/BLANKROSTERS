@@ -183,16 +183,22 @@
       transform: translateX(-50%);
     }
 
-    .nav-select {
+    .nav-my-profile {
+      display: none;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       border: 1px solid var(--border);
+      padding: 4px 10px;
+      background: var(--ink);
+      color: var(--white);
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .nav-my-profile:hover {
       background: var(--white);
       color: var(--ink);
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      outline: none;
-      max-width: 195px;
-      cursor: pointer;
     }
 
     .nav-lang-btn {
@@ -290,31 +296,6 @@
       font-size: 11px;
       font-weight: 700;
       color: var(--ink-muted);
-    }
-
-    .index-arrows {
-      display: flex;
-      gap: 6px;
-      margin-top: 2px;
-    }
-
-    .arrow-btn {
-      width: 26px;
-      height: 26px;
-      border: 1px solid var(--border);
-      background: var(--white);
-      color: var(--ink);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 700;
-      transition: background 0.14s ease, color 0.14s ease;
-    }
-
-    .arrow-btn:hover {
-      background: var(--ink);
-      color: var(--white);
     }
 
     /* Angled Editorial Champion Artwork Frame */
@@ -445,6 +426,32 @@
       justify-content: center;
       gap: 18px;
       padding: 12px 0 8px;
+    }
+
+    /* Empty / Private Access Notice */
+    .empty-profile-box {
+      border: 1px solid var(--border);
+      background: var(--paper);
+      padding: 26px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 480px;
+    }
+
+    .empty-profile-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 26px;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+
+    .empty-profile-desc {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.6;
     }
 
     /* Top Micro-Row (••• / #Pos DIVISION · ROLE / ★★★★★) */
@@ -1652,9 +1659,7 @@
         <a href="../#roster" class="nav-item" data-i18n="navRosters">Rosters</a>
         <span class="nav-item active" data-i18n="navProfile">Perfil</span>
 
-        <select class="nav-select" id="playerSelect" aria-label="Select Player">
-          <option value="">Cargando...</option>
-        </select>
+        <a href="./" class="nav-my-profile" id="myProfileNavBtn" data-i18n="navMyProfile">MI PERFIL</a>
 
         <button type="button" class="nav-lang-btn" id="langToggleBtn">ES / EN</button>
 
@@ -1673,12 +1678,8 @@
         <div class="index-rail">
           <div class="index-bar"></div>
           <div class="index-counter">
-            <span class="index-current" id="idxCurrent">01</span>
-            <span class="index-total" id="idxTotal">/01</span>
-          </div>
-          <div class="index-arrows">
-            <button type="button" class="arrow-btn" id="prevPlayerBtn" aria-label="Jugador anterior">←</button>
-            <button type="button" class="arrow-btn" id="nextPlayerBtn" aria-label="Siguiente jugador">→</button>
+            <span class="index-current" id="idxCurrent">—</span>
+            <span class="index-total" id="idxTotal"></span>
           </div>
         </div>
 
@@ -1807,7 +1808,7 @@
     };
 
     /* ==========================================================================
-       1. CONSTANTS, RANK SCALE & DEMO FALLBACK
+       1. CONSTANTS & RANK SCALE
        ========================================================================== */
     const RANK_TIERS = [
       { rank: "E", min: 0, max: 500, stars: 1 },
@@ -1870,58 +1871,13 @@
       "leblanc": "Leblanc"
     };
 
-    const DEMO_PLAYERS = [
-      {
-        id: "demo-flugel",
-        user_id: null,
-        discord_username: "flugel",
-        avatar_url: null,
-        riot_name: "ƒlugel",
-        riot_tag: "BLANK",
-        division: "BLANK",
-        role: "MID",
-        champion_pool: ["Diana", "Vex", "Aurora", "Neeko"],
-        xp: 0,
-        membrana_rank: "E",
-        lol_rank: "PLATINUM III",
-        winrate: 62,
-        summoner_level: 318,
-        win_streak: 3,
-        active: true,
-        hextech_fragments: 0,
-        skin_fragments: 0,
-        reroll_tokens: 0,
-        equipped_title: null,
-        equipped_frame: null,
-        recent_matches: [
-          { champion: "Diana", win: true, kills: 11, deaths: 3, assists: 8, cs_min: 8.1, duration: "29m" },
-          { champion: "Vex", win: true, kills: 8, deaths: 2, assists: 10, cs_min: 7.9, duration: "26m" },
-          { champion: "Aurora", win: true, kills: 9, deaths: 4, assists: 7, cs_min: 7.6, duration: "31m" },
-          { champion: "Neeko", win: false, kills: 4, deaths: 6, assists: 9, cs_min: 7.1, duration: "34m" },
-          { champion: "Diana", win: true, kills: 12, deaths: 2, assists: 5, cs_min: 8.4, duration: "24m" }
-        ]
-      }
-    ];
-
-    const DEMO_QUESTS = [
-      {
-        id: "demo-q1",
-        player_id: "demo-flugel",
-        title: "PRECISIÓN DE FARMEO: Alcanza 7.8+ CS/min en 3 partidas",
-        metric: "cs_min",
-        required_matches: 3,
-        current_progress: 0,
-        xp_reward: 150,
-        status: "ACTIVE"
-      }
-    ];
-
     const I18N = {
       es: {
         navHome: "Inicio",
         navQuests: "Misiones",
         navRosters: "Rosters",
         navProfile: "Perfil",
+        navMyProfile: "MI PERFIL",
         winrate: "WINRATE",
         level: "NIVEL",
         champion: "CAMPEÓN",
@@ -1935,13 +1891,20 @@
         matches: "PARTIDAS",
         rankLabel: "RANGO",
         weeklyContract: "CONTRATO SEMANAL",
-        lootRoom: "SALA DE BOTÍN"
+        lootRoom: "SALA DE BOTÍN",
+        noSessionTitle: "ACCESO A PERFIL",
+        noSessionDesc: "Inicia sesión con Discord desde el Inicio para abrir tu perfil personal, o selecciona a un jugador directamente desde el Ranking.",
+        notFoundTitle: "PERFIL NO ENCONTRADO",
+        notFoundDesc: "No encontramos un jugador activo vinculado a este enlace o a tu cuenta actual.",
+        goHome: "IR AL INICIO",
+        goRanking: "VER RANKING"
       },
       en: {
         navHome: "Home",
         navQuests: "Quests",
         navRosters: "Rosters",
         navProfile: "Profile",
+        navMyProfile: "MY PROFILE",
         winrate: "WINRATE",
         level: "LEVEL",
         champion: "CHAMPION",
@@ -1955,21 +1918,28 @@
         matches: "MATCHES",
         rankLabel: "RANK",
         weeklyContract: "WEEKLY CONTRACT",
-        lootRoom: "LOOT ROOM"
+        lootRoom: "LOOT ROOM",
+        noSessionTitle: "PROFILE ACCESS",
+        noSessionDesc: "Sign in with Discord from Home to view your personal profile, or select any player directly from the Ranking.",
+        notFoundTitle: "PROFILE NOT FOUND",
+        notFoundDesc: "We couldn't find an active player linked to this link or your current account.",
+        goHome: "GO TO HOME",
+        goRanking: "VIEW RANKING"
       }
     };
 
     /* ==========================================================================
-       2. APPLICATION STATE & DATA DRAGON RESOLVER
+       2. APPLICATION STATE & HELPERS
        ========================================================================== */
     const state = {
       lang: "es",
-      isDemo: false,
       sb: null,
-      players: [],
-      quests: [],
       session: null,
-      selectedIndex: 0,
+      player: null,
+      activeQuest: null,
+      rankPos: 0,
+      rankTotal: 0,
+      emptyReason: null, // "no_session" | "not_found"
       previewChampion: null,
       ddVersion: "15.1.1",
       ddChampions: {},
@@ -2006,9 +1976,12 @@
       return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
     }
 
+    function isStaffPlayer(player) {
+      return String(player?.division || "").trim().toUpperCase() === "STAFF";
+    }
+
     function isProfileOwner(player) {
       return Boolean(
-        !state.isDemo &&
         state.session?.user &&
         player &&
         player.user_id &&
@@ -2017,8 +1990,9 @@
     }
 
     function getEloGateNotice(player) {
-      const xp = Number(player?.xp) || 0;
-      const rank = String(player?.membrana_rank || "E").toUpperCase();
+      if (!player || isStaffPlayer(player)) return null;
+      const xp = Number(player.xp) || 0;
+      const rank = String(player.membrana_rank || "E").toUpperCase();
       if (xp >= 9000 && rank !== "S") return "ASCENSO A S EN ESPERA · REQUIERE GM / CHALLENGER";
       if (xp >= 5500 && !["A", "S"].includes(rank)) return "ASCENSO A A EN ESPERA · REQUIERE MASTER";
       if (xp >= 3000 && !["B", "A", "S"].includes(rank)) return "ASCENSO A B EN ESPERA · REQUIERE DIAMANTE IV";
@@ -2145,7 +2119,7 @@
     }
 
     /* ==========================================================================
-       4. DATA LOADING, OWNER PERSONAL DATA & URL PARAMETER RESOLUTION
+       4. INDIVIDUAL PROFILE LOADING (BY URL PARAM OR DISCORD SESSION)
        ========================================================================== */
     async function loadProfileData() {
       const lsUrl = (localStorage.getItem("membrana_sb_url") || "").trim();
@@ -2160,75 +2134,112 @@
         });
         state.sb = client;
 
-        const [sessionRes, playersRes, questsRes] = await Promise.all([
-          client.auth.getSession(),
-          client
+        const sessionRes = await client.auth.getSession();
+        state.session = sessionRes?.data?.session || null;
+
+        const params = new URLSearchParams(window.location.search);
+        const qPlayer = (params.get("player") || params.get("id") || "").trim();
+        const qRiot = (params.get("riot") || "").trim();
+
+        let targetPlayer = null;
+
+        if (qPlayer) {
+          const { data } = await client
             .from("players")
             .select("*")
+            .eq("id", qPlayer)
             .eq("active", true)
-            .neq("division", "Staff")
+            .maybeSingle();
+          targetPlayer = data || null;
+        } else if (qRiot) {
+          const dashIdx = qRiot.lastIndexOf("-");
+          if (dashIdx > 0) {
+            const rName = qRiot.slice(0, dashIdx);
+            const rTag = qRiot.slice(dashIdx + 1);
+            const { data } = await client
+              .from("players")
+              .select("*")
+              .eq("active", true)
+              .ilike("riot_name", rName)
+              .ilike("riot_tag", rTag)
+              .maybeSingle();
+            targetPlayer = data || null;
+          }
+        } else if (state.session?.user) {
+          // Entrada directa a /perfil/: carga el perfil del usuario logueado (incluye Staff)
+          const { data } = await client
+            .from("players")
+            .select("*")
+            .eq("user_id", state.session.user.id)
+            .eq("active", true)
+            .maybeSingle();
+          targetPlayer = data || null;
+        } else {
+          state.player = null;
+          state.emptyReason = "no_session";
+          return;
+        }
+
+        if (!targetPlayer) {
+          state.player = null;
+          state.emptyReason = "not_found";
+          return;
+        }
+
+        state.player = targetPlayer;
+        state.emptyReason = null;
+
+        // Consulta ligera: posición real en ranking (sin Staff) + misión activa del jugador
+        const [rankingRes, questRes] = await Promise.all([
+          client
+            .from("players")
+            .select("id, division")
+            .eq("active", true)
             .order("xp", { ascending: false }),
-          client.from("quests").select("*").eq("status", "ACTIVE")
+          client
+            .from("quests")
+            .select("*")
+            .eq("player_id", targetPlayer.id)
+            .eq("status", "ACTIVE")
+            .limit(1)
         ]);
 
-        if (playersRes.error) throw playersRes.error;
-        state.session = sessionRes?.data?.session || null;
-        state.players = Array.isArray(playersRes.data) && playersRes.data.length ? playersRes.data : [];
-        state.quests = Array.isArray(questsRes?.data) ? questsRes.data : [];
-        state.isDemo = false;
+        const competitiveRows = (rankingRes?.data || []).filter(
+          r => String(r.division || "").trim().toUpperCase() !== "STAFF"
+        );
+        state.rankTotal = competitiveRows.length;
+        state.rankPos = isStaffPlayer(targetPlayer)
+          ? 0
+          : (competitiveRows.findIndex(r => String(r.id) === String(targetPlayer.id)) + 1);
+
+        state.activeQuest = questRes?.data?.[0] || null;
+
+        await loadOwnerExtras();
       } catch (err) {
-        console.error("Profile load fallback:", err);
-        state.isDemo = true;
-        state.players = DEMO_PLAYERS;
-        state.quests = DEMO_QUESTS;
+        console.error("Profile load error:", err);
+        state.player = null;
+        state.emptyReason = "not_found";
       }
-
-      resolveInitialPlayer();
-      await loadOwnerExtras();
-    }
-
-    function resolveInitialPlayer() {
-      if (!state.players.length) {
-        state.selectedIndex = 0;
-        return;
-      }
-      const params = new URLSearchParams(window.location.search);
-      const qPlayer = params.get("player");
-      const qRiot = params.get("riot");
-
-      if (qPlayer) {
-        const idx = state.players.findIndex(p => String(p.id) === qPlayer);
-        if (idx >= 0) {
-          state.selectedIndex = idx;
-          return;
-        }
-      }
-
-      if (qRiot) {
-        const target = qRiot.toLowerCase();
-        const idx = state.players.findIndex(p => `${p.riot_name}-${p.riot_tag}`.toLowerCase() === target);
-        if (idx >= 0) {
-          state.selectedIndex = idx;
-          return;
-        }
-      }
-
-      if (state.session?.user) {
-        const idx = state.players.findIndex(p => p.user_id === state.session.user.id);
-        if (idx >= 0) {
-          state.selectedIndex = idx;
-          return;
-        }
-      }
-
-      state.selectedIndex = 0;
     }
 
     async function loadOwnerExtras() {
-      const player = state.players[state.selectedIndex];
+      const player = state.player;
       if (!state.sb || !isProfileOwner(player)) {
         state.ownerBounty = null;
         state.ownerCosmetics = [];
+        return;
+      }
+
+      const cosmeticsPromise = state.sb
+        .from("player_cosmetics")
+        .select("*")
+        .eq("player_id", player.id)
+        .order("unlocked_at", { ascending: false });
+
+      if (isStaffPlayer(player)) {
+        const cosmeticsRes = await cosmeticsPromise;
+        state.ownerBounty = null;
+        state.ownerCosmetics = Array.isArray(cosmeticsRes?.data) ? cosmeticsRes.data : [];
         return;
       }
 
@@ -2240,11 +2251,7 @@
           .eq("player_id", player.id)
           .eq("week_key", weekKey)
           .limit(1),
-        state.sb
-          .from("player_cosmetics")
-          .select("*")
-          .eq("player_id", player.id)
-          .order("unlocked_at", { ascending: false })
+        cosmeticsPromise
       ]);
 
       state.ownerBounty = bountyRes?.data?.[0] || null;
@@ -2252,15 +2259,14 @@
     }
 
     async function refreshCurrentOwnerPlayer() {
-      const player = state.players[state.selectedIndex];
-      if (!state.sb || !player) return;
+      if (!state.sb || !state.player) return;
       const { data: fresh } = await state.sb
         .from("players")
         .select("*")
-        .eq("id", player.id)
+        .eq("id", state.player.id)
         .single();
       if (fresh) {
-        state.players[state.selectedIndex] = fresh;
+        state.player = fresh;
       }
       await loadOwnerExtras();
       renderAll();
@@ -2302,27 +2308,51 @@
         if (dict[k]) el.textContent = dict[k];
       });
 
-      const selectEl = document.getElementById("playerSelect");
-      if (!state.players.length) {
-        selectEl.innerHTML = `<option value="">—</option>`;
-        document.getElementById("infoCol").innerHTML = `<div style="padding:20px; border:1px solid var(--border);">No hay jugadores activos registrados.</div>`;
+      const myProfileBtn = document.getElementById("myProfileNavBtn");
+      const player = state.player;
+
+      // Muestra "MI PERFIL" si estás logueado y estás visitando el perfil de otro jugador
+      if (myProfileBtn) {
+        const viewingOther = Boolean(state.session?.user && player && !isProfileOwner(player));
+        myProfileBtn.style.display = viewingOther ? "inline-flex" : "none";
+      }
+
+      // Estado vacío (sin sesión o perfil no encontrado)
+      if (!player) {
+        const isNoSession = state.emptyReason === "no_session";
+        document.getElementById("idxCurrent").textContent = "00";
+        document.getElementById("idxTotal").textContent = "// BLANK";
+        document.getElementById("champStage")?.removeAttribute("data-frame");
+        document.getElementById("champFrame").innerHTML = `<div class="champ-fallback">MEMBRANA // BLANK</div>`;
+        document.getElementById("champCaptionName").textContent = "MEMBRANA";
+        document.getElementById("champCaptionRole").textContent = "SYSTEM";
+
+        document.getElementById("infoCol").innerHTML = `
+          <div class="empty-profile-box">
+            <div class="three-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <h1 class="empty-profile-title">${esc(isNoSession ? dict.noSessionTitle : dict.notFoundTitle)}</h1>
+            <p class="empty-profile-desc">${esc(isNoSession ? dict.noSessionDesc : dict.notFoundDesc)}</p>
+            <div class="action-row">
+              <a href="../" class="pill-solid">${esc(dict.goHome)}</a>
+              <a href="../#roster" class="pill-outline pill-outline-btn">${esc(dict.goRanking)}</a>
+            </div>
+          </div>
+        `;
         return;
       }
 
-      selectEl.innerHTML = state.players.map((p, i) => `
-        <option value="${i}" ${i === state.selectedIndex ? "selected" : ""}>
-          ${esc(p.riot_name)}#${esc(p.riot_tag)}
-        </option>
-      `).join("");
-
-      const player = state.players[state.selectedIndex] || state.players[0];
       const owner = isProfileOwner(player);
-      const total = state.players.length;
-      const posStr = String(state.selectedIndex + 1).padStart(2, "0");
-      const totStr = String(total).padStart(2, "0");
+      const staffProfile = isStaffPlayer(player);
+      const posStr = state.rankPos > 0 ? String(state.rankPos).padStart(2, "0") : "—";
+      const totStr = String(Math.max(1, state.rankTotal)).padStart(2, "0");
 
-      document.getElementById("idxCurrent").textContent = posStr;
-      document.getElementById("idxTotal").textContent = `/${totStr}`;
+      if (staffProfile) {
+        document.getElementById("idxCurrent").textContent = "STF";
+        document.getElementById("idxTotal").textContent = "// BLANK";
+      } else {
+        document.getElementById("idxCurrent").textContent = posStr;
+        document.getElementById("idxTotal").textContent = `/${totStr}`;
+      }
 
       const pool = Array.isArray(player.champion_pool) ? player.champion_pool.filter(Boolean) : [];
       const primaryChamp = pool[0] || "Diana";
@@ -2338,13 +2368,18 @@
       const winrate = computeWinrate(player);
       const level = computeLevel(player);
       const streak = computeWinStreak(player);
-      const activeQuest = state.quests.find(q => q.player_id === player.id && q.status === "ACTIVE");
+      const activeQuest = state.activeQuest;
       const matches = getRecentMatches(player);
-      const bountyNeedsAttention = owner && (!state.ownerBounty || state.ownerBounty.status === "COMPLETED");
+      const canUseBounties = owner && !staffProfile;
+      const bountyNeedsAttention = canUseBounties && (!state.ownerBounty || state.ownerBounty.status === "COMPLETED");
 
       const starsHtml = Array.from({ length: 5 }, (_, i) =>
         `<span class="${i < rankInfo.stars ? "" : "star-empty"}">★</span>`
       ).join("") + (rankInfo.rank === "S" ? `<span class="s-class-badge">S-CLASS</span>` : "");
+
+      const microDivisionLabel = staffProfile
+        ? `STAFF · ${esc(player.role || "OPERATIONS")}`
+        : `#${posStr} ${esc(player.division || "BLANK")} · ${esc(player.role || "FLEX")}`;
 
       const historyCardsHtml = matches.length
         ? matches.map(m => {
@@ -2385,7 +2420,7 @@
         <div class="identity-top">
           <div class="three-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="rank-micro-row">
-            <span>#${posStr} ${esc(player.division || "BLANK")} · ${esc(player.role || "FLEX")}</span>
+            <span>${microDivisionLabel}</span>
             ${player.equipped_title ? `<span class="equipped-title-badge">«${esc(player.equipped_title)}»</span>` : ""}
             <span class="star-tier" aria-label="Rank ${esc(rankInfo.rank)}">${starsHtml}</span>
           </div>
@@ -2411,11 +2446,13 @@
             <span>LEAGUEOFGRAPHS</span>
           </a>
           <span class="pill-outline">✓ ${esc(dict.rankLabel)} ${esc(rankInfo.rank)} · ${Number(player.xp) || 0} XP</span>
-          ${owner ? `
+          ${canUseBounties ? `
             <button type="button" class="pill-outline pill-outline-btn" id="openSystemQuestBtn">
               ${bountyNeedsAttention ? `<span class="pill-alert-dot" aria-hidden="true"></span>` : ""}
               <span>${esc(dict.weeklyContract)}</span>
             </button>
+          ` : ""}
+          ${owner ? `
             <button type="button" class="pill-outline pill-outline-btn" id="openLootRoomBtn">
               <span>${esc(dict.lootRoom)}</span>
             </button>
@@ -2481,7 +2518,7 @@
         </div>
 
         <!-- Compact Active Quest Strip -->
-        ${activeQuest ? `
+        ${activeQuest && !staffProfile ? `
           <div class="quest-strip">
             <div class="quest-strip-top">
               <span class="metric-label" style="margin:0;">${esc(dict.activeQuest)} · ${activeQuest.current_progress}/${activeQuest.required_matches} ${esc(dict.matches)}</span>
@@ -2558,7 +2595,7 @@
     }
 
     /* ==========================================================================
-       6. TARJETA HOLOGRÁFICA DE CONTRATO SEMANAL (SOLO DUEÑO DEL PERFIL)
+       6. TARJETA HOLOGRÁFICA DE CONTRATO SEMANAL (SOLO DUEÑO COMPETITIVO)
        ========================================================================== */
     function openSystemQuestModal() {
       const overlay = document.getElementById("sysQuestOverlay");
@@ -2578,8 +2615,8 @@
     function renderSystemQuestCard() {
       const overlay = document.getElementById("sysQuestOverlay");
       const content = document.getElementById("sysQuestContent");
-      const player = state.players[state.selectedIndex];
-      if (!overlay || !content || !player || !isProfileOwner(player)) return;
+      const player = state.player;
+      if (!overlay || !content || !player || !isProfileOwner(player) || isStaffPlayer(player)) return;
 
       const playerRank = String(player.membrana_rank || "E").toUpperCase();
       const b = state.ownerBounty;
@@ -2717,7 +2754,7 @@
     }
 
     async function handleAcceptSystemQuest() {
-      const player = state.players[state.selectedIndex];
+      const player = state.player;
       if (!state.sb || !player || state.busyAction) return;
       state.busyAction = true;
       setSystemFeedback("");
@@ -2733,7 +2770,7 @@
     }
 
     async function handleSystemReroll() {
-      const player = state.players[state.selectedIndex];
+      const player = state.player;
       if (!state.sb || !player || state.busyAction) return;
       if (!confirm("¿Usar 1 Token de Reroll para cambiar tu contrato semanal?")) return;
 
@@ -2751,7 +2788,7 @@
     }
 
     async function handleRevealSystemReward(bountyId) {
-      const player = state.players[state.selectedIndex];
+      const player = state.player;
       if (!state.sb || !player || state.busyAction) return;
       state.busyAction = true;
       setSystemFeedback("");
@@ -2795,7 +2832,7 @@
     }
 
     function renderLootRoom() {
-      const player = state.players[state.selectedIndex];
+      const player = state.player;
       if (!player || !isProfileOwner(player)) return;
 
       const hex = Number(player.hextech_fragments) || 0;
@@ -2849,7 +2886,7 @@
     }
 
     async function handleRedeemFragment(type) {
-      const player = state.players[state.selectedIndex];
+      const player = state.player;
       if (!state.sb || !player || state.busyAction) return;
 
       const label = type === "SKIN" ? "1 Skin de 1350 RP" : "1 Orbe o Cofre + Llave Hextech";
@@ -2873,7 +2910,7 @@
     }
 
     async function handleToggleCosmetic(type, nextValue) {
-      const player = state.players[state.selectedIndex];
+      const player = state.player;
       if (!state.sb || !player || state.busyAction) return;
 
       state.busyAction = true;
@@ -2892,30 +2929,6 @@
     /* ==========================================================================
        8. GLOBAL CONTROLS & BOOTSTRAP
        ========================================================================== */
-    async function selectPlayerByIndex(newIndex) {
-      if (!state.players.length) return;
-      const len = state.players.length;
-      state.selectedIndex = ((newIndex % len) + len) % len;
-      state.previewChampion = null;
-      closeSystemQuestModal();
-      closeLootRoomModal();
-      await loadOwnerExtras();
-      renderAll();
-    }
-
-    document.getElementById("prevPlayerBtn").addEventListener("click", () => {
-      selectPlayerByIndex(state.selectedIndex - 1);
-    });
-
-    document.getElementById("nextPlayerBtn").addEventListener("click", () => {
-      selectPlayerByIndex(state.selectedIndex + 1);
-    });
-
-    document.getElementById("playerSelect").addEventListener("change", (e) => {
-      const idx = Number(e.target.value);
-      if (!Number.isNaN(idx)) selectPlayerByIndex(idx);
-    });
-
     document.getElementById("langToggleBtn").addEventListener("click", () => {
       state.lang = state.lang === "es" ? "en" : "es";
       renderAll();
@@ -2934,29 +2947,24 @@
     document.getElementById("redeemSkinBtn").addEventListener("click", () => handleRedeemFragment("SKIN"));
 
     document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
       const sysOpen = document.getElementById("sysQuestOverlay")?.classList.contains("is-open");
       const lootOpen = document.getElementById("lootRoomOverlay")?.classList.contains("is-open");
-
-      if (e.key === "Escape") {
-        if (sysOpen) closeSystemQuestModal();
-        if (lootOpen) closeLootRoomModal();
-        return;
-      }
-      if (sysOpen || lootOpen) return;
-
-      if (e.key === "ArrowLeft") selectPlayerByIndex(state.selectedIndex - 1);
-      if (e.key === "ArrowRight") selectPlayerByIndex(state.selectedIndex + 1);
+      if (sysOpen) closeSystemQuestModal();
+      if (lootOpen) closeLootRoomModal();
     });
 
     window.onload = async function () {
       await Promise.all([initDataDragon(), loadProfileData()]);
       renderAll();
 
-      // Invoca la tarjeta holográfica una vez si el dueño tiene contrato nuevo o caja lista
-      const current = state.players[state.selectedIndex];
+      // Invoca la tarjeta holográfica una vez si el dueño competitivo tiene contrato nuevo o caja lista
+      const current = state.player;
       if (
         !state.autoOpenedBounty &&
+        current &&
         isProfileOwner(current) &&
+        !isStaffPlayer(current) &&
         (!state.ownerBounty || state.ownerBounty.status === "COMPLETED")
       ) {
         state.autoOpenedBounty = true;
