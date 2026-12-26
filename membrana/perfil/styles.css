@@ -444,6 +444,9 @@ a {
   --stage-pl: clamp(46px, 5vw, 76px);
   --stage-pr: 10px;
   --frame-h: clamp(420px, 66vh, 660px);
+  --frame-clip: polygon(8% 0%, 100% 0%, 92% 100%, 0% 100%);
+  --rim-x: 5px;
+  --rim-y: 5px;
   position: relative;
   isolation: isolate;
   width: 100%;
@@ -455,120 +458,198 @@ a {
   padding-right: var(--stage-pr);
 }
 
-/* Capas estáticas de bordes cosméticos (sin filter: drop-shadow para mantener 60 FPS) */
-.champ-stage[data-frame]:not([data-frame=""])::before,
-.champ-stage[data-frame]:not([data-frame=""])::after {
+/* Base genérica con :where() (especificidad 0) para que NUNCA pise a los marcos específicos */
+:where(.champ-stage[data-frame]:not([data-frame=""]))::before,
+:where(.champ-stage[data-frame]:not([data-frame=""]))::after {
   content: "";
   position: absolute;
   top: 50%;
-  clip-path: polygon(8% 0%, 100% 0%, 92% 100%, 0% 100%);
+  clip-path: var(--frame-clip);
   pointer-events: none;
 }
 
-/* Sombra/bloque desplazado trasero */
-.champ-stage[data-frame]:not([data-frame=""])::before {
+/* Placa trasera / sombra desplazada de respaldo */
+:where(.champ-stage[data-frame]:not([data-frame=""]))::before {
   left: var(--stage-pl);
   right: var(--stage-pr);
   height: var(--frame-h);
   z-index: 0;
-  transform: translate(9px, calc(-50% + 9px));
+  transform: translate(10px, calc(-50% + 10px));
   background: var(--border);
-  opacity: 0.72;
+  opacity: 0.78;
 }
 
-/* Borde exterior de 4 lados siguiendo la diagonal */
-.champ-stage[data-frame]:not([data-frame=""])::after {
-  left: calc(var(--stage-pl) - 4px);
-  right: calc(var(--stage-pr) - 4px);
-  height: calc(var(--frame-h) + 8px);
+/* Borde exterior de respaldo (sigue la silueta exacta de cada marco) */
+:where(.champ-stage[data-frame]:not([data-frame=""]))::after {
+  left: calc(var(--stage-pl) - var(--rim-x));
+  right: calc(var(--stage-pr) - var(--rim-x));
+  height: calc(var(--frame-h) + (var(--rim-y) * 2));
   z-index: 1;
   transform: translateY(-50%);
   background: var(--accent);
 }
 
-/* 1. MARCO OBSIDIANA (Rango D) */
-.champ-stage[data-frame="obsidiana"]::before {
-  background: #09090B;
-  opacity: 0.92;
-  transform: translate(10px, calc(-50% + 10px));
+/* 1. MARCO ECLIPSE (Rango E — Editorial monocromo biselado, sombra invertida a la izquierda) */
+.champ-stage[data-frame="eclipse"] {
+  --frame-clip: polygon(0% 7%, 7% 0%, 100% 0%, 100% 93%, 93% 100%, 0% 100%);
+  --rim-x: 4px;
+  --rim-y: 4px;
 }
-.champ-stage[data-frame="obsidiana"]::after {
-  background: linear-gradient(135deg, #A1A1AA 0%, #27272A 38%, #09090B 66%, #71717A 100%);
-}
-.champ-stage[data-frame="obsidiana"] .champ-frame::before {
-  box-shadow: inset 0 2px 0 rgba(212, 212, 216, 0.55), inset 0 -2px 0 rgba(39, 39, 42, 0.95);
-}
-
-/* 2. MARCO CARMESÍ (Rango B) */
-.champ-stage[data-frame="carmesi"]::before {
-  background: #7F1D1D;
-  opacity: 0.9;
-  transform: translate(9px, calc(-50% + 9px));
-}
-.champ-stage[data-frame="carmesi"]::after {
-  background: linear-gradient(135deg, #FB7185 0%, #E11D48 35%, #881337 70%, #F43F5E 100%);
-}
-.champ-stage[data-frame="carmesi"] .champ-frame::before {
-  box-shadow: inset 0 2px 0 rgba(251, 113, 133, 0.85), inset 0 -2px 0 rgba(159, 18, 57, 0.95);
-}
-
-/* 3. MARCO ECLIPSE (Rango E) */
 .champ-stage[data-frame="eclipse"]::before {
   background: #050507;
-  opacity: 0.88;
-  transform: translate(8px, calc(-50% + 8px));
+  opacity: 0.94;
+  transform: translate(-11px, calc(-50% + 11px));
 }
 .champ-stage[data-frame="eclipse"]::after {
-  background: linear-gradient(135deg, #FFFFFF 0%, #52525B 46%, #18181B 68%, #F4F4F5 100%);
+  background: linear-gradient(135deg, #FFFFFF 0%, #E4E4E7 32%, #27272A 54%, #FFFFFF 100%);
 }
 .champ-stage[data-frame="eclipse"] .champ-frame::before {
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.92), inset 0 -2px 0 rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.95), inset 0 -2px 0 rgba(255, 255, 255, 0.8);
+  background:
+    linear-gradient(to right, #FFFFFF 0 26px, transparent 26px) top 12px left 12px / 48px 2px no-repeat,
+    linear-gradient(to bottom, #FFFFFF 0 26px, transparent 26px) top 12px left 12px / 2px 48px no-repeat,
+    linear-gradient(to left, #FFFFFF 0 26px, transparent 26px) bottom 12px right 12px / 48px 2px no-repeat,
+    linear-gradient(to top, #FFFFFF 0 26px, transparent 26px) bottom 12px right 12px / 2px 48px no-repeat;
 }
 
-/* 4. MARCO ABISMO (Rango C) */
+/* 2. MARCO OBSIDIANA (Rango D — Monolito brutalista con placa carbono rayada) */
+.champ-stage[data-frame="obsidiana"] {
+  --frame-clip: polygon(8% 0%, 100% 0%, 92% 100%, 0% 100%);
+  --rim-x: 6px;
+  --rim-y: 6px;
+}
+.champ-stage[data-frame="obsidiana"]::before {
+  background: repeating-linear-gradient(
+    -45deg,
+    #09090B 0px,
+    #09090B 5px,
+    #3F3F46 5px,
+    #3F3F46 7px
+  );
+  opacity: 0.96;
+  transform: translate(13px, calc(-50% + 13px));
+}
+.champ-stage[data-frame="obsidiana"]::after {
+  background: linear-gradient(135deg, #E4E4E7 0%, #3F3F46 28%, #09090B 56%, #52525B 80%, #D4D4D8 100%);
+}
+.champ-stage[data-frame="obsidiana"] .champ-frame::before {
+  box-shadow:
+    inset 0 3px 0 rgba(228, 228, 231, 0.65),
+    inset 0 -3px 0 rgba(24, 24, 27, 0.95),
+    inset 0 0 0 6px rgba(9, 9, 11, 0.35);
+}
+
+/* 3. MARCO ABISMO (Rango C — Hexágono táctico con rejilla sonar turquesa/cerúleo) */
+.champ-stage[data-frame="abismo"] {
+  --frame-clip: polygon(7% 0%, 94% 0%, 100% 6%, 93% 100%, 6% 100%, 0% 94%);
+  --rim-x: 5px;
+  --rim-y: 5px;
+}
 .champ-stage[data-frame="abismo"]::before {
-  background: #042F2E;
-  opacity: 0.9;
-  transform: translate(9px, calc(-50% + 9px));
+  background:
+    repeating-linear-gradient(90deg, rgba(45, 212, 191, 0.28) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(0deg, rgba(56, 189, 248, 0.24) 0 1px, transparent 1px 14px),
+    #042F2E;
+  opacity: 0.96;
+  transform: translate(12px, calc(-50% + 12px));
 }
 .champ-stage[data-frame="abismo"]::after {
-  background: linear-gradient(135deg, #2DD4BF 0%, #0F766E 42%, #0369A1 76%, #38BDF8 100%);
+  background: linear-gradient(145deg, #5EEAD4 0%, #0D9488 34%, #0369A1 68%, #38BDF8 100%);
 }
 .champ-stage[data-frame="abismo"] .champ-frame::before {
-  box-shadow: inset 0 2px 0 rgba(45, 212, 191, 0.88), inset 0 -2px 0 rgba(56, 189, 248, 0.72);
+  box-shadow: inset 0 3px 0 rgba(94, 234, 212, 0.92), inset 0 -3px 0 rgba(56, 189, 248, 0.9);
+  background:
+    linear-gradient(180deg, rgba(45, 212, 191, 0.22) 0%, transparent 18%),
+    linear-gradient(0deg, rgba(14, 165, 233, 0.26) 0%, transparent 20%);
 }
 
-/* 5. MARCO CIBERNÉTICO (Rango A — doble trazo desplazado cian/magenta) */
+/* 4. MARCO CARMESÍ (Rango B — Corte hoja más agresivo + franjas de peligro rojo/negro) */
+.champ-stage[data-frame="carmesi"] {
+  --frame-clip: polygon(11% 0%, 100% 0%, 89% 100%, 0% 100%);
+  --rim-x: 5px;
+  --rim-y: 5px;
+}
+.champ-stage[data-frame="carmesi"]::before {
+  background: repeating-linear-gradient(
+    -55deg,
+    #B91C1C 0px,
+    #B91C1C 7px,
+    #140407 7px,
+    #140407 14px
+  );
+  opacity: 0.96;
+  transform: translate(13px, calc(-50% + 10px));
+}
+.champ-stage[data-frame="carmesi"]::after {
+  background: linear-gradient(135deg, #FDA4AF 0%, #E11D48 32%, #881337 68%, #FB7185 100%);
+}
+.champ-stage[data-frame="carmesi"] .champ-frame::before {
+  box-shadow: inset 0 3px 0 rgba(253, 164, 175, 0.95), inset 0 -3px 0 rgba(225, 29, 72, 0.95);
+  background:
+    linear-gradient(135deg, rgba(225, 29, 72, 0.34) 0%, transparent 22%),
+    linear-gradient(315deg, rgba(190, 18, 60, 0.34) 0%, transparent 22%);
+}
+
+/* 5. MARCO CIBERNÉTICO (Rango A — Glitch desfasado cian/magenta en opuestos + scanlines) */
+.champ-stage[data-frame="cibernetico"] {
+  --frame-clip: polygon(6% 0%, 100% 0%, 100% 88%, 94% 100%, 0% 100%, 0% 12%);
+  --rim-x: 3px;
+  --rim-y: 3px;
+}
 .champ-stage[data-frame="cibernetico"]::before {
   left: calc(var(--stage-pl) - 2px);
   right: calc(var(--stage-pr) - 2px);
   height: calc(var(--frame-h) + 4px);
-  background: linear-gradient(135deg, #F472B6 0%, #DB2777 60%, #831843 100%);
-  opacity: 0.94;
-  transform: translate(8px, calc(-50% + 7px));
+  background: linear-gradient(135deg, #F472B6 0%, #EC4899 55%, #9D174D 100%);
+  opacity: 0.96;
+  transform: translate(10px, calc(-50% + 8px));
 }
 .champ-stage[data-frame="cibernetico"]::after {
   left: calc(var(--stage-pl) - 2px);
   right: calc(var(--stage-pr) - 2px);
   height: calc(var(--frame-h) + 4px);
   background: linear-gradient(135deg, #67E8F9 0%, #06B6D4 55%, #0284C7 100%);
-  transform: translate(-6px, calc(-50% - 5px));
+  transform: translate(-9px, calc(-50% - 7px));
 }
 .champ-stage[data-frame="cibernetico"] .champ-frame::before {
-  box-shadow: inset 0 2px 0 rgba(34, 211, 238, 0.95), inset 0 -2px 0 rgba(236, 72, 153, 0.95);
+  box-shadow: inset 0 3px 0 rgba(34, 211, 238, 0.98), inset 0 -3px 0 rgba(236, 72, 153, 0.98);
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(34, 211, 238, 0.09) 3px,
+    rgba(34, 211, 238, 0.09) 4px
+  );
 }
 
-/* 6. MARCO ÁUREO (Rango A Raro — dorado editorial) */
+/* 6. MARCO ÁUREO (Rango A Raro — Octágono imperial biselado con oro metálico doble) */
+.champ-stage[data-frame="aurico"] {
+  --frame-clip: polygon(5% 0%, 95% 0%, 100% 5%, 100% 95%, 95% 100%, 5% 100%, 0% 95%, 0% 5%);
+  --rim-x: 6px;
+  --rim-y: 6px;
+}
 .champ-stage[data-frame="aurico"]::before {
-  background: #713F12;
-  opacity: 0.92;
-  transform: translate(10px, calc(-50% + 10px));
+  background: repeating-linear-gradient(
+    45deg,
+    #451A03 0px,
+    #451A03 9px,
+    #92400E 9px,
+    #92400E 11px
+  );
+  opacity: 0.96;
+  transform: translate(12px, calc(-50% + 12px));
 }
 .champ-stage[data-frame="aurico"]::after {
-  background: linear-gradient(135deg, #FEF08A 0%, #D97706 34%, #FDE047 64%, #92400E 100%);
+  background: linear-gradient(135deg, #FEF9C3 0%, #F59E0B 24%, #78350F 48%, #FDE047 74%, #B45309 100%);
 }
 .champ-stage[data-frame="aurico"] .champ-frame::before {
-  box-shadow: inset 0 2px 0 rgba(254, 240, 138, 0.96), inset 0 -2px 0 rgba(217, 119, 6, 0.9);
+  box-shadow:
+    inset 0 3px 0 rgba(254, 249, 195, 0.96),
+    inset 0 -3px 0 rgba(217, 119, 6, 0.95),
+    inset 0 0 0 7px rgba(245, 197, 66, 0.16);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(254, 240, 138, 0.34) 0%, transparent 28%),
+    radial-gradient(circle at 100% 100%, rgba(245, 158, 11, 0.34) 0%, transparent 28%);
 }
 
 .champ-frame {
@@ -577,10 +658,14 @@ a {
   width: 100%;
   height: var(--frame-h);
   background: var(--panel-grey);
-  clip-path: polygon(8% 0%, 100% 0%, 92% 100%, 0% 100%);
+  clip-path: var(--frame-clip);
   overflow: hidden;
   border: 1px solid var(--hairline);
   contain: paint;
+}
+
+.champ-stage[data-frame]:not([data-frame=""]) .champ-frame {
+  border-color: transparent;
 }
 
 .champ-frame::before {
@@ -591,7 +676,8 @@ a {
   pointer-events: none;
 }
 
-[data-theme="challenger"] .champ-frame {
+[data-theme="challenger"] .champ-stage:not([data-frame]) .champ-frame,
+[data-theme="challenger"] .champ-stage[data-frame=""] .champ-frame {
   border-color: rgba(245, 197, 66, 0.45);
 }
 
