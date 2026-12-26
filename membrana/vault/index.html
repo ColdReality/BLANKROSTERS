@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEMBRANA // [LoL Vault] — BLANK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=1" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <!-- Transición de llegada estilo Membrana -->
+  <div class="page-sweep" id="pageSweep" aria-hidden="true">MEMBRANA // [LOL VAULT]</div>
+
+  <div class="vault-shell">
+    <!-- ====================================================================
+         NAVEGACIÓN SUPERIOR (ESTILO MEMBRANA)
+         ==================================================================== -->
+    <header class="top-nav">
+      <a href="../" class="brand-mark" data-sweep-link>
+        <span class="brand-word">MEMBRANA</span>
+        <span class="brand-sub">// [LOL VAULT]</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="../" class="nav-item" data-i18n="navHome" data-sweep-link>Inicio</a>
+        <a href="../#quests" class="nav-item" data-i18n="navQuests" data-sweep-link>Misiones</a>
+        <a href="../#roster" class="nav-item" data-i18n="navRosters" data-sweep-link>Rosters</a>
+        <a href="./" class="nav-item active">[LoL Vault]</a>
+        <a href="../perfil/" class="nav-item" data-i18n="navProfile" data-sweep-link>Perfil</a>
+        <a href="../perfil/" class="nav-my-profile" id="myProfileNavBtn" data-i18n="navMyProfile" data-sweep-link>MI PERFIL</a>
+        <button type="button" class="nav-lang-btn" id="langToggleBtn">ES / EN</button>
+        <a href="../" class="nav-home-icon" title="Volver al póster" aria-label="Volver al inicio" data-sweep-link>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 10.5L12 3l9 7.5" />
+            <path d="M5 9.5V21h14V9.5" />
+          </svg>
+        </a>
+      </nav>
+    </header>
+
+    <!-- ====================================================================
+         CABECERA DEL MÓDULO [LoL Vault] + PESTAÑAS
+         ==================================================================== -->
+    <main class="vault-main">
+      <section class="vault-header">
+        <div class="vault-header-left">
+          <div class="three-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="vault-kicker-row">
+            <span class="vault-kicker" data-i18n="vaultKicker">BLANK ESPORTS // ARCHIVO OPERATIVO</span>
+            <span class="session-pill" id="vaultSessionBadge">SINCRONIZANDO...</span>
+          </div>
+          <h1 class="vault-title">[LoL Vault]</h1>
+          <p class="vault-subtitle" data-i18n="vaultSubtitle">
+            Registro automático de novedades de Membrana, convocatorias oficiales de torneo, postulaciones a Tryouts y bóveda de replays.
+          </p>
+        </div>
+
+        <div class="vault-header-right">
+          <div class="vault-meta-box">
+            <div class="vault-meta-row">
+              <span class="meta-lbl">SISTEMA</span>
+              <span class="meta-val">SUPABASE LIVE</span>
+            </div>
+            <div class="vault-meta-row">
+              <span class="meta-lbl">DIVISIONES</span>
+              <span class="meta-val">4 ACTIVAS</span>
+            </div>
+            <div class="vault-meta-row">
+              <span class="meta-lbl">AUTO-FEED</span>
+              <span class="meta-val"><span class="live-dot"></span>ACTIVO</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BARRA DE PESTAÑAS DEL VAULT -->
+      <div class="vault-tabs" role="tablist" aria-label="Secciones de LoL Vault">
+        <button type="button" class="vault-tab active" role="tab" aria-selected="true" id="tabBtnNews" data-vault-tab="news">
+          <span class="tab-code">[01]</span>
+          <span data-i18n="tabNews">NOVEDADES</span>
+          <span class="tab-count" id="tabCountNews">0</span>
+        </button>
+
+        <button type="button" class="vault-tab" role="tab" aria-selected="false" id="tabBtnTryouts" data-vault-tab="tryouts">
+          <span class="tab-code">[04]</span>
+          <span data-i18n="tabTryouts">TRYOUTS</span>
+          <span class="tab-count" id="tabCountTryouts" style="display:none;">0</span>
+        </button>
+
+        <button type="button" class="vault-tab" role="tab" aria-selected="false" id="tabBtnGallery" data-vault-tab="gallery">
+          <span class="tab-code">[05]</span>
+          <span data-i18n="tabGallery">GALERÍA</span>
+          <span class="tab-count" id="tabCountGallery">0</span>
+        </button>
+      </div>
+
+      <!-- ==================================================================
+           PESTAÑA 1: [01] NOVEDADES (AUTOMÁTICAS + CONVOCATORIAS DE TORNEO)
+           ================================================================== -->
+      <section class="vault-panel active" id="panel-news" role="tabpanel" aria-labelledby="tabBtnNews">
+        <!-- Alerta personal si el jugador conectado fue convocado a un torneo -->
+        <div class="callup-alert-banner" id="myCallupBanner" style="display:none;"></div>
+
+        <div class="panel-toolbar">
+          <div class="filter-row" id="newsFilters">
+            <button type="button" class="filter-btn active" data-news-filter="ALL" data-i18n="filterAll">TODO</button>
+            <button type="button" class="filter-btn" data-news-filter="TOURNAMENT_CALLUP" data-i18n="filterCallups">CONVOCATORIAS</button>
+            <button type="button" class="filter-btn" data-news-filter="RANK_UP" data-i18n="filterRankUp">ASCENSOS</button>
+            <button type="button" class="filter-btn" data-news-filter="QUEST_COMPLETED" data-i18n="filterQuests">MISIONES</button>
+            <button type="button" class="filter-btn" data-news-filter="BOUNTY_COMPLETED" data-i18n="filterBounties">CONTRATOS</button>
+            <button type="button" class="filter-btn" data-news-filter="MENTIONS" id="filterMentionsBtn" style="display:none;" data-i18n="filterMentions">MIS MENCIONES</button>
+          </div>
+
+          <div class="toolbar-actions">
+            <button type="button" class="btn-outline" id="refreshNewsBtn" data-i18n="btnRefresh">↻ ACTUALIZAR</button>
+            <button type="button" class="btn-solid" id="openCallupModalBtn" style="display:none;" data-i18n="btnNewCallup">+ CONVOCAR TORNEO</button>
+          </div>
+        </div>
+
+        <div class="news-layout">
+          <!-- Feed principal -->
+          <div class="news-feed" id="newsFeed">
+            <div class="empty-card">
+              <div class="empty-kicker">// SYNCHRONIZING</div>
+              <div class="empty-title">CARGANDO NOVEDADES...</div>
+            </div>
+          </div>
+
+          <!-- Columna lateral de resumen y estado -->
+          <aside class="vault-sidebar">
+            <div class="side-card">
+              <div class="side-card-head">
+                <span data-i18n="sideTelemetry">TELEMETRÍA DEL FEED</span>
+                <span>LIVE</span>
+              </div>
+              <div class="side-kpis">
+                <div class="side-kpi">
+                  <span class="kpi-lbl" data-i18n="kpiEvents">EVENTOS</span>
+                  <span class="kpi-val" id="kpiTotalNews">0</span>
+                </div>
+                <div class="side-kpi">
+                  <span class="kpi-lbl" data-i18n="kpiCallups">TORNEOS</span>
+                  <span class="kpi-val" id="kpiCallups">0</span>
+                </div>
+                <div class="side-kpi">
+                  <span class="kpi-lbl" data-i18n="kpiPromos">ASCENSOS</span>
+                  <span class="kpi-val" id="kpiRankUps">0</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="side-card">
+              <div class="side-card-head">
+                <span data-i18n="sideDivisions">ESCUADRAS BLANK</span>
+                <span>2026</span>
+              </div>
+              <div class="division-list" id="divisionRosterCounts">
+                <div class="division-row"><span>ECLIPSED</span><span class="div-count">—</span></div>
+                <div class="division-row"><span>KORE</span><span class="div-count">—</span></div>
+                <div class="division-row"><span>LAST KNIGHTS</span><span class="div-count">—</span></div>
+                <div class="division-row"><span>DIVINE SORROW</span><span class="div-count">—</span></div>
+              </div>
+            </div>
+
+            <div class="side-card side-card-dark" id="vaultRoleInfoCard">
+              <div class="side-card-head">
+                <span data-i18n="sideAutoTitle">REGISTRO AUTOMÁTICO</span>
+                <span>01</span>
+              </div>
+              <p class="side-copy" data-i18n="sideAutoDesc">
+                Cada misión completada, contrato semanal cerrado o ascenso de rango en Membrana se publica aquí al instante. Las convocatorias de torneo mencionan directamente a los jugadores citados y el equipo asignado.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           PESTAÑA 2: [04] TRYOUTS
+           ================================================================== -->
+      <section class="vault-panel" id="panel-tryouts" role="tabpanel" aria-labelledby="tabBtnTryouts">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">[CATALOGUE NO. 04 // ENTRY FORM]</span>
+            <h2 class="section-title" data-i18n="tryoutsHeading">TRYOUTS APPLICATION</h2>
+          </div>
+          <span class="section-note" data-i18n="tryoutsNote">EVALUACIÓN DE PERFIL TÉCNICO • RESEÑA EN 48 HORAS</span>
+        </div>
+
+        <div class="tryouts-grid">
+          <!-- Formulario conectado a Supabase -->
+          <form id="tryoutForm" class="brutal-card form-card">
+            <div class="card-head-line">
+              <span class="card-head-title" data-i18n="tryoutFormTitle">// FICHA DE JUGADOR</span>
+              <span class="card-head-sub" data-i18n="requiredFields">* CAMPOS OBLIGATORIOS</span>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field-group">
+                <label class="field-label" for="summonerName">Riot ID (Game Name + #Tag) *</label>
+                <input type="text" id="summonerName" required placeholder="Ej: BLANK Lucky#LAS" class="lab-input" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="peakElo">Peak Elo *</label>
+                <select id="peakElo" required class="lab-select">
+                  <option value="" disabled selected>Selecciona tu Rango</option>
+                  <option value="Challenger 1000+ LP">Challenger 1000+ LP</option>
+                  <option value="Challenger 500-999 LP">Challenger 500-999 LP</option>
+                  <option value="GrandMaster">GrandMaster</option>
+                  <option value="Master 300+ LP">Master 300+ LP</option>
+                  <option value="Master 0-299 LP">Master 0-299 LP</option>
+                  <option value="Diamante I - II">Diamante I - II</option>
+                  <option value="Diamante III - IV">Diamante III - IV</option>
+                  <option value="Esmeralda+">Esmeralda+</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-3">
+              <div class="field-group">
+                <label class="field-label" for="opggUrl">Enlace OP.GG / LeagueOfGraphs *</label>
+                <input type="url" id="opggUrl" required placeholder="https://www.leagueofgraphs.com/..." class="lab-input" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="roleSelect">Rol *</label>
+                <select id="roleSelect" required class="lab-select">
+                  <option value="" disabled selected>Rol</option>
+                  <option value="Coach">HEAD COACH</option>
+                  <option value="Top">TOPLANE</option>
+                  <option value="Jg">JUNGLER</option>
+                  <option value="Mid">MIDLANE</option>
+                  <option value="Adc">BOTLANE (ADC)</option>
+                  <option value="Supp">SUPPORT</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="expSelect">Exp. Competitiva *</label>
+                <select id="expSelect" required class="lab-select">
+                  <option value="" disabled selected>Experiencia</option>
+                  <option value="Tier 1 / Tier 2">Tier 1 / Tier 2</option>
+                  <option value="Torneos abiertos">Torneos abiertos</option>
+                  <option value="SoloQ player">SoloQ player</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field-group">
+                <label class="field-label" for="targetTeamSelect">Escuadra de interés</label>
+                <select id="targetTeamSelect" class="lab-select">
+                  <option value="Evaluación General">Evaluación General (Staff decide)</option>
+                  <option value="BLANK Main">BLANK Main Roster</option>
+                  <option value="Eclipsed">Eclipsed</option>
+                  <option value="Kore">Kore</option>
+                  <option value="Last Knights">Last Knights</option>
+                  <option value="Divine Sorrow">Divine Sorrow</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="discordContact">Usuario de Discord</label>
+                <input type="text" id="discordContact" placeholder="Ej: @usuario" class="lab-input" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="comments">Comentarios / Disponibilidad / Champion Pool</label>
+              <textarea id="comments" rows="3" placeholder="Indica disponibilidad horaria, campeones principales, historial de equipos..." class="lab-textarea"></textarea>
+            </div>
+
+            <div class="feedback-box" id="tryoutFeedback"></div>
+
+            <button type="submit" class="btn-solid btn-full" id="tryoutSubmitBtn">
+              ENVIAR POSTULACIÓN // REGISTRAR FICHA ↗
+            </button>
+          </form>
+
+          <!-- Columna derecha: Requisitos + Última ficha -->
+          <div class="tryouts-aside">
+            <div class="brutal-card card-inverted">
+              <div class="card-head-line">
+                <span class="card-head-title" data-i18n="tryoutReqTitle">REQUISITOS DEL SISTEMA</span>
+                <span>04</span>
+              </div>
+              <ul class="req-list">
+                <li>Master 100+ LP en LAS/LAN (Diamante+ para divisiones Academy).</li>
+                <li>Disponibilidad nocturna para scrims y VOD reviews (19:00 a 23:00).</li>
+                <li>Comunicación asertiva, actitud competitiva y micrófono en óptimo estado.</li>
+                <li>Toda postulación queda registrada en Membrana y es revisada por el Staff.</li>
+              </ul>
+            </div>
+
+            <div class="brutal-card" id="applicationPreviewBox">
+              <div class="card-head-line">
+                <span class="card-head-title">ÚLTIMO REGISTRO</span>
+                <span class="card-head-sub" id="submissionTime">VACÍO</span>
+              </div>
+              <div id="submittedContent" class="preview-empty">
+                Formulario a la espera de datos.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Historial de postulaciones (Staff ve todas con control de estado; jugador ve las suyas) -->
+        <div class="tryout-records-section" id="tryoutApplicationsSection" style="display:none;">
+          <div class="section-head compact">
+            <div>
+              <span class="section-kicker" id="tryoutListKicker">// BASE DE DATOS MEMBRANA</span>
+              <h3 class="section-title-sm" id="tryoutListHeading">POSTULACIONES REGISTRADAS</h3>
+            </div>
+            <div class="filter-row" id="tryoutStatusFilters" style="display:none;">
+              <button type="button" class="filter-btn active" data-tryout-filter="ALL">TODAS</button>
+              <button type="button" class="filter-btn" data-tryout-filter="PENDING">PENDIENTES</button>
+              <button type="button" class="filter-btn" data-tryout-filter="REVIEWING">EN REVISIÓN</button>
+              <button type="button" class="filter-btn" data-tryout-filter="ACCEPTED">ACEPTADAS</button>
+              <button type="button" class="filter-btn" data-tryout-filter="REJECTED">DESCARTADAS</button>
+            </div>
+          </div>
+
+          <div class="tryout-records-list" id="tryoutApplicationsList"></div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           PESTAÑA 3: [05] GALERÍA (BÓVEDA DE REPLAYS)
+           ================================================================== -->
+      <section class="vault-panel" id="panel-gallery" role="tabpanel" aria-labelledby="tabBtnGallery">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">[CATALOGUE NO. 05 // MEDIA VAULT]</span>
+            <h2 class="section-title" data-i18n="galleryHeading">BÓVEDA DE REPLAYS</h2>
+          </div>
+          <span class="section-note">VODS • SCRIM HIGHLIGHTS • PLAY OF THE WEEK</span>
+        </div>
+
+        <div class="panel-toolbar">
+          <div class="filter-row" id="galleryFilters">
+            <button type="button" class="filter-btn active" data-gallery-filter="All">TODOS</button>
+            <button type="button" class="filter-btn" data-gallery-filter="Highlights">HIGHLIGHTS</button>
+            <button type="button" class="filter-btn" data-gallery-filter="Scrim VOD">SCRIM VODS</button>
+            <button type="button" class="filter-btn" data-gallery-filter="Teamfight">TEAMFIGHTS</button>
+          </div>
+
+          <div class="toolbar-actions">
+            <button type="button" class="btn-solid" id="openUploadVideoBtn">+ SUBIR REPLAY ↗</button>
+          </div>
+        </div>
+
+        <div class="video-grid" id="videoGrid">
+          <div class="empty-card col-span-full">
+            <div class="empty-kicker">// MEDIA VAULT</div>
+            <div class="empty-title">CARGANDO REPLAYS...</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ====================================================================
+         PIE LEGAL OBLIGATORIO DE RIOT GAMES
+         ==================================================================== -->
+    <footer class="vault-footer">
+      <div class="footer-brand">BLANK // MEMBRANA [LOL VAULT]</div>
+      <p class="riot-legal">
+        BLANK Membrana isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+      </p>
+    </footer>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 1: CONVOCATORIA DE TORNEO (EXCLUSIVO STAFF / CEO)
+       ====================================================================== -->
+  <div class="vault-overlay" id="callupModalOverlay" aria-hidden="true">
+    <div class="vault-modal vault-modal-wide" role="dialog" aria-modal="true" aria-labelledby="callupModalTitle">
+      <div class="modal-head">
+        <div>
+          <span class="section-kicker">// CONVOCATORIA OFICIAL</span>
+          <h3 class="modal-title" id="callupModalTitle">CONVOCAR JUGADORES A TORNEO</h3>
+        </div>
+        <button type="button" class="btn-outline btn-sm" id="closeCallupModalBtn">[ CERRAR X ]</button>
+      </div>
+
+      <form id="callupForm" class="modal-form">
+        <div class="form-row-2">
+          <div class="field-group">
+            <label class="field-label" for="callupTournament">Torneo / Competencia *</label>
+            <input type="text" id="callupTournament" required placeholder="Ej: Nephyx League II — Jornada 3" class="lab-input" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="callupTeam">Equipo asignado *</label>
+            <select id="callupTeam" required class="lab-select">
+              <option value="Eclipsed">Eclipsed</option>
+              <option value="Kore">Kore</option>
+              <option value="Last Knights">Last Knights</option>
+              <option value="Divine Sorrow">Divine Sorrow</option>
+              <option value="BLANK Main">BLANK Main</option>
+              <option value="BLANK Mix">BLANK Mix</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field-group">
+            <label class="field-label" for="callupDate">Fecha y hora (opcional)</label>
+            <input type="text" id="callupDate" placeholder="Ej: Sábado 28 Dic · 20:00 MX" class="lab-input" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="callupPlayerSearch">Filtrar jugadores</label>
+            <div class="picker-filter-bar">
+              <input type="text" id="callupPlayerSearch" placeholder="Buscar Riot ID o rol..." class="lab-input" />
+              <select id="callupRosterFilter" class="lab-select compact-select">
+                <option value="ALL">Todas</option>
+                <option value="Eclipsed">Eclipsed</option>
+                <option value="Kore">Kore</option>
+                <option value="Last Knights">Last Knights</option>
+                <option value="Divine Sorrow">Divine Sorrow</option>
+                <option value="Staff">Staff</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="picker-label-row">
+            <label class="field-label">Jugadores convocados (se mencionan con enlace a perfil) *</label>
+            <span class="picker-count" id="callupSelectedCount">0 seleccionados</span>
+          </div>
+          <div class="callup-players-grid" id="callupPlayersGrid"></div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="callupNotes">Indicaciones tácticas / Check-in (opcional)</label>
+          <textarea id="callupNotes" rows="2" placeholder="Ej: Check-in 30 min antes en canal de voz. Draft listo en sala táctica." class="lab-textarea"></textarea>
+        </div>
+
+        <div class="feedback-box" id="callupStatusMsg"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" id="cancelCallupBtn">CANCELAR</button>
+          <button type="submit" class="btn-solid" id="callupSubmitBtn">PUBLICAR CONVOCATORIA ↗</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 2: SUBIR REPLAY / HIGHLIGHT ([05] GALERÍA)
+       ====================================================================== -->
+  <div class="vault-overlay" id="uploadVideoModalOverlay" aria-hidden="true">
+    <div class="vault-modal" role="dialog" aria-modal="true" aria-labelledby="uploadVideoModalTitle">
+      <div class="modal-head">
+        <div>
+          <span class="section-kicker">// NEW MEDIA ASSET</span>
+          <h3 class="modal-title" id="uploadVideoModalTitle">SUBIR REPLAY O HIGHLIGHT</h3>
+        </div>
+        <button type="button" class="btn-outline btn-sm" id="closeUploadVideoBtn">[ CERRAR X ]</button>
+      </div>
+
+      <form id="uploadVideoForm" class="modal-form">
+        <div class="field-group">
+          <label class="field-label" for="vidTitle">Título del clip *</label>
+          <input type="text" id="vidTitle" required placeholder="Ej: Pentakill de Diana en Scrim vs..." class="lab-input" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="field-group">
+            <label class="field-label" for="vidCategory">Categoría *</label>
+            <select id="vidCategory" required class="lab-select">
+              <option value="Highlights">Highlights</option>
+              <option value="Scrim VOD">Scrim VOD</option>
+              <option value="Teamfight">Teamfight</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="vidTeam">Escuadra</label>
+            <select id="vidTeam" class="lab-select">
+              <option value="">General / BLANK</option>
+              <option value="Eclipsed">Eclipsed</option>
+              <option value="Kore">Kore</option>
+              <option value="Last Knights">Last Knights</option>
+              <option value="Divine Sorrow">Divine Sorrow</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="vidUploader">Jugador / Autor *</label>
+          <input type="text" id="vidUploader" required placeholder="Ej: ƒlugel#BLANK" class="lab-input" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="vidUrl">Enlace (YouTube o MP4 directo) *</label>
+          <input type="url" id="vidUrl" required placeholder="https://www.youtube.com/watch?v=..." class="lab-input" />
+        </div>
+
+        <div class="feedback-box" id="uploadVideoStatus"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" id="cancelUploadVideoBtn">CANCELAR</button>
+          <button type="submit" class="btn-solid" id="uploadVideoSubmitBtn">PUBLICAR CLIP ↗</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 3: REPRODUCTOR DE VIDEO
+       ====================================================================== -->
+  <div class="vault-overlay" id="videoPlayerModalOverlay" aria-hidden="true">
+    <div class="vault-modal vault-modal-player" role="dialog" aria-modal="true" aria-labelledby="modalVidTitle">
+      <div class="modal-head">
+        <div>
+          <span class="section-kicker" id="modalVidMeta">CATEGORY // TEAM</span>
+          <h3 class="modal-title" id="modalVidTitle">TITLE</h3>
+        </div>
+        <button type="button" class="btn-outline btn-sm" id="closeVideoPlayerBtn">[ CERRAR X ]</button>
+      </div>
+
+      <div class="player-stage" id="playerContainer"></div>
+
+      <div class="player-footer">
+        <div class="player-author" id="modalVidUploader">UPLOADER</div>
+        <div class="player-controls">
+          <button type="button" class="btn-outline btn-sm" id="deleteVideoBtn" style="display:none;">ELIMINAR</button>
+          <button type="button" class="btn-solid btn-sm" id="likeVideoBtn">
+            <span>♥</span>
+            <span id="likeVideoCount">0</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="vault-toast" id="vaultToast" role="status" aria-live="polite">
+    <span>✦</span>
+    <span id="vaultToastText">SYSTEM_SYNC_OK</span>
+  </div>
+
+  <script src="./app.js?v=1"></script>
+</body>
+</html>
