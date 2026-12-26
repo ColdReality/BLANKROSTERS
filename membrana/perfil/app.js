@@ -237,6 +237,11 @@ function isStaffPlayer(player) {
   return Boolean(player.is_staff) || String(player.division || "").trim().toUpperCase() === "STAFF";
 }
 
+function isCeoPlayer(player) {
+  if (!player) return false;
+  return /\bCEO\b/i.test(String(player.staff_role || "").trim());
+}
+
 function isOwner(player) {
   return Boolean(
     state.session?.user &&
@@ -906,6 +911,8 @@ function renderProfile() {
   const p = state.player;
   const owner = isOwner(p);
   const staff = isStaffPlayer(p);
+  const ceo = isCeoPlayer(p);
+  const canUseBountyAndLoot = owner && (!staff || ceo);
   const prog = getRankProgress(p.xp, p.membrana_rank);
   const logUrl = buildLeagueOfGraphsUrl(p);
   const orderedPool = getOrderedPool(p);
@@ -928,7 +935,7 @@ function renderProfile() {
   const region = String(p.region || "LAN").toUpperCase();
   const streak = p.win_streak ?? p.streak ?? 0;
 
-  const hasBountyDot = owner && !staff && (!state.weeklyBounty || state.weeklyBounty.status === "COMPLETED");
+  const hasBountyDot = canUseBountyAndLoot && (!state.weeklyBounty || state.weeklyBounty.status === "COMPLETED");
 
   applyVisualIdentity(p);
   setupMusicPlayer(p);
@@ -971,7 +978,7 @@ function renderProfile() {
       <button type="button" class="icon-square-btn" id="copyLinkBtn" title="${es ? "Copiar enlace de perfil" : "Copy profile link"}" aria-label="Copiar enlace">
         ⧉
       </button>
-      ${owner && !staff ? `
+      ${canUseBountyAndLoot ? `
         <button type="button" class="pill-outline pill-outline-btn" id="openContractBtn">
           ${hasBountyDot ? `<span class="pill-alert-dot"></span>` : ""}
           <span>${es ? "CONTRATO" : "CONTRACT"}</span>
