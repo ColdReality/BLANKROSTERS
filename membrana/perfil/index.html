@@ -15,7 +15,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <!-- Estilos externos -->
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
 </head>
 <body>
   <div id="pageSweep" class="page-sweep" aria-hidden="true">MEMBRANA // PERFIL DE JUGADOR</div>
@@ -29,22 +29,23 @@
 
     <!-- Minimal Floating Top Navigation Bar -->
     <header class="top-nav">
-      <a href="../" class="brand-mark">
+      <a href="../" class="brand-mark" data-sweep-label="MEMBRANA // BLANK">
         <span class="brand-word">MEMBRANA</span>
         <span class="brand-sub">// BLANK</span>
       </a>
 
       <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="../" class="nav-item" data-i18n="navHome">Inicio</a>
-        <a href="../#quests" class="nav-item" data-i18n="navQuests">Misiones</a>
-        <a href="../#roster" class="nav-item" data-i18n="navRosters">Rosters</a>
+        <a href="../" class="nav-item" data-i18n="navHome" data-sweep-label="MEMBRANA // BLANK">Inicio</a>
+        <a href="../#quests" class="nav-item" data-i18n="navQuests" data-sweep-label="MEMBRANA // MISIONES">Misiones</a>
+        <a href="../#roster" class="nav-item" data-i18n="navRosters" data-sweep-label="MEMBRANA // ROSTERS">Rosters</a>
+        <a href="../vault/" class="nav-item" data-sweep-label="MEMBRANA // [LOL VAULT]">[LoL Vault]</a>
         <span class="nav-item active" data-i18n="navProfile">Perfil</span>
 
         <a href="./" class="nav-my-profile" id="myProfileNavBtn" data-i18n="navMyProfile">MI PERFIL</a>
 
         <button type="button" class="nav-lang-btn" id="langToggleBtn">ES / EN</button>
 
-        <a href="../" class="nav-home-icon" title="Inicio" aria-label="Inicio">
+        <a href="../" class="nav-home-icon" title="Inicio" aria-label="Inicio" data-sweep-label="MEMBRANA // BLANK">
           <svg width="17" height="17" viewBox="0 0 20 20" fill="currentColor">
             <path d="M10 2.2L2 8.8V18h5.5v-5.2h5V18H18V8.8L10 2.2z"/>
           </svg>
@@ -352,6 +353,41 @@
   </div>
 
   <!-- Lógica externa -->
-  <script src="./app.js?v=6"></script>
+  <script src="./app.js?v=7"></script>
+
+  <!-- Transición de barrido al navegar hacia [LoL Vault] o Membrana -->
+  <script>
+    (function () {
+      const sweep = document.getElementById("pageSweep");
+      if (!sweep) return;
+
+      document.querySelectorAll("a[data-sweep-label]").forEach((link) => {
+        link.addEventListener("click", (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          const href = link.getAttribute("href");
+          if (!href) return;
+          e.preventDefault();
+          sweep.textContent = link.getAttribute("data-sweep-label") || "MEMBRANA // CARGANDO";
+          sweep.style.animation = "none";
+          sweep.style.visibility = "visible";
+          sweep.style.pointerEvents = "all";
+          sweep.style.transition = "none";
+          sweep.style.transform = "translateX(-100%)";
+          void sweep.offsetWidth;
+          sweep.style.transition = "transform 0.3s cubic-bezier(0.77, 0, 0.175, 1)";
+          sweep.style.transform = "translateX(0)";
+          setTimeout(() => { window.location.href = href; }, 310);
+        });
+      });
+
+      window.addEventListener("pageshow", (e) => {
+        if (e.persisted) {
+          sweep.style.visibility = "hidden";
+          sweep.style.pointerEvents = "none";
+          sweep.style.transform = "translateX(100%)";
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
