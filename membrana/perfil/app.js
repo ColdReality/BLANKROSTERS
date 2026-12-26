@@ -435,7 +435,7 @@ async function loadOwnerExtras() {
   const playerId = state.player.id;
   const weekKey = getCurrentUtcWeekKey();
 
-  const [bountyRes, lootRes, cosmRes, musicRes] = await Promise.all([
+  const [bountyRes, lootRes, cosmRes, musicRes, freshPlayerRes] = await Promise.all([
     client
       .from("player_bounties")
       .select("*, bounty_templates(*)")
@@ -450,14 +450,24 @@ async function loadOwnerExtras() {
     client
       .from("player_cosmetics")
       .select("*")
-      .eq("player_id", playerId),
+      .eq("player_id", playerId)
+      .order("unlocked_at", { ascending: false }),
     client
       .from("music_requests")
       .select("*")
       .eq("player_id", playerId)
       .order("created_at", { ascending: false })
-      .limit(1)
+      .limit(1),
+    client
+      .from("players")
+      .select("hextech_fragments, skin_fragments, reroll_tokens, equipped_title, equipped_frame")
+      .eq("id", playerId)
+      .maybeSingle()
   ]);
+
+  if (!freshPlayerRes.error && freshPlayerRes.data) {
+    Object.assign(state.player, freshPlayerRes.data);
+  }
 
   if (!bountyRes.error) state.weeklyBounty = bountyRes.data?.[0] || null;
 
@@ -574,7 +584,7 @@ function applyVisualIdentity(player, preview = null) {
 
   const theme = preview?.theme ?? player?.profile_theme ?? "editorial";
   const bgUrl = preview?.bgUrl !== undefined ? preview.bgUrl : (player?.profile_bg_url || "");
-  const frame = player?.equipped_frame || "";
+  const frame = String(player?.equipped_frame || "").trim().toLowerCase();
 
   if (shell) shell.setAttribute("data-theme", theme || "editorial");
 
@@ -1139,7 +1149,7 @@ function openSystemQuestModal() {
       <div class="sys-divider"></div>
       <div class="sys-section-label">RECOMPENSA</div>
       <div class="sys-reward-box">
-        <div class="sys-reward-name">${isClaimed ? "Caja Abierta" : `Caja Misteriosa — Rango ${esc(rank)}`}</div>
+        <div class="sys-reward-name">${isClaimed ? esc(b.won_reward_snapshot?.reward_name || "Caja Abierta") : `Caja Misteriosa — Rango ${esc(rank)}`}</div>
         <div class="sys-reward-sub">${isClaimed ? "Recompensa registrada en tu Sala de Botín." : (isCompleted ? "¡Objetivo completo! Lista para abrir." : "Recompensa oculta hasta completar el objetivo.")}</div>
       </div>
       <div class="sys-feedback" id="sysFeedback"></div>
@@ -1213,16 +1223,87 @@ function openLootRoomModal() {
   document.getElementById("lootSkinBar").style.width = `${Math.min(100, Math.round((s / 3) * 100))}%`;
   document.getElementById("redeemSkinBtn").disabled = s < 3;
 
+  const es = state.lang === "es";
   const listEl = document.getElementById("lootCosmeticsList");
   if (state.cosmetics.length) {
-    listEl.innerHTML = state.cosmetics.map(c => {
-      const code = c.cosmetic_code || c.code || c.name;
-      const label = c.label || c.name || code;
-      const equipped = code === state.player.equipped_title || code === state.player.equipped_frame;
-      return `<button type="button" class="cosmetic-chip ${equipped ? "equipped" : ""}" data-cosmetic-id="${esc(c.id || code)}">${esc(label)}</button>`;
+    const eqFrame = String(state.player.equipped_frame || "").trim().toLowerCase();
+    const eqTitleUpper = String(state.player.equipped_title || "").trim().toUpperCase();
+    const eqTitleLower = eqTitleUpper.toLowerCase();
+
+    const sortedCosmetics = [...state.cosmetics].sort((a, b) => {
+      const aFrame = String(a.cosmetic_type || "").toUpperCase() === "FRAME" ? 0 : 1;
+      const bFrame = String(b.cosmetic_type || "").toUpperCase() === "FRAME" ? 0 : 1;
+      return aFrame - bFrame;
+    });
+
+    listEl.innerHTML = sortedCosmetics.map(c => {
+      const key = String(c.cosmetic_key || c.cosmetic_code || c.code || c.name || "").trim();
+      const label = String(c.cosmetic_label || c.label || c.name || key || "Cosmético").trim();
+      const rawType = String(c.cosmetic_type || "").trim().toUpperCase();
+      const isFrame = rawType === "FRAME" || (!rawType && /frame|marco/.test(key.toLowerCase()));
+      const keyLower = key.toLowerCase();
+      const labelUpper = label.toUpperCase();
+
+      const equipped = isFrame
+        ? Boolean(keyLower) && keyLower === eqFrame
+        : Boolean(labelUpper || keyLower) && (labelUpper === eqTitleUpper || keyLower === eqTitleLower);
+
+      const typeTag = isFrame ? (es ? "MARCO" : "FRAME") : (es ? "TÍTULO" : "TITLE");
+      const swatchHtml = isFrame
+        ? `<span class="cosmetic-swatch" data-frame-swatch="${esc(keyLower)}" aria-hidden="true"></span>`
+        : "";
+
+      return `
+        <button
+          type="button"
+          class="cosmetic-chip ${equipped ? "equipped" : ""}"
+          data-cosmetic-id="${esc(c.id)}"
+          title="${esc(equipped ? (es ? "Clic para quitar" : "Click to unequip") : (es ? "Clic para equipar" : "Click to equip"))}"
+        >
+          ${swatchHtml}
+          <span class="cosmetic-type-tag">${typeTag}</span>
+          <span>${esc(label)}</span>
+          ${equipped ? `<span class="cosmetic-chip-state">✓</span>` : ""}
+        </button>
+      `;
     }).join("");
+
+    listEl.querySelectorAll("[data-cosmetic-id]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!client || !state.player) return;
+        const cosmeticId = btn.getAttribute("data-cosmetic-id");
+        const statusMsg = document.getElementById("lootStatusMsg");
+        listEl.querySelectorAll("button").forEach(b => (b.disabled = true));
+        statusMsg.textContent = es ? "Actualizando cosmético..." : "Updating cosmetic...";
+
+        const { data, error } = await client.rpc("equip_player_cosmetic", {
+          p_player_id: state.player.id,
+          p_cosmetic_id: cosmeticId
+        });
+
+        if (error || !data?.ok) {
+          listEl.querySelectorAll("button").forEach(b => (b.disabled = false));
+          statusMsg.textContent = data?.error || error?.message || (es ? "No se pudo equipar el cosmético." : "Could not equip cosmetic.");
+          return;
+        }
+
+        const isFrameResp = String(data.cosmetic_type || "").toUpperCase() === "FRAME";
+        if (isFrameResp) {
+          state.player.equipped_frame = data.equipped ? String(data.cosmetic_key || "").toLowerCase() : null;
+        } else {
+          state.player.equipped_title = data.equipped ? (data.cosmetic_label || data.cosmetic_key || null) : null;
+        }
+
+        renderProfile();
+        openLootRoomModal();
+        const verb = data.equipped
+          ? (es ? "equipado" : "equipped")
+          : (es ? "desequipado" : "unequipped");
+        document.getElementById("lootStatusMsg").textContent = `✓ ${data.cosmetic_label || (es ? "Cosmético" : "Cosmetic")} ${verb}.`;
+      });
+    });
   } else {
-    listEl.innerHTML = `<span class="metric-sub">Sin cosméticos desbloqueados aún.</span>`;
+    listEl.innerHTML = `<span class="metric-sub">${es ? "Sin cosméticos desbloqueados aún." : "No cosmetics unlocked yet."}</span>`;
   }
 
   document.getElementById("lootStatusMsg").textContent = "";
