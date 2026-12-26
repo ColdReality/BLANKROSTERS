@@ -58,6 +58,7 @@
         <div class="strip-center">project-blank.</div>
 
         <div class="strip-right">
+          <button type="button" class="btn-brutal outline" id="vaultTopBtn" data-vault-nav="./vault/">[ LOL VAULT ]</button>
           <button type="button" class="btn-brutal" id="authTopBtn">[ ACCESO DISCORD ]</button>
           <button type="button" class="btn-brutal outline" id="langTopBtn">[ ES / EN ]</button>
           <div class="corner-bracket-tr" aria-hidden="true"></div>
@@ -144,7 +145,7 @@
           </div>
         </div>
 
-        <!-- CENTER STAGE — VIEWFINDER SQUARE -> ROSTERS & LEADERBOARD -->
+        <!-- CENTER STAGE — VIEWFINDER SQUARE -> ROSTERS & LEADERBOARD + [LoL Vault] -->
         <div class="poster-col-center">
           <div class="viewfinder-wrap">
             <div class="viewfinder-label-row">
@@ -172,6 +173,19 @@
               <span class="vf-cta" data-i18n="vfCta">[ ABRIR LEADERBOARD → ]</span>
             </button>
           </div>
+
+          <!-- ACCESO DIRECTO A [LoL Vault] (NOVEDADES · TRYOUTS · GALERÍA) -->
+          <button type="button" class="discord-poster-card" data-vault-nav="./vault/" style="width:100%; max-width:390px; padding:12px 15px;">
+            <div class="dp-top">
+              <span style="font-size:10px; font-weight:700; letter-spacing:0.1em;">ARCHIVE // NOVEDADES · TRYOUTS · GALERÍA</span>
+              <span class="dp-chip">VAULT</span>
+            </div>
+            <div class="dp-title" style="font-size:17px;">[LoL Vault]</div>
+            <div style="display:flex; justify-content:space-between; font-size:10px; font-weight:700; padding-top:6px; border-top:1px dashed currentColor;">
+              <span>CONVOCATORIAS &amp; REPLAYS</span>
+              <span>[ ABRIR VAULT → ]</span>
+            </div>
+          </button>
         </div>
 
         <!-- RIGHT LATERAL COLUMN -->
@@ -282,6 +296,7 @@
       <div class="module-header-bar">
         <span class="module-code" id="moduleCode">MODULE // MEMBRANA</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-brutal outline" data-vault-nav="./vault/">[ LOL VAULT ]</button>
           <button type="button" class="btn-brutal outline" id="moduleLangBtn">[ ES / EN ]</button>
           <button type="button" class="btn-brutal" id="backPosterBtn">[ ← POSTER (ESC) ]</button>
         </div>
@@ -339,5 +354,28 @@ System: No tienes el codigo de acceso a la consola.</div>
 
   <!-- Lógica externa -->
   <script src="./app.js?v=2"></script>
+
+  <!-- Transición de barrido hacia [LoL Vault] -->
+  <script>
+    (function () {
+      const sweep = document.getElementById("pageSweep");
+      document.querySelectorAll("[data-vault-nav]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const href = btn.getAttribute("data-vault-nav") || "./vault/";
+          if (sweep) {
+            sweep.textContent = "MEMBRANA // CARGANDO [LOL VAULT]...";
+            sweep.classList.add("active");
+            setTimeout(() => { window.location.href = href; }, 320);
+          } else {
+            window.location.href = href;
+          }
+        });
+      });
+
+      window.addEventListener("pageshow", () => {
+        if (sweep) sweep.classList.remove("active");
+      });
+    })();
+  </script>
 </body>
 </html>
