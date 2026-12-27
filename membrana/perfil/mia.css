@@ -1,0 +1,417 @@
+/* ==========================================================================
+   MEMBRANA // MIA — NOVELA LIGERA HUD (ESQUINA INFERIOR DERECHA)
+   ========================================================================== */
+
+.mia-dock {
+  --mia-bg: var(--paper, #f6f5f0);
+  --mia-surface: var(--card-bg, var(--paper, #ffffff));
+  --mia-ink: var(--ink, #0a0a0a);
+  --mia-muted: var(--muted, #5c5c5c);
+  --mia-border: var(--border, var(--ink, #0a0a0a));
+  --mia-accent: var(--accent, var(--ink, #0a0a0a));
+
+  position: fixed;
+  right: 22px;
+  bottom: 42px;
+  z-index: 880;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  font-family: "JetBrains Mono", monospace;
+  color: var(--mia-ink);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mia-dock.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   GLOBO COMPACTO DE HOVER (MODO VISITANTE / CERRADO)
+   ========================================================================== */
+.mia-peek-bubble {
+  pointer-events: auto;
+  max-width: 240px;
+  padding: 10px 14px;
+  background: var(--mia-surface);
+  color: var(--mia-ink);
+  border: 1.5px solid var(--mia-border);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.16);
+  font-size: 12.5px;
+  line-height: 1.45;
+  position: relative;
+  opacity: 0;
+  transform: translateX(10px) scale(0.97);
+  visibility: hidden;
+  transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s;
+  cursor: pointer;
+}
+
+.mia-peek-bubble::after {
+  content: "";
+  position: absolute;
+  right: -7px;
+  bottom: 18px;
+  width: 11px;
+  height: 11px;
+  background: var(--mia-surface);
+  border-right: 1.5px solid var(--mia-border);
+  border-top: 1.5px solid var(--mia-border);
+  transform: rotate(45deg);
+}
+
+.mia-dock.is-peeking:not(.is-open) .mia-peek-bubble,
+.mia-dock:not(.is-open):hover .mia-peek-bubble.has-hover-text {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  visibility: visible;
+}
+
+.mia-dock.is-open .mia-peek-bubble {
+  display: none;
+}
+
+/* ==========================================================================
+   HUD DE NOVELA LIGERA (A LA IZQUIERDA DEL RETRATO 1:1)
+   ========================================================================== */
+.mia-hud {
+  pointer-events: auto;
+  width: min(390px, calc(100vw - 170px));
+  background: var(--mia-surface);
+  color: var(--mia-ink);
+  border: 1.5px solid var(--mia-border);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.18);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  transform-origin: bottom right;
+  animation: miaHudIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mia-dock.is-open .mia-hud {
+  display: flex;
+}
+
+@keyframes miaHudIn {
+  from {
+    opacity: 0;
+    transform: translateX(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.mia-hud-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 13px;
+  border-bottom: 1px solid color-mix(in srgb, var(--mia-border) 28%, transparent);
+}
+
+.mia-identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mia-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+}
+
+.mia-name {
+  font-family: "Syne", sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+}
+
+.mia-typing-label {
+  font-size: 10.5px;
+  color: var(--mia-muted);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.mia-hud.is-typing .mia-typing-label {
+  opacity: 1;
+}
+
+.mia-close-btn {
+  appearance: none;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--mia-border) 45%, transparent);
+  color: var(--mia-ink);
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.mia-close-btn:hover {
+  background: var(--mia-ink);
+  color: var(--mia-surface);
+}
+
+/* Área de diálogo estilo novela ligera */
+.mia-dialogue-box {
+  padding: 13px 14px 11px;
+  min-height: 76px;
+  max-height: 175px;
+  overflow-y: auto;
+  cursor: pointer;
+}
+
+.mia-last-user {
+  font-size: 11px;
+  color: var(--mia-muted);
+  margin-bottom: 7px;
+  padding-left: 8px;
+  border-left: 2px solid color-mix(in srgb, var(--mia-border) 35%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mia-dialogue-text {
+  margin: 0;
+  font-size: 12.8px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.mia-cursor {
+  display: inline-block;
+  width: 7px;
+  height: 13px;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: var(--mia-ink);
+  animation: miaBlink 0.9s steps(1) infinite;
+}
+
+@keyframes miaBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* Botones de respuesta rápida / opciones de visitante */
+.mia-quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 13px 10px;
+}
+
+.mia-quick-row:empty {
+  display: none;
+}
+
+.mia-chip-btn {
+  appearance: none;
+  background: transparent;
+  color: var(--mia-ink);
+  border: 1px solid color-mix(in srgb, var(--mia-border) 55%, transparent);
+  padding: 5px 9px;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.mia-chip-btn:hover {
+  background: var(--mia-ink);
+  color: var(--mia-surface);
+  border-color: var(--mia-ink);
+}
+
+/* Input del jugador (solo en Modo Dueño) */
+.mia-input-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 11px;
+  border-top: 1px solid color-mix(in srgb, var(--mia-border) 28%, transparent);
+  background: color-mix(in srgb, var(--mia-ink) 3%, var(--mia-surface));
+}
+
+.mia-input-form.is-hidden {
+  display: none;
+}
+
+.mia-input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--mia-border) 45%, transparent);
+  background: var(--mia-surface);
+  color: var(--mia-ink);
+  font-family: inherit;
+  font-size: 12px;
+  padding: 7px 10px;
+  outline: none;
+}
+
+.mia-input:focus {
+  border-color: var(--mia-ink);
+}
+
+.mia-input:disabled {
+  opacity: 0.6;
+}
+
+.mia-send-btn {
+  appearance: none;
+  background: var(--mia-ink);
+  color: var(--mia-surface);
+  border: 1px solid var(--mia-ink);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 7px 12px;
+  cursor: pointer;
+  transition: opacity 0.16s ease;
+}
+
+.mia-send-btn:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+.mia-send-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   CUADRO 1:1 DEL RETRATO DE MIA (ESQUINA DERECHA)
+   ========================================================================== */
+.mia-portrait-btn {
+  pointer-events: auto;
+  appearance: none;
+  padding: 0;
+  width: 128px;
+  height: 128px;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--mia-border);
+  background: var(--mia-surface);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+
+.mia-portrait-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 7px 7px 0 rgba(0, 0, 0, 0.24);
+}
+
+.mia-dock:not(.is-open) .mia-portrait-btn {
+  width: 96px;
+  height: 96px;
+}
+
+.mia-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  transition: opacity 0.2s ease, transform 0.25s ease;
+}
+
+.mia-portrait-img.is-swapping {
+  opacity: 0.25;
+  transform: scale(1.03);
+}
+
+/* Placeholder limpio si aún no has colocado imágenes en assets/mia/ */
+.mia-portrait-fallback {
+  width: 100%;
+  height: 100%;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: var(--mia-surface);
+  color: var(--mia-ink);
+}
+
+.mia-portrait-btn.is-fallback .mia-portrait-img {
+  display: none;
+}
+
+.mia-portrait-btn.is-fallback .mia-portrait-fallback {
+  display: flex;
+}
+
+.mia-fallback-initial {
+  font-family: "Syne", sans-serif;
+  font-weight: 800;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.mia-fallback-name {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--mia-muted);
+}
+
+/* Micro-reacción cuando intensity === 3 en judging o serious */
+.mia-portrait-btn.mia-hit-shake {
+  animation: miaHitShake 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes miaHitShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px) rotate(-0.8deg); }
+  45% { transform: translateX(4px) rotate(0.8deg); }
+  70% { transform: translateX(-2px); }
+}
+
+/* ==========================================================================
+   RESPONSIVE (MÓVIL)
+   ========================================================================== */
+@media (max-width: 720px) {
+  .mia-dock {
+    right: 12px;
+    bottom: 54px;
+    gap: 8px;
+  }
+
+  .mia-portrait-btn {
+    width: 86px;
+    height: 86px;
+  }
+
+  .mia-dock:not(.is-open) .mia-portrait-btn {
+    width: 72px;
+    height: 72px;
+  }
+
+  .mia-hud {
+    width: calc(100vw - 118px);
+  }
+
+  .mia-peek-bubble {
+    max-width: 185px;
+    font-size: 11.5px;
+    padding: 8px 10px;
+  }
+}
