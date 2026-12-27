@@ -166,20 +166,8 @@
     const dock = state.els.dock;
     if (!shell || !dock) return;
 
-    const cs = getComputedStyle(shell);
-    const vars = [
-      ["--paper", "--mia-bg"],
-      ["--card-bg", "--mia-surface"],
-      ["--ink", "--mia-ink"],
-      ["--muted", "--mia-muted"],
-      ["--border", "--mia-border"],
-      ["--accent", "--mia-accent"],
-    ];
-
-    vars.forEach(([srcVar, dstVar]) => {
-      const val = cs.getPropertyValue(srcVar).trim();
-      if (val) dock.style.setProperty(dstVar, val);
-    });
+    const theme = (shell.getAttribute("data-theme") || "editorial").trim().toLowerCase();
+    dock.setAttribute("data-theme", theme);
   }
 
   /* ------------------------------------------------------------------------
