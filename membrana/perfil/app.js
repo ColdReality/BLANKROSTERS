@@ -1,5 +1,5 @@
 /* ==========================================================================
-   0. CONFIGURACIÓN, TEMAS POR ELO, TIERS Y CATÁLOGO DE FONDOS
+0. CONFIGURACIÓN, TEMAS POR ELO, TIERS Y CATÁLOGO DE FONDOS
    ========================================================================== */
 const MEMBRANA_CONFIG = {
   SUPABASE_URL: "https://wjelgbvmutdkyfagbgdl.supabase.co",
@@ -81,7 +81,7 @@ const I18N = {
 };
 
 /* ==========================================================================
-   1. ESTADO GLOBAL Y CLIENTE SUPABASE
+1. ESTADO GLOBAL Y CLIENTE SUPABASE
    ========================================================================== */
 let client = null;
 
@@ -134,7 +134,7 @@ function initSupabase() {
 }
 
 /* ==========================================================================
-   2. UTILIDADES (XSS, ELO, RANGOS, TIERS, DATA DRAGON)
+2. UTILIDADES (XSS, ELO, RANGOS, TIERS, DATA DRAGON)
    ========================================================================== */
 function esc(str) {
   return String(str ?? "")
@@ -352,7 +352,7 @@ function isValidYoutubeUrl(url) {
 }
 
 /* ==========================================================================
-   3. DATA DRAGON & CATÁLOGO EXTERNO DE FONDOS
+3. DATA DRAGON & CATÁLOGO EXTERNO DE FONDOS
    ========================================================================== */
 async function initDataDragon() {
   try {
@@ -429,7 +429,7 @@ async function fetchChampionSkins(champName) {
 }
 
 /* ==========================================================================
-   4. CARGA DE DATOS DESDE SUPABASE
+4. CARGA DE DATOS DESDE SUPABASE
    ========================================================================== */
 async function loadOwnerExtras() {
   state.weeklyBounty = null;
@@ -580,7 +580,7 @@ async function loadProfileData() {
 }
 
 /* ==========================================================================
-   5. IDENTIDAD VISUAL (TEMAS, FONDOS, MARCOS) & MINIREPRODUCTOR (MARQUEE + VOL)
+5. IDENTIDAD VISUAL (TEMAS, FONDOS, MARCOS) & MINIREPRODUCTOR (MARQUEE + VOL)
    ========================================================================== */
 function applyVisualIdentity(player, preview = null) {
   const shell = document.getElementById("profileShell");
@@ -743,7 +743,7 @@ function bindMusicPlayerControls() {
 }
 
 /* ==========================================================================
-   6. RENDER PRINCIPAL DEL PERFIL (HÉROE + MÉTRICAS + HISTORIAL)
+6. RENDER PRINCIPAL DEL PERFIL (HÉROE + MÉTRICAS + HISTORIAL)
    ========================================================================== */
 function renderHeroArtwork(champName, skinsMapOverride = null) {
   const p = state.player;
@@ -1018,7 +1018,7 @@ function renderProfile() {
           ${previewChamps.map(c => `
             <button type="button" class="pool-chip ${c === activeChamp ? "active" : ""}" data-pick-champ="${esc(c)}">${esc(c)}</button>
           `).join("")}
-          <button type="button" class="pool-view-btn" id="openPoolTierBtn">${esc(poolBtnLabel)}</button>
+          <button type="button" class="pool-view-btn" id="openPoolTierBtn" data-open-pool>${esc(poolBtnLabel)}</button>
         </div>
       </div>
 
@@ -1101,7 +1101,7 @@ function bindProfileActions() {
 }
 
 /* ==========================================================================
-   7. OVERLAY 1: TARJETA HOLOGRÁFICA DE CONTRATO SEMANAL
+7. OVERLAY 1: TARJETA HOLOGRÁFICA DE CONTRATO SEMANAL
    ========================================================================== */
 function openSystemQuestModal() {
   const ov = document.getElementById("sysQuestOverlay");
@@ -1212,7 +1212,7 @@ function closeSystemQuestModal() {
 window.closeSystemQuestModal = closeSystemQuestModal;
 
 /* ==========================================================================
-   8. OVERLAY 2: SALA DE BOTÍN
+8. OVERLAY 2: SALA DE BOTÍN
    ========================================================================== */
 function openLootRoomModal() {
   const ov = document.getElementById("lootRoomOverlay");
@@ -1322,7 +1322,7 @@ function closeLootRoomModal() {
 }
 
 /* ==========================================================================
-   9. OVERLAY 3: PERSONALIZAR PERFIL (TEMAS DE ELO, SKINS, FONDOS Y MÚSICA)
+9. OVERLAY 3: PERSONALIZAR PERFIL (TEMAS DE ELO, SKINS, FONDOS Y MÚSICA)
    ========================================================================== */
 async function openCustomizeModal() {
   const ov = document.getElementById("customizeOverlay");
@@ -1495,7 +1495,7 @@ function renderMusicStatus() {
 }
 
 /* ==========================================================================
-   10. OVERLAY 4: CHAMPION POOL // TIER LIST (VISITANTES Y EDICIÓN DEL DUEÑO)
+10. OVERLAY 4: CHAMPION POOL // TIER LIST (VISITANTES Y EDICIÓN DEL DUEÑO)
    ========================================================================== */
 function openPoolTierModal(startEditing = false) {
   const ov = document.getElementById("poolTierOverlay");
@@ -1782,7 +1782,7 @@ async function savePoolTierChanges(e) {
 }
 
 /* ==========================================================================
-   11. CONTROLES ESTÁTICOS DE MODALES Y ATALHOS
+11. CONTROLES ESTÁTICOS DE MODALES Y ATALHOS
    ========================================================================== */
 function bindStaticModalControls() {
   // Cierre de overlays
@@ -1924,6 +1924,7 @@ function bindStaticModalControls() {
   document.getElementById("langToggleBtn")?.addEventListener("click", () => {
     state.lang = state.lang === "es" ? "en" : "es";
     renderProfile();
+    window.MembranaMia?.setLang(state.lang);
   });
 
   document.addEventListener("keydown", (e) => {
@@ -1932,12 +1933,70 @@ function bindStaticModalControls() {
       closeLootRoomModal();
       closeCustomizeModal(true);
       closePoolTierModal();
+      window.MembranaMia?.close();
     }
   });
 }
 
 /* ==========================================================================
-   12. ARRANQUE
+12. INTEGRACIÓN DE MIA (NOVELA LIGERA HUD)
+   ========================================================================== */
+function buildMiaContext() {
+  const p = state.player;
+  if (!p) return {};
+
+  const rawMatches = Array.isArray(p.recent_matches)
+    ? p.recent_matches
+    : (Array.isArray(p.match_history) ? p.match_history : []);
+
+  const recentMatches = rawMatches.slice(0, 5).map(m => ({
+    champion: m.champion || m.championName || "Unknown",
+    win: Boolean(m.win),
+    kda: `${m.kills ?? 0}/${m.deaths ?? 0}/${m.assists ?? 0}`,
+    cs_min: m.cs_min ?? m.csPerMin ?? null
+  }));
+
+  let lossStreak = 0;
+  for (const m of recentMatches) {
+    if (!m.win) lossStreak += 1;
+    else break;
+  }
+
+  return {
+    lang: state.lang,
+    winrate: p.winrate ?? p.win_rate ?? null,
+    win_streak: Number(p.win_streak ?? p.streak ?? 0),
+    loss_streak: lossStreak,
+    elo_gate: getEloGateNotice(p),
+    active_quest: state.activeQuest ? {
+      title: state.activeQuest.title,
+      progress: `${state.activeQuest.current_progress}/${state.activeQuest.required_matches}`,
+      xp_reward: Number(state.activeQuest.xp_reward) || 0
+    } : null,
+    weekly_bounty: state.weeklyBounty ? {
+      title: state.weeklyBounty.bounty_templates?.title || "Contrato semanal",
+      status: state.weeklyBounty.status,
+      progress: `${Number(state.weeklyBounty.progress) || 0}/${Number(state.weeklyBounty.effective_target) || 1}`
+    } : null,
+    recent_matches: recentMatches
+  };
+}
+
+function initMiaAssistant() {
+  if (!window.MembranaMia || !state.player) return;
+
+  window.MembranaMia.mount({
+    supabase: client,
+    session: state.session,
+    player: state.player,
+    isOwner: isOwner(state.player),
+    lang: state.lang,
+    context: buildMiaContext()
+  });
+}
+
+/* ==========================================================================
+13. ARRANQUE
    ========================================================================== */
 window.addEventListener("DOMContentLoaded", async () => {
   client = initSupabase();
@@ -1951,4 +2010,5 @@ window.addEventListener("DOMContentLoaded", async () => {
   ]);
 
   renderProfile();
+  initMiaAssistant();
 });
