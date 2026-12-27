@@ -1,24 +1,53 @@
 /* ==========================================================================
    MEMBRANA // MIA — CONTROLADOR DE NOVELA LIGERA (DUEÑO + VISITANTE)
    ==========================================================================
-   Ruta de imágenes (1:1, cualquier tamaño original):
-     ./assets/mia/{mood}_{intensity}.{webp|png|jpg}
-   Ejemplos:
-     ./assets/mia/neutral_1.jpg
-     ./assets/mia/judging_1.jpg
-     ./assets/mia/judging_3.jpg
-     ./assets/mia/thinking_1.jpg
-     ./assets/mia/serious_2.jpg
-     ./assets/mia/happy_1.jpg
-   Fallback automático: {mood}_{intensity} -> {mood}_1 -> neutral_1 -> placeholder.
+   Expresión base: serious_1.jpg
+   Inventario mapeado directamente (cero 404 en consola) con soporte .jpg y .gif:
+     - serious:  1..4 (.jpg)
+     - curious:  1..3 (.jpg)
+     - judging:  1..4 (.jpg)
+     - thinking: 1..2 (.jpg), 3 (.gif)
+     - happy:    1,3 (.jpg), 2,4 (.gif)
    ========================================================================== */
 
 (function () {
   "use strict";
 
   const SPRITE_BASE = "./assets/mia/";
-  const SPRITE_EXTS = ["webp", "png", "jpg", "jpeg"];
+  const DEFAULT_MOOD = "serious";
+  const DEFAULT_SPRITE = "serious_1.jpg";
   const VISIT_STORAGE_KEY = "membrana_mia_profile_visits";
+
+  const SPRITE_MANIFEST = {
+    serious: {
+      1: "serious_1.jpg",
+      2: "serious_2.jpg",
+      3: "serious_3.jpg",
+      4: "serious_4.jpg",
+    },
+    curious: {
+      1: "curious_1.jpg",
+      2: "curious_2.jpg",
+      3: "curious_3.jpg",
+    },
+    judging: {
+      1: "judging_1.jpg",
+      2: "judging_2.jpg",
+      3: "judging_3.jpg",
+      4: "judging_4.jpg",
+    },
+    thinking: {
+      1: "thinking_1.jpg",
+      2: "thinking_2.jpg",
+      3: "thinking_3.gif",
+    },
+    happy: {
+      1: "happy_1.jpg",
+      2: "happy_2.gif",
+      3: "happy_3.jpg",
+      4: "happy_4.gif",
+    },
+  };
 
   const state = {
     mounted: false,
@@ -27,7 +56,7 @@
     isBusy: false,
     limitReached: false,
     lang: "es",
-    mood: "neutral",
+    mood: DEFAULT_MOOD,
     intensity: 1,
     supabase: null,
     session: null,
@@ -40,7 +69,7 @@
   };
 
   /* ------------------------------------------------------------------------
-     UTILIDADES DE IMAGEN CON FALLBACK AUTOMÁTICO
+     RESOLUCIÓN DE SPRITES (SIN 404 + FALLBACK A serious_1.jpg)
      ------------------------------------------------------------------------ */
   function preloadUrl(url) {
     return new Promise((resolve) => {
@@ -51,33 +80,45 @@
     });
   }
 
+  function normalizeMood(mood) {
+    const clean = String(mood || "").trim().toLowerCase();
+    return Object.prototype.hasOwnProperty.call(SPRITE_MANIFEST, clean)
+      ? clean
+      : DEFAULT_MOOD;
+  }
+
+  function clampIntensity(mood, intensity) {
+    const levels = Object.keys(SPRITE_MANIFEST[mood] || {}).map(Number);
+    const maxLvl = levels.length ? Math.max(...levels) : 1;
+    const n = Math.round(Number(intensity) || 1);
+    return Math.max(1, Math.min(maxLvl, n));
+  }
+
   async function resolveSpriteUrl(mood, intensity) {
-    const cleanMood = ["neutral", "judging", "thinking", "serious", "happy"].includes(mood)
-      ? mood
-      : "neutral";
-    const lvl = Math.max(1, Math.min(3, Number(intensity) || 1));
+    const cleanMood = normalizeMood(mood);
+    const lvl = clampIntensity(cleanMood, intensity);
     const cacheKey = `${cleanMood}_${lvl}`;
 
     if (state.spriteCache.has(cacheKey)) {
       return state.spriteCache.get(cacheKey);
     }
 
+    const moodMap = SPRITE_MANIFEST[cleanMood] || {};
     const candidates = [];
+
     for (let i = lvl; i >= 1; i--) {
-      candidates.push(`${cleanMood}_${i}`);
+      if (moodMap[i]) candidates.push(moodMap[i]);
     }
-    if (cleanMood !== "neutral") {
-      candidates.push("neutral_1");
+    if (!candidates.includes(DEFAULT_SPRITE)) {
+      candidates.push(DEFAULT_SPRITE);
     }
 
-    for (const stem of candidates) {
-      for (const ext of SPRITE_EXTS) {
-        const url = `${SPRITE_BASE}${stem}.${ext}`;
-        const ok = await preloadUrl(url);
-        if (ok) {
-          state.spriteCache.set(cacheKey, ok);
-          return ok;
-        }
+    for (const filename of candidates) {
+      const url = `${SPRITE_BASE}${filename}`;
+      const ok = await preloadUrl(url);
+      if (ok) {
+        state.spriteCache.set(cacheKey, ok);
+        return ok;
       }
     }
 
@@ -86,13 +127,16 @@
   }
 
   async function setExpression(mood, intensity = 1) {
-    state.mood = mood || "neutral";
-    state.intensity = Math.max(1, Math.min(3, Number(intensity) || 1));
+    const cleanMood = normalizeMood(mood);
+    const cleanIntensity = clampIntensity(cleanMood, intensity);
+
+    state.mood = cleanMood;
+    state.intensity = cleanIntensity;
 
     const { portraitBtn, portraitImg } = state.els;
     if (!portraitBtn || !portraitImg) return;
 
-    const url = await resolveSpriteUrl(state.mood, state.intensity);
+    const url = await resolveSpriteUrl(cleanMood, cleanIntensity);
 
     if (!url) {
       portraitBtn.classList.add("is-fallback");
@@ -107,7 +151,7 @@
       }
     }
 
-    if ((state.mood === "judging" || state.mood === "serious") && state.intensity === 3) {
+    if ((cleanMood === "judging" || cleanMood === "serious") && cleanIntensity >= 3) {
       portraitBtn.classList.remove("mia-hit-shake");
       void portraitBtn.offsetWidth;
       portraitBtn.classList.add("mia-hit-shake");
@@ -245,7 +289,6 @@
       portraitImg: dock.querySelector("#miaPortraitImg"),
     };
 
-    // Eventos
     state.els.portraitBtn.addEventListener("click", () => {
       if (state.isOpen) {
         closeHud();
@@ -269,7 +312,6 @@
       sendOwnerMessage(msg);
     });
 
-    // Sincronizar cambios de tema en #profileShell
     const shell = document.getElementById("profileShell");
     if (shell) {
       const obs = new MutationObserver(() => syncThemeColors());
@@ -332,7 +374,7 @@
     if (losses >= 2) {
       return {
         mood: "judging",
-        intensity: losses >= 3 ? 2 : 1,
+        intensity: losses >= 4 ? 3 : losses === 3 ? 2 : 1,
         text: en
           ? `${losses} losses in a row${name ? `, ${name}` : ""}. Want to look at what's going wrong or are we blaming the jungler again?`
           : `Llevas ${losses} derrotas seguidas${name ? `, ${name}` : ""}. ¿Revisamos qué está fallando o le echamos la culpa al jungla otra vez?`,
@@ -342,7 +384,7 @@
     if (ctx.elo_gate) {
       return {
         mood: "serious",
-        intensity: 1,
+        intensity: 2,
         text: en
           ? "Your next rank is locked behind Elo right now. Tell me what champion you're climbing with and let's clean up your games."
           : "Tu siguiente ascenso está frenado por Elo ahora mismo. Dime con qué campeón estás subiendo y afinamos tus partidas.",
@@ -351,7 +393,7 @@
 
     if (ctx.active_quest || ctx.weekly_bounty) {
       return {
-        mood: "neutral",
+        mood: "curious",
         intensity: 1,
         text: en
           ? "I saw you still have an active objective on your profile. Need a hand knocking it out?"
@@ -360,7 +402,7 @@
     }
 
     return {
-      mood: "neutral",
+      mood: "serious",
       intensity: 1,
       text: en
         ? `Hey${name ? ` ${name}` : ""}. Reviewing your profile or looking for something to improve today?`
@@ -410,7 +452,8 @@
     state.els.lastUser.style.display = "block";
     setQuickButtons([]);
 
-    setExpression("thinking", 1);
+    // Usa thinking_3.gif mientras escribe para dar vida al cuadro 1:1
+    setExpression("thinking", 3);
 
     try {
       const { data, error } = await state.supabase.functions.invoke("mia-chat", {
@@ -431,7 +474,7 @@
         setExpression("thinking", 1);
         typeDialogue(fallback);
       } else {
-        setExpression(data.mood || "neutral", data.intensity || 1);
+        setExpression(data.mood || DEFAULT_MOOD, data.intensity || 1);
         typeDialogue(data.reply || "...");
 
         if (data.limit_reached) {
@@ -478,7 +521,7 @@
     state.els.inputForm.classList.add("is-hidden");
     state.els.lastUser.style.display = "none";
 
-    setExpression("judging", visits >= 3 ? 2 : 1);
+    setExpression(visits >= 3 ? "judging" : "curious", visits >= 3 ? 2 : 2);
 
     const line = visits >= 3
       ? (en
@@ -494,7 +537,7 @@
       {
         label: en ? "Check Champion Pool" : "Ver su Champion Pool",
         onClick: () => {
-          setExpression("neutral", 1);
+          setExpression("serious", 1);
           typeDialogue(en ? "Take a look, then." : "Échale un ojo, entonces.");
           const poolBtn = document.querySelector("[data-open-pool], #openPoolBtn, .pool-trigger-btn");
           if (poolBtn) poolBtn.click();
@@ -509,7 +552,7 @@
       {
         label: en ? "Just browsing" : "Nada, solo miraba",
         onClick: () => {
-          setExpression("judging", 2);
+          setExpression("judging", 3);
           typeDialogue(en ? "Sure. I'll still be right here." : "Claro. Igual me quedo por aquí viendo.");
           setQuickButtons([]);
           setTimeout(() => closeHud(), 2000);
@@ -569,13 +612,12 @@
       inputForm.classList.add("is-hidden");
       const visits = incrementVisitCount();
 
-      setExpression("judging", visits >= 3 ? 2 : 1);
+      setExpression(visits >= 3 ? "judging" : "serious", visits >= 3 ? 2 : 1);
       peekBubble.textContent = visits >= 3
         ? (state.lang === "en" ? "Still snooping around?" : "¿Sigues husmeando por aquí?")
         : (state.lang === "en" ? "Looking for something?" : "¿Buscas algo?");
       peekBubble.classList.add("has-hover-text");
 
-      // En modo visitante aparece silenciosa tras un breve instante
       const delay = visits >= 2 ? 1200 : 2400;
       setTimeout(() => {
         dock.classList.add("is-visible");
